@@ -1,0 +1,14 @@
+import type { HeuristicRule } from './index.js';
+
+export const dailyIncomePitch: HeuristicRule = {
+  code: 'daily_income_pitch',
+  category: 'prize',
+  severity: 'medium',
+  weight: 27,
+  title: 'Promessa de dinheiro por dia com pouco trabalho',
+  explanation: 'Confira a vaga no site da empresa. Não deposite dinheiro para começar a trabalhar ou receber comissões.',
+  patterns: [
+    /\b(tarefas?|meio periodo|horas vagas|poucos minutos|renda extra|curtir videos|avaliar produtos)\b.{0,95}\b(ganhar|ganhe|receber|lucrar|renda extra)\b.{0,55}(?:r\$|reais\b).{0,35}\b(por dia|diari[oa]s?|diariamente)\b/,
+    /\b(ganhe|lucre|voce pode ganhar)\b (?:pelo menos |mais de |ate )?(?:r\$ *)?[\d.*]+(?:,\d\d)? reais (?:por dia|diarios)\b/,
+  ],
+};

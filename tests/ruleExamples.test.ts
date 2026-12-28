@@ -6,6 +6,7 @@ const examples = [
   ["unverified_release_link", "Salve este contato e use o link para liberação.", "Salve o contato da oficina."],
   ["hiring_conditions", "Para a contratação é obrigatório comprar o curso.", "O curso é opcional."],
   ["debt_collection_pressure", "Feche um acordo hoje ou haverá bloqueio.", "Fechei um acordo com o banco."],
+  ["daily_income_pitch", "Você pode ganhar 600 reais por dia.", "Vale refeição de 20 reais por dia."],
 ];
 
 for (const [code, positive, negative] of examples) {

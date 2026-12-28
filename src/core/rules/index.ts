@@ -3,6 +3,7 @@ import { advanceFeeRelease } from './advanceFeeRelease.js';
 import { unverifiedReleaseLink } from './unverifiedReleaseLink.js';
 import { hiringConditions } from './hiringConditions.js';
 import { debtCollectionPressure } from './debtCollectionPressure.js';
+import { dailyIncomePitch } from './dailyIncomePitch.js';
 
 export interface HeuristicRule {
   code: string;
@@ -19,18 +20,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   unverifiedReleaseLink,
   hiringConditions,
   debtCollectionPressure,
-  {
-    code: 'daily_income_pitch',
-    category: 'prize',
-    severity: 'medium',
-    weight: 27,
-    title: 'Promessa de dinheiro por dia com pouco trabalho',
-    explanation: 'Confira a vaga no site da empresa. Não deposite dinheiro para começar a trabalhar ou receber comissões.',
-    patterns: [
-      /\b(tarefas?|meio periodo|horas vagas|poucos minutos|renda extra|curtir videos|avaliar produtos)\b.{0,95}\b(ganhar|ganhe|receber|lucrar|renda extra)\b.{0,55}(?:r\$|reais\b).{0,35}\b(por dia|diari[oa]s?|diariamente)\b/,
-      /\b(ganhe|lucre|voce pode ganhar)\b (?:pelo menos |mais de |ate )?(?:r\$ *)?[\d.*]+(?:,\d\d)? reais (?:por dia|diarios)\b/,
-    ],
-  },
+  dailyIncomePitch,
   {
     code: 'parcel_tax_hold',
     category: 'delivery',
