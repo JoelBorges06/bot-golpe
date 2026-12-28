@@ -20,6 +20,7 @@ const examples = [
   ["urgency_threat", "Sua conta será bloqueada.", "Sua conta está ativa."],
   ["urgency_time", "Resolva imediatamente.", "Resolva quando puder."],
   ["payment_pix_pressure", "Faça um Pix para confirmar.", "O Pix caiu na conta."],
+  ["ask_credentials_or_code", "Informe sua senha do banco.", "Nunca informe sua senha."],
 ];
 
 for (const [code, positive, negative] of examples) {

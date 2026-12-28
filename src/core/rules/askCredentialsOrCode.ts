@@ -1,0 +1,15 @@
+import type { HeuristicRule } from './index.js';
+
+export const askCredentialsOrCode: HeuristicRule = {
+  code: 'ask_credentials_or_code',
+  category: 'credentials',
+  severity: 'high',
+  weight: 40,
+  title: 'Pedido de senha, código ou dados do cartão',
+  explanation: 'Nenhuma empresa ou banco sério pede sua senha, código de 6 dígitos (SMS/WhatsApp), número completo do cartão ou CVV.',
+  patterns: [
+    /(?<!nao |nunca |jamais |evite )\b(responda|responder|retorne)\b.{0,30}\b(e-mail|email|mensagem|whatsapp)\b.{0,20}\b(dados bancarios|senha|token|cvv)\b/,
+    /\b(envie|mande|informe|digite|confirme|passe|forneca)\b.{0,35}\b(senha|codigo|token|cvv|cartao|cpf|dados\s+bancarios|agencia|conta\s+corrente|biometria)\b/,
+    /\b(codigo\s+de\s+6\s+digitos|codigo\s+do\s+whatsapp|codigo\s+sms|codigo\s+de\s+verificacao|codigo\s+que\s+chegou|senha\s+do\s+cartao|senha\s+de\s+acesso|senha\s+eletronica|tres\s+digitos|foto\s+do\s+cartao|foto\s+do\s+rg)\b/,
+  ],
+};
