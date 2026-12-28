@@ -8,6 +8,7 @@ import { parcelTaxHold } from './parcelTaxHold.js';
 import { rewardsRedemptionDeadline } from './rewardsRedemptionDeadline.js';
 import { expiringRewards } from './expiringRewards.js';
 import { parcelAuthorization } from './parcelAuthorization.js';
+import { bankCallbackSms } from './bankCallbackSms.js';
 
 export interface HeuristicRule {
   code: string;
@@ -29,18 +30,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   rewardsRedemptionDeadline,
   expiringRewards,
   parcelAuthorization,
-  {
-    code: 'bank_callback_sms',
-    category: 'impersonation',
-    severity: 'high',
-    weight: 50,
-    title: 'Aviso de compra ou acesso com pedido para ligar',
-    explanation: 'O telefone indicado na mensagem pode ser de uma falsa central. Confira pelo aplicativo do banco ou pelo número impresso no cartão.',
-    patterns: [
-      /\b(comp ?ra|transacao|pix|pagamento|acesso|transferencia|t[o0]ken|dispositivo|conta (foi )?acessada)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhec[ae]|para (cancelar|contestar))\b(?: (?:ess[ae]|est[ae]|[oa]) (?:operacao|compra|movimentacao|transacao|pagamento|acesso|pix))?[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
-      /\b(compra|transacao|pix|pagamento|acesso|transferencia) (aprovad[oa]|autorizad[oa]|em analise|em processamento)\b.{0,100}\b(ligue|conteste|cancele|contate|central)\b.{0,25}\b0800[ .-]?\d/,
-    ],
-  },
+  bankCallbackSms,
   {
     code: 'verification_code_request',
     category: 'credentials',

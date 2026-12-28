@@ -11,6 +11,7 @@ const examples = [
   ["rewards_redemption_deadline", "Milhas disponíveis para resgate prestes a vencer.", "Milhas disponíveis para consulta."],
   ["expiring_rewards", "Seus pontos expiram hoje, clique para trocar.", "Os pontos expiram após dois anos."],
   ["parcel_authorization", "Sedex: autorize aqui, clique para confirmar.", "Sedex entregue ao destinatário."],
+  ["bank_callback_sms", "Compra aprovada. Não reconhece? Ligue 0800 000 0000.", "Compra aprovada. Confira no aplicativo."],
 ];
 
 for (const [code, positive, negative] of examples) {
