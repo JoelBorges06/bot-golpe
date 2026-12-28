@@ -13,6 +13,7 @@ const examples = [
   ["parcel_authorization", "Sedex: autorize aqui, clique para confirmar.", "Sedex entregue ao destinatário."],
   ["bank_callback_sms", "Compra aprovada. Não reconhece? Ligue 0800 000 0000.", "Compra aprovada. Confira no aplicativo."],
   ["verification_code_request", "Me manda o código de confirmação.", "Não mande o código de confirmação."],
+  ["pix_wrong_recipient", "Recebi um Pix, pode devolver para outra conta?", "O Pix foi devolvido pelo app."],
 ];
 
 for (const [code, positive, negative] of examples) {
