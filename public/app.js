@@ -24,9 +24,11 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
-// Render WhatsApp-style *bold* safely
+// Render WhatsApp-style *bold* and _italic_ safely
 function formatWhatsAppText(raw) {
-  return escapeHtml(raw).replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
+  return escapeHtml(raw)
+    .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+    .replace(/_([^_]+)_/g, '<em>$1</em>');
 }
 
 function scrollToBottom() {
@@ -54,6 +56,50 @@ function appendUserMessage(text, file, previewUrl) {
   }
   chatMessages.appendChild(el);
   scrollToBottom();
+}
+
+let activeSpeakBtn = null;
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (activeSpeakBtn) {
+    activeSpeakBtn.textContent = '🔊 Ouvir';
+    activeSpeakBtn.classList.remove('speaking');
+    activeSpeakBtn = null;
+  }
+}
+
+function cleanTextForSpeech(raw) {
+  return raw
+    .replace(/\*/g, '')
+    .replace(/[_`]/g, '')
+    .replace(/[•✅❌⚠️🚨🆘🛡️🔒🔎🏛️🎙️💸📄📞📲👨‍👩‍👧😊👌ℹ️]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toggleSpeak(rawText, button) {
+  if (!('speechSynthesis' in window)) return;
+  if (activeSpeakBtn === button) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+  const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(rawText));
+  utterance.lang = 'pt-BR';
+  utterance.rate = 0.95; // Ritmo levemente mais calmo para melhor compreensão
+  activeSpeakBtn = button;
+  button.textContent = '⏹️ Parar áudio';
+  button.classList.add('speaking');
+  utterance.onend = () => {
+    if (activeSpeakBtn === button) stopSpeaking();
+  };
+  utterance.onerror = () => {
+    if (activeSpeakBtn === button) stopSpeaking();
+  };
+  window.speechSynthesis.speak(utterance);
 }
 
 function appendBotMessage(text, meta) {
@@ -94,10 +140,20 @@ function appendBotMessage(text, meta) {
     el.appendChild(metaRow);
   }
 
-  if (meta && meta.familyShareMessage) {
-    const actionsRow = document.createElement('div');
-    actionsRow.className = 'msg-actions';
+  const actionsRow = document.createElement('div');
+  actionsRow.className = 'msg-actions';
 
+  if ('speechSynthesis' in window) {
+    const speakBtn = document.createElement('button');
+    speakBtn.type = 'button';
+    speakBtn.className = 'speak-btn';
+    speakBtn.textContent = '🔊 Ouvir';
+    speakBtn.setAttribute('aria-label', 'Ouvir resposta em voz alta');
+    speakBtn.addEventListener('click', () => toggleSpeak(text, speakBtn));
+    actionsRow.appendChild(speakBtn);
+  }
+
+  if (meta && meta.familyShareMessage) {
     const waLink = document.createElement('a');
     waLink.className = 'share-btn';
     waLink.href = `https://wa.me/?text=${encodeURIComponent(meta.familyShareMessage)}`;
@@ -122,7 +178,9 @@ function appendBotMessage(text, meta) {
       }
     });
     actionsRow.appendChild(copyBtn);
+  }
 
+  if (actionsRow.children.length > 0) {
     el.appendChild(actionsRow);
   }
 
@@ -246,6 +304,7 @@ examplesList.addEventListener('click', (event) => {
 });
 
 clearBtn.addEventListener('click', () => {
+  stopSpeaking();
   chatMessages.innerHTML = '';
   void loadWelcome();
 });

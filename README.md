@@ -1,36 +1,58 @@
 # 🚨 É Golpe? — Bot do WhatsApp Antifraude
 
+[![CI](https://github.com/JoelBorges06/bot-golpe/actions/workflows/ci.yml/badge.svg)](https://github.com/JoelBorges06/bot-golpe/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-0b6e4f.svg)
+
 Um bot em **Node.js + TypeScript** criado para ajudar principalmente **idosos e pessoas com pouca familiaridade digital** a identificar possíveis golpes enviados por mensagem, link, **print/imagem**, **áudio**, **Pix Copia e Cola** ou **boleto**.
 
-> Projeto pessoal, acadêmico e de portfólio — funciona tanto em modo **100% local/gratuito** quanto integrado à **Meta WhatsApp Cloud API** e **Google Gemini API**.
+> Projeto pessoal, acadêmico e de portfólio — funciona em modo **100% local/gratuito** e também pronto para **Meta WhatsApp Cloud API**, **Google Gemini API** e deploy no **Render**.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    U["Usuário (WhatsApp / PWA / Simulador)"] --> W["Webhooks & API\n(Meta / Evolution / Twilio / /api/analyze)"]
+    W --> H["Message Handler\n(ALERTAS, PARAR, DICA, FAMILIAR)"]
+    H --> E{"Emergência?\n(já paguei / passei senha)"}
+    E -- Sim --> ER["Passo a passo de contenção\n(MED Pix, B.O., 190/181)"]
+    E -- Não --> P["Privacidade\n(Mascara CPF, cartão, senha, SMS)"]
+    P --> L["Motor Local\n(Heurísticas + Links + Pix/Boleto)"]
+    P --> AI["Gemini API (opcional)\n(Texto, Imagem e Áudio)"]
+    L --> F["Fusão com Piso de Segurança"]
+    AI --> F
+    F --> R["Resposta simples + Canal Oficial\n+ Resumo p/ Familiar + Voz (pt-BR)"]
+```
 
 ## Principais recursos
 
 - **Análise híbrida (Regras locais + Gemini AI)**
   - Funciona **sem chave de IA**, usando regras em português do Brasil, inspeção de links suspeitos e análise determinística de Pix/boleto.
   - Com `GEMINI_API_KEY`, também lê **fotos/prints** (WhatsApp, SMS, e-mails, boletos falsos), **transcreve e analisa áudios** e detecta golpes sutis.
-  - **Piso de segurança**: mesmo com IA ativa, golpes claros detectados localmente (ex.: ameaça de bloqueio + link falso + pedido de Pix/senha) não são rebaixados para risco baixo.
+  - **Piso de segurança**: mesmo com IA ativa, golpes claros detectados localmente não são rebaixados para risco baixo.
 - **Fluxo de emergência ("Já caí no golpe")**
-  - Detecta quando o usuário relata que já pagou Pix, clicou no link, passou senha/código ou instalou aplicativo suspeito, e responde com passos calmos de contenção (MED do Pix, bloqueio do cartão, troca de senha, B.O. online, 190/181).
+  - Detecta relatos de Pix/pagamento já feito, senha/código informado, app remoto instalado ou link clicado, e responde com passos calmos de contenção (MED do Pix, bloqueio do cartão, troca de senha, B.O. online, 190/181).
 - **Inspeção de Pix Copia e Cola e boleto**
-  - Valida CRC16 do BR Code Pix, extrai recebedor, cidade, valor e tipo de chave, e avisa quando o nome do recebedor não bate com a instituição citada (ex.: "Receita Federal" mas Pix indo para intermediador genérico).
-  - Verifica linha digitável de boleto (quantidade de dígitos, código de banco e guias de imposto iniciadas por `8`).
-- **Privacidade, proteção e acessibilidade**
-  - Mascara automaticamente CPF, cartão (Luhn), senha declarada e código SMS antes de chamar a IA.
+  - Valida CRC16 do BR Code Pix, extrai recebedor, cidade, valor e tipo de chave, e avisa quando o nome do recebedor não bate com o órgão citado (ex.: "Receita Federal").
+  - Verifica linha digitável de boleto (dígitos, código de banco e guias de imposto iniciadas por `8`).
+- **Acessibilidade e proteção de privacidade**
+  - Botão **🔊 Ouvir** (`SpeechSynthesis` nativo em `pt-BR`, gratuito) no simulador para quem prefere ouvir a resposta.
+  - Botão **Enviar para um familiar** e resumo pronto (`familyShareMessage`).
+  - Mascaramento automático de CPF, cartão (Luhn), senha declarada e código SMS antes de chamar a IA.
   - **Nunca solicita** senhas, CPF, códigos SMS ou dados bancários.
-  - Resumo pronto **"Enviar para um familiar"** (`familyShareMessage` + botão direto para WhatsApp no simulador).
-  - Rate limit em memória para evitar abuso/spam e proteger a cota gratuita da API.
-- **Alertas educativos com opt-in e Rede de Apoio Familiar**
-  - No WhatsApp: `ALERTAS` (ativa dicas de proteção), `PARAR` (cancela imediatamente), `DICA` (mostra a dica do dia) e `FAMILIAR` (gera cartão pronto para a família salvar o contato).
-  - Envio controlado de alertas para contatos com opt-in via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN` via `Authorization: Bearer ...`).
+  - Política de privacidade pronta em [`PRIVACY.md`](./PRIVACY.md) e `/privacy.html`.
+- **Alertas educativos com opt-in e painel `/admin.html`**
+  - Comandos no WhatsApp: `ALERTAS` (ativa), `PARAR` (cancela), `DICA` (dica do dia) e `FAMILIAR` (cartão para a família salvar o contato).
+  - Painel web em `/admin.html` para visualizar status, escolher alertas prontos ou escrever alertas personalizados com pré-visualização estilo WhatsApp e disparar via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN`).
+  - Persistência opcional dos inscritos em arquivo JSON via `ALERT_SUBSCRIBERS_FILE` (guarda apenas identificador técnico e provedor — nunca mensagens ou fotos).
 - **PWA instalável + Compartilhamento rápido no celular (Android)**
-  - Pode ser instalado na tela inicial do celular (`manifest.webmanifest` + `sw.js`).
-  - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador ou outros apps para enviar um texto/link suspeito direto ao **É Golpe?** em 1 toque — **sem** ler o celular escondido nem violar a privacidade.
+  - Instalável na tela inicial (`manifest.webmanifest` + `sw.js`).
+  - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador ou outros apps para enviar um texto/link suspeito direto ao **É Golpe?** em 1 toque — sem violar privacidade nem ler o celular escondido.
 - **3 provedores de WhatsApp prontos**
   - **Meta WhatsApp Cloud API** *(recomendado)*: `GET` e `POST /webhook/meta`
   - **Evolution API v2**: `POST /webhook/evolution`
   - **Twilio WhatsApp**: `POST /webhook/twilio`
-- **Simulador web local** em `http://localhost:3000/` com suporte a texto, link, Pix/boleto, upload de **imagem** e upload de **áudio**.
 
 ## Como rodar localmente
 
@@ -48,24 +70,28 @@ Um bot em **Node.js + TypeScript** criado para ajudar principalmente **idosos e 
    ```bash
    npm run dev
    ```
-5. Acesse `http://localhost:3000` (simulador) e `http://localhost:3000/health` (status).
+5. Acesse no navegador:
+   - Simulador: `http://localhost:3000/`
+   - Painel de Alertas: `http://localhost:3000/admin.html`
+   - Política de Privacidade: `http://localhost:3000/privacy.html`
+   - Status da API: `http://localhost:3000/health`
 
-## Caminho gratuito recomendado para publicar no portfólio
+## Deploy gratuito recomendado (Render + Meta Cloud API)
 
-1. **Suba o repositório no GitHub** (confira que `.env` está no `.gitignore`).
-2. **Crie sua chave gratuita da IA** no [Google AI Studio](https://aistudio.google.com/) (`GEMINI_API_KEY`).
-3. **Faça deploy no Render** (plano Free, já configurado em [render.yaml](file:///c:/Users/Joel%20Emilio/Documents/bot-golpe/render.yaml)):
-   - Conecte o repositório no [Render](https://render.com/) como **Blueprint** ou **Web Service** (Build: `npm ci && npm run build`, Start: `npm start`).
-   - Preencha `GEMINI_API_KEY` nas variáveis de ambiente.
-   - Copie a URL pública HTTPS gerada (ex.: `https://bot-golpe.onrender.com`).
-4. **Conecte no número de teste gratuito da Meta WhatsApp Cloud API**:
-   - No [Meta for Developers](https://developers.facebook.com/), crie um app do tipo **Business** e adicione o produto **WhatsApp**.
-   - Em *Configuração → Webhook*, use:
+1. **Chave gratuita da IA:** gere `GEMINI_API_KEY` em [aistudio.google.com](https://aistudio.google.com/).
+2. **Deploy no Render** (plano Free, já configurado em [`render.yaml`](./render.yaml)):
+   - Conecte `JoelBorges06/bot-golpe` no [render.com](https://render.com/) como **Blueprint** ou **Web Service**.
+   - Preencha `GEMINI_API_KEY` e copie a URL pública HTTPS (ex.: `https://bot-golpe.onrender.com`).
+   - `META_VERIFY_TOKEN` e `ADMIN_API_TOKEN` são gerados automaticamente.
+3. **Meta WhatsApp Cloud API (número de teste gratuito):**
+   - No [Meta for Developers](https://developers.facebook.com/), crie um app **Business** e adicione o produto **WhatsApp**.
+   - Em *Configuração → Webhook*:
      - URL: `https://bot-golpe.onrender.com/webhook/meta`
      - Verify Token: mesmo valor de `META_VERIFY_TOKEN` no Render.
      - Assine o campo `messages`.
+   - URL de Política de Privacidade: `https://bot-golpe.onrender.com/privacy.html`.
    - Preencha `META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID` e `META_APP_SECRET` no Render.
-   - Adicione até 5 números de celular de teste (seu, da família, de professores) para demonstrar funcionando direto no WhatsApp!
+   - Adicione até 5 números de celular de teste para demonstrar funcionando direto no WhatsApp.
 
 ## Docker (alternativa)
 
@@ -89,13 +115,15 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 ```text
 src/
 ├── config.ts               # Validação das variáveis de ambiente (Zod)
-├── server.ts               # Express, webhooks, rate limit, API e simulador estático
+├── server.ts               # Express, webhooks, rate limit, API e estáticos
 ├── bot/
-│   └── messageHandler.ts   # Saudações, agradecimentos, emergência, texto, imagem e áudio
+│   ├── messageHandler.ts   # Saudações, emergência, alertas, texto, imagem e áudio
+│   └── subscriptionStore.ts# Registro de opt-in (memória ou JSON configurável)
 ├── core/
+│   ├── alerts.ts           # Catálogo de alertas educativos e rede familiar
 │   ├── analyzer.ts         # Orquestrador híbrido com piso de segurança
 │   ├── emergency.ts        # Fluxo guiado para quem já clicou, pagou ou passou senha
-│   ├── formatter.ts        # Formatação acessível + resumo para compartilhar com familiar
+│   ├── formatter.ts        # Formatação acessível + resumo p/ familiar
 │   ├── geminiAnalyzer.ts   # Google Gemini API (texto, imagem e áudio)
 │   ├── heuristics.ts       # Regras de golpes brasileiros
 │   ├── officialChannels.ts # Diretório de canais oficiais e domínios reais
@@ -108,8 +136,11 @@ src/
     ├── evolution.ts        # Adaptador Evolution API v2 (texto, imagem e áudio)
     ├── twilio.ts           # Adaptador Twilio WhatsApp (texto, imagem e áudio)
     └── types.ts            # Interface comum, deduplicação e rate limiter
-public/                     # Simulador web acessível
-tests/                      # Testes unitários e de integração
-Dockerfile                  # Build multi-stage leve (Node 22 Alpine)
-render.yaml                 # Deploy gratuito pronto para o Render
+public/
+├── index.html / app.js     # Simulador web + PWA Share Target + voz (pt-BR)
+├── admin.html / admin.js   # Painel protegido para envio de alertas
+├── privacy.html            # Política de Privacidade (LGPD)
+├── manifest.webmanifest    # Manifesto PWA com Web Share Target
+└── sw.js / icon.svg        # Service worker mínimo e ícone
+tests/                      # 35 testes unitários e de integração (Vitest + Supertest)
 ```

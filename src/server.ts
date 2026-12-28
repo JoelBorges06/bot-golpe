@@ -59,7 +59,7 @@ export function createApp(appConfig: AppConfig = config) {
 
   const dedup = new MessageDeduplicator();
   const rateLimiter = new SimpleRateLimiter(15, 60 * 1000);
-  const subscriptionStore = new AlertSubscriptionStore();
+  const subscriptionStore = new AlertSubscriptionStore(appConfig.ALERT_SUBSCRIBERS_FILE);
 
   function isAdminAuthorized(authHeader: string | undefined): boolean {
     const token = appConfig.ADMIN_API_TOKEN.trim();
@@ -107,6 +107,7 @@ export function createApp(appConfig: AppConfig = config) {
       aiEnabled: Boolean(geminiConfig),
       aiModel: geminiConfig ? geminiConfig.model : null,
       alertSubscribers: subscriptionStore.count(),
+      alertPersistence: subscriptionStore.isPersistent() ? 'file' : 'memory',
       webhooks: {
         meta: '/webhook/meta',
         evolution: '/webhook/evolution',
@@ -208,6 +209,15 @@ export function createApp(appConfig: AppConfig = config) {
       tip,
       message: formatAlertMessage(tip),
       totalCatalog: WEEKLY_SCAM_ALERTS.length,
+    });
+  });
+
+  app.get('/api/alerts/catalog', (_req: Request, res: Response) => {
+    res.json({
+      alerts: WEEKLY_SCAM_ALERTS.map((alert) => ({
+        ...alert,
+        formattedMessage: formatAlertMessage(alert),
+      })),
     });
   });
 
