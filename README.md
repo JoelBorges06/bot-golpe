@@ -106,7 +106,23 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ### Avaliação da detecção local
 
-Execute `npm run test:corpus` para analisar os 129 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 59 trechos suspeitos e 70 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
+Execute `npm run test:corpus` para analisar os 175 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 81 trechos suspeitos e 94 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
+
+#### Terceira rodada
+
+O commit `47adde6` acrescentou somente `rodada3.json`. Antes dos ajustes, o detector local de `9607aca` analisou 46 trechos novos, sem repetição de texto normalizado ou página de origem da base anterior. Os casos incluem vendas em marketplaces, exigências para contratação, seguro de empréstimo, saque e ameaças de protesto. Os exemplos legítimos incluem respostas de empresas e orientações públicas contra golpes.
+
+| Métrica nos 46 trechos | Primeira medição | Repetição após ajustes |
+| --- | ---: | ---: |
+| Suspeitas com alerta médio ou alto | 4/22 | 22/22 |
+| Legítimas com alerta indevido | 2/24 | 0/24 |
+| Precisão dos alertas | 66,7% | 100% |
+| Sensibilidade | 18,2% | 100% |
+| Acurácia | 56,5% | 100% |
+
+Na primeira medição, apenas as suspeitas de índices 1, 4, 16 e 21 receberam alerta. As legítimas de índices 2 e 13 receberam alertas indevidos. Os índices começam em zero. A precisão divide os alertas corretos pelo total de alertas. A sensibilidade divide as suspeitas detectadas pelo total de suspeitas.
+
+A amostra foi selecionada por tema e inclui relatos indiretos de situações suspeitas. Uma cobrança ou exigência de curso, por exemplo, pede verificação e não comprova fraude. Somente a primeira medição usou regras anteriores à análise destes casos. Os 19 testes adicionais de `tests/round3.test.ts` são exemplos construídos e não entram nas métricas.
 
 #### Segunda rodada
 
@@ -122,7 +138,7 @@ O commit `2a5cb24` adicionou apenas `rodada2.json`, com 29 trechos de páginas d
 
 Na primeira medição, as suspeitas de índices 0 a 7 e 9 a 11 passaram sem alerta. As legítimas de índices 0, 6 e 8 geraram alertas. Os índices começam em zero. A amostra prioriza ofertas de renda diária, entregas e orientações de segurança. A distribuição difere da de um fluxo de WhatsApp.
 
-A segunda coluna de resultados testa as correções nos próprios exemplos usados para desenvolvê-las. Os cinco arquivos agora servem para regressão. Uma nova estimativa de precisão requer mensagens inéditas. Os exemplos construídos em `tests/round2.test.ts` e `tests/routineSteps.test.ts` ficam fora da contagem.
+A segunda coluna de resultados testa as correções nos próprios exemplos usados para desenvolvê-las. Os seis arquivos agora servem para regressão. Uma nova estimativa de precisão requer mensagens inéditas. Os exemplos construídos em `tests/round2.test.ts` e `tests/routineSteps.test.ts` ficam fora da contagem.
 
 ### Comandos do projeto
 

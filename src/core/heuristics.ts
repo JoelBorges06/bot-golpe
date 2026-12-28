@@ -21,6 +21,59 @@ function normalizeForMatch(text: string): string {
 
 const HEURISTIC_RULES: HeuristicRule[] = [
   {
+    code: 'advance_fee_release',
+    category: 'payment',
+    severity: 'high',
+    weight: 46,
+    title: 'Cobrança para liberar dinheiro ou concluir uma venda',
+    explanation: 'Abra a plataforma por conta própria e confira o saldo. Não envie dinheiro para receber uma venda ou desbloquear um saque.',
+    patterns: [
+      /\b(taxa|tarifa)\b.{0,45}\b(liberar|liberacao|creditar)\b.{0,26}\b(valores|saldo|saque|dinheiro|venda|pagamento)\b/,
+      /\bprimeira venda\b.{0,85}\b(reembolsad[ao]|pago|paga|pagar|ressarci[rd]\w*)\b.{0,18}\btaxa\b/,
+      /\b(pague|pagamento|pagar)\b.{0,18}\btaxa de (ativacao|venda)\b.{0,60}\b(venda|creditar|saldo)\b/,
+      /\b(cancelara|cancelaremos|cancelar)\b.{0,26}\bvenda\b.{0,48}\b(pagar|cobrada|cobrar)\b.{0,15}\bmulta\b/,
+      /\b(emprestimo|credito)\b.{0,65}\b(pagar|depositar|adiantar)\b.{0,15}\bseguro prestamista\b/,
+      /\b(pix|pague|deposito|transferencia)\b.{0,25}\bseguro prestamista\b.{0,95}\b(liberacao|liberar)\b.{0,20}\b(credito|emprestimo)\b/,
+    ],
+  },
+  {
+    code: 'unverified_release_link',
+    category: 'social_engineering',
+    severity: 'medium',
+    weight: 24,
+    title: 'Pedido para salvar contato e acessar link de liberação',
+    explanation: 'Salvar um número não comprova quem enviou a mensagem. Confira o pedido no aplicativo da loja.',
+    patterns: [
+      /\b(salve|adicione|cadastre)\b.{0,25}\b(contato|numero)\b.{0,55}\blink\b.{0,55}\b(liberacao|pagamento|saque)\b/,
+    ],
+  },
+  {
+    code: 'hiring_conditions',
+    category: 'social_engineering',
+    severity: 'medium',
+    weight: 27,
+    title: 'Condições suspeitas para conseguir uma vaga',
+    explanation: 'Confirme a vaga com a empresa por um canal que você encontrou por conta própria antes de pagar por cursos, exames ou enviar documentos.',
+    patterns: [
+      /\b(contratacao|admissao|registro em carteira|processo seletivo)\b.{0,95}(?<!nao |nao e |nao sera )\b(necessario|obrigatorio|urgente|exigimos|solicitamos)\b.{0,60}\bcurso\b/,
+      /\b(pagamento|pague|pix|deposito|taxa)\b.{0,38}\bexame admissional\b.{0,65}\b(reembols\w+|primeiro salario|devolv\w+)\b/,
+      /\b(processo admissional|contratacao)\b.{0,50}\b(acesse|clique)\b.{0,30}\blink (abaixo|a seguir)\b/,
+    ],
+  },
+  {
+    code: 'debt_collection_pressure',
+    category: 'urgency',
+    severity: 'medium',
+    weight: 25,
+    title: 'Pressão para fechar acordo sob ameaça de restrição',
+    explanation: 'Verifique a origem da dívida com o credor por um canal conhecido. A ameaça de protesto não comprova que a cobrança é verdadeira.',
+    patterns: [
+      /\bagendad[oa]\b.{0,70}\bprotesto\b.{0,55}\b(restricao|penhora|bloqueio)\b/,
+      /\b(formalize|faca|feche)\b.{0,18}\bacordo\b.{0,38}\bhoje\b.{0,50}\b(bloqueio|medidas judiciais|penhora|protesto)\b/,
+      /\b(acao|cobranca|processo) extrajudicial\b.{0,80}\b(paralise|evite|suspenda)\b.{0,45}\b(negativacao|ajuizamento|bloqueio)\b/,
+    ],
+  },
+  {
     code: 'daily_income_pitch',
     category: 'prize',
     severity: 'medium',
@@ -195,6 +248,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Pedido de senha, código ou dados do cartão',
     explanation: 'Nenhuma empresa ou banco sério pede sua senha, código de 6 dígitos (SMS/WhatsApp), número completo do cartão ou CVV.',
     patterns: [
+      /(?<!nao |nunca |jamais |evite )\b(responda|responder|retorne)\b.{0,30}\b(e-mail|email|mensagem|whatsapp)\b.{0,20}\b(dados bancarios|senha|token|cvv)\b/,
       /\b(envie|mande|informe|digite|confirme|passe|forneca)\b.{0,35}\b(senha|codigo|token|cvv|cartao|cpf|dados\s+bancarios|agencia|conta\s+corrente|biometria)\b/,
       /\b(codigo\s+de\s+6\s+digitos|codigo\s+do\s+whatsapp|codigo\s+sms|codigo\s+de\s+verificacao|codigo\s+que\s+chegou|senha\s+do\s+cartao|senha\s+de\s+acesso|senha\s+eletronica|tres\s+digitos|foto\s+do\s+cartao|foto\s+do\s+rg)\b/,
     ],
@@ -329,6 +383,10 @@ function withoutRoutineSteps(text: string, urls: UrlFinding[]): string {
 
 export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): RiskSignal[] {
   const normalized = normalizeForMatch(text);
+  // Remove only negated payment instructions, not the next sentence or clause.
+  const payments = normalized
+    .replace(/\b(?:nao|nunca|jamais|nem) (?:solicita(?:mos)?|exige|cobramos|pede) (?:qualquer (?:tipo de )?)?(?:pagamento|deposito|transferencia|taxa)s?\b/g, ' ')
+    .replace(/\b(?:nao|nunca|jamais|nem) (?:pague|faca|envie|transfira) (?:(?:um|uma|o|a|qualquer|nenhuma?) )?(?:pix|boleto|taxa|tarifa|deposito|transferencia)s?\b/g, ' ');
   const routineFiltered = withoutRoutineSteps(normalized, urlFindings);
   const requests = withoutSafetyAdvice(routineFiltered);
   const signals: RiskSignal[] = [];
@@ -351,6 +409,7 @@ export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): R
       continue;
     }
     let input = normalized;
+    if (rule.code === 'payment_pix_pressure' || rule.code === 'advance_fee_release') input = payments;
     if (rule.category === 'credentials' || rule.code === 'remote_access_app') input = requests;
     if (rule.category === 'government' || rule.code === 'fake_delivery') input = routineFiltered;
     if (rule.patterns.some((regex) => regex.test(input))) {
