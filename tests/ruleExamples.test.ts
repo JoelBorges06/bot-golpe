@@ -9,6 +9,7 @@ const examples = [
   ["daily_income_pitch", "Você pode ganhar 600 reais por dia.", "Vale refeição de 20 reais por dia."],
   ["parcel_tax_hold", "Pendência fiscal impedindo sua entrega.", "Pendência fiscal resolvida."],
   ["rewards_redemption_deadline", "Milhas disponíveis para resgate prestes a vencer.", "Milhas disponíveis para consulta."],
+  ["expiring_rewards", "Seus pontos expiram hoje, clique para trocar.", "Os pontos expiram após dois anos."],
 ];
 
 for (const [code, positive, negative] of examples) {
