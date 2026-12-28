@@ -104,6 +104,23 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ## Scripts disponíveis
 
+### Avaliação da detecção local
+
+Execute `npm run test:corpus` para analisar 62 trechos públicos em português sem chamar a IA nem acessar os links. Cada linha em `tests/corpus/` contém o trecho e a URL da fonte. Há relatos de mensagens suspeitas publicados por consumidores, respostas de atendimento e orientações oficiais. Telefones, valores e links podem estar ocultos. A classificação é manual e não comprova a autoria ou fraude de cada mensagem.
+
+Usei 36 trechos para ajustar as regras e reservei outros 26 para avaliação. A tabela considera risco médio ou alto como alerta. A precisão é a fração dos alertas que correspondem a mensagens rotuladas como suspeitas.
+
+| Avaliação em 26 trechos | Versão 8f4b98a | Após ajustes |
+| --- | ---: | ---: |
+| Suspeitas detectadas | 5/12 | 11/12 |
+| Legítimas sinalizadas | 6/14 | 3/14 |
+| Precisão | 45,5% | 78,6% |
+| Acurácia | 50,0% | 84,6% |
+
+A amostra é pequena e inclui variações de campanhas semelhantes e trechos de uma mesma página. Não representa a frequência de golpes no WhatsApp. O comando mostra os índices dos erros em cada arquivo, começando em zero. Para medir novas regras ajustadas com esses erros, reserve outra amostra antes de alterá-las.
+
+### Comandos do projeto
+
 | Comando | Descrição |
 | --- | --- |
 | `npm run dev` | Inicia o servidor com reload automático |

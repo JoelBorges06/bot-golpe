@@ -21,6 +21,29 @@ function normalizeForMatch(text: string): string {
 
 const HEURISTIC_RULES: HeuristicRule[] = [
   {
+    code: 'expiring_rewards',
+    category: 'prize',
+    severity: 'high',
+    weight: 48,
+    title: 'Resgate de pontos com prazo e pedido de ação',
+    explanation: 'Confira a validade dos pontos diretamente no aplicativo do programa, sem usar o endereço recebido.',
+    patterns: [
+      /\b(pontos|milhas|pontuacao|pts)\b.{0,55}\b(expiram?|expirando|vencem?|vencendo|a expirar)\b.{0,85}\b(acesse|resgate|troque|clique|acesse:|https?)\b/,
+      /\b(resgate|troque)\b.{0,40}\b(pontos|milhas|pts)\b.{0,35}\b(expiram?|vencem?)\b.{0,70}(?:https?:|www\.|\.(?:com|xyz|top|vip|br)\b)/,
+    ],
+  },
+  {
+    code: 'parcel_authorization',
+    category: 'delivery',
+    severity: 'high',
+    weight: 46,
+    title: 'Pedido de autorização para liberar encomenda',
+    explanation: 'Confira o rastreio no aplicativo da transportadora. Evite confirmar a entrega por um link enviado por mensagem.',
+    patterns: [
+      /\b(sedex|correios|encomenda|pacote|pedido)\b.{0,95}\b(autorize aqui|confirme (a |sua )?liberacao|liberacao alfandegaria|foi taxad[oa]|foi tributad[oa])\b.{0,60}\b(acesse|clique|https?|aguardando confirmacao)\b/,
+    ],
+  },
+  {
     code: 'bank_callback_sms',
     category: 'impersonation',
     severity: 'high',
@@ -28,7 +51,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Aviso de compra ou acesso com pedido para ligar',
     explanation: 'O telefone indicado na mensagem pode ser de uma falsa central. Confira pelo aplicativo do banco ou pelo número impresso no cartão.',
     patterns: [
-      /\b(compra|transacao|pix|pagamento|acesso|transferencia)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhece|para (cancelar|contestar))\b[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
+      /\b(comp ?ra|transacao|pix|pagamento|acesso|transferencia|t[o0]ken|dispositivo|conta (foi )?acessada)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhec[ae]|para (cancelar|contestar))\b(?: (?:ess[ae]|est[ae]|a) (?:operacao|compra|movimentacao|transacao))?[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
       /\b(compra|transacao|pix|pagamento|acesso|transferencia) (aprovad[oa]|autorizad[oa]|em analise|em processamento)\b.{0,100}\b(ligue|conteste|cancele|contate|central)\b.{0,25}\b0800[ .-]?\d/,
     ],
   },
@@ -202,7 +225,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Aviso suspeito de encomenda retida ou taxa de entrega',
     explanation: 'Mensagens dizendo que um pacote está retido na alfândega ou pedindo taxa para entregar são um golpe muito comum.',
     patterns: [
-      /\b(encomenda|pacote|objeto|entrega|pedido)\b.{0,35}\b(retid[oa]|taxa|tributad[oa]|alfandega|despacho|liberacao|pendente|erro\s+no\s+endereco|atualizar\s+endereco)\b/,
+      /\b(encomenda|pacote|objeto|entrega|pedido)\b.{0,35}\b(retid[oa]|taxa|taxad[oa]|tributad[oa]|alfandega|despacho|liberacao|pendente|erro\s+no\s+endereco|atualizar\s+endereco)\b/,
       /\b(correios)\b.{0,40}\b(taxa|pix|regulariz|clique|link|retid|liberacao|pagar)\b/,
     ],
   },
@@ -214,7 +237,9 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Assunto sensível envolvendo CPF, INSS ou governo',
     explanation: 'Golpistas usam o nome da Receita Federal, do INSS ou do Gov.br para ganhar confiança. Esses órgãos não resolvem pendências por links recebidos no WhatsApp.',
     patterns: [
-      /\b(receita\s+federal|gov\.?br|inss|prova\s+de\s+vida|malha\s+fina|restituicao|detran|cnh\s+suspensa|divida\s+ativa|cpf\s+(pendente|irregular|suspenso|bloqueado|cancelado))\b/,
+      /\b(prova de vida|malha fina|restituicao|cnh suspensa|divida ativa|cpf (pendente|irregular|suspenso|bloqueado|cancelado))\b/,
+      /\b(receita federal|gov\.?br|inss|detran)\b.{0,100}\b(bloque\w+|suspens\w+|irregular|pendencia|regularize|pague|pix|clique|https?|urgente|recadastre|atualize|resgate|liberad[oa])\b/,
+      /\b(regularize|pague|urgente|recadastre|bloquead[oa]|suspens[oa]|beneficio liberado)\b.{0,80}\b(receita federal|gov\.?br|inss|detran)\b/,
     ],
   },
   {
@@ -244,6 +269,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
 // Remove only the specific advice, preserving any subsequent request in the same message.
 function withoutSafetyAdvice(text: string): string {
   return text
+    .replace(/\b(?:nao|nunca|jamais) (?:forneca|envie|divulgue)(?: ou compartilhe)? (?:sua )?senha de acesso\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:envie|mande|informe|passe|repasse|compartilhe|forneca|digite|confirme|encaminhe) (?:(?:o|a|seu|sua|o seu|a sua) )?(?:senha(?: do cartao| de acesso| eletronica)?|codigo(?: de verificacao| do whatsapp| sms| de 6 digitos| que chegou)?|token|cvv|pin|tela)\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:instale|baixe|abra) (?:(?:o|um) )?(?:anydesk|teamviewer|rustdesk|app|aplicativo|apk)\b/g, ' ')
     .replace(/\babra (?:o |seu )?(?:app|aplicativo) oficial\b/g, ' ');

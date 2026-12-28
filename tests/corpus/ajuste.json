@@ -1,0 +1,150 @@
+{
+  "suspeitas": [
+    [
+      "SEDEX: *****, sua encomenda foi tributada, AGUARDANDO CONFIRMACAO.",
+      "https://www.reclameaqui.com.br/correios/mensagem-sms-suspeita-sobre-codigo-pin-assinatura-de-aplicativo-e-tributacao-de-encomenda_1q72Z3PGL1t8XQgP/"
+    ],
+    [
+      "SEDEX: Sua ******* autorizacao para ser enviado ao seu endereco, autorize aqui: https://*******",
+      "https://www.reclameaqui.com.br/correios/nao-tenho-encomenda-nao-fiz-nada_4HCgJgzsuwXLm4D5/"
+    ],
+    [
+      "CORREIOS: Sua encomenda esta retida. Pague a taxa para liberar a entrega. acesse: https://*******",
+      "https://www.reclameaqui.com.br/correios/mas-nao-e-minha_g9QY45PUb61e0jtP/"
+    ],
+    [
+      "Correios: Sua encomenda ************* foi taxada.",
+      "https://www.reclameaqui.com.br/skale-pay/sms_KwSbIQYfZJcSdlj3/"
+    ],
+    [
+      "CORREIOS: Seu pedido esta aguardando liberacao alfandegaria. Para mais detalhes, acesse: https://*******",
+      "https://www.reclameaqui.com.br/correios/atencao-sms-falso-dos-correios_2lSlDL7G7hs15huM/"
+    ],
+    [
+      "BB LIVELO: Seus *******.******* pontos expiram hoje resgate agora mesmo, Troque por produtos, milhas, ou desconto na fatura: https://*******",
+      "https://www.reclameaqui.com.br/livelo/resgate-de-pontos_De_xSLarf3Woeait/"
+    ],
+    [
+      "RESGATE SEUS 97.******* PONTOS DISPONIVEIS QUE EXPIRAM 06/03/*******, LIVELOPONTOS-*******.xyz OU DIRIJA-SE A UMA AGENCIA.",
+      "https://www.reclameaqui.com.br/banco-do-brasil/comunicadobblivelo_rkOa5Im-eXOVqdru/"
+    ],
+    [
+      "Sr(a). ***** sua pontuacao de ***** pts expiram HOJE utilize em compras ou pagamentos em PIX acesse:*****",
+      "https://www.reclameaqui.com.br/porto-bank-cartao-financiamento-conta-digital-fianca-locaticia-e-capital/pontuacao-porto-bank_bnQ-bHl85gCAOITn/"
+    ],
+    [
+      "BB LIVELO:Seu cartão tem 82.******* pontos LIVELO expirando hoje. Para que não se percam, Acesse: https://*******",
+      "https://www.reclameaqui.com.br/banco-do-brasil/recebi-a-mensagem-sms-de-expiracao-de-pontos-da-livelo-no-bb_evJOfsoehodcu0ue/"
+    ],
+    [
+      "DENATRAN: Sua CNH foi cancelada, regularize a sua situação online agora, acessando aqui: https://*******",
+      "https://www.reclameaqui.com.br/cesar-ecom-produtos-e-servicos-digitais/tentativa-de_XiP2q1zjhUR5ON0R/"
+    ],
+    [
+      "DETRAN: Sua CNH foi cancelada, regularize agora acessando aqui: https://*******",
+      "https://www.reclameaqui.com.br/voluti-pagamentos/cancelamento-suspencao-cnh-detran_lyIXdc1CJPpjLSZv/"
+    ],
+    [
+      "Compra em análise no valor de R$ *******,00 na CASAS BAHIA ONLINE Caso desconheça, ligue agora mesmo para ******* ******* *******.",
+      "https://www.reclameaqui.com.br/nubank/vulnerabilidade-do-aplicativo-nubank-facilitando-aplicacao-de_Hi6A7bGcq7SWHp2s/"
+    ],
+    [
+      "Seu TOKEN foi ativado em um novo dispositivo. Caso desconheca essa operacao ligue para ******* ******* *******",
+      "https://www.reclameaqui.com.br/xp-investimentos/recebi-mensagem-de-token-cadastrado-em-outro-dispositivo_mUu9BSAuGxUXwL7l/"
+    ],
+    [
+      "COMP RA REALIZADA no valor de R$*******,00 em LOJAS CVC VIAGENS*BUZIOS. Caso desconheça ligue ********.",
+      "https://www.reclameaqui.com.br/cvc-turismo/sms-compra-realizada_IWaKuKoh5OCTPIuk/"
+    ],
+    [
+      "PIX realizado em 06/06 para ***** no valor de **** está em análise, caso desconheça está movimentação ligue imediatamente para a CENTRAL DE CANCELAMENTO: *****",
+      "https://www.reclameaqui.com.br/bradesco/mensagem-de-texto-tentativa-de-via-pix_mYk7-9PAy6owJ1T4/"
+    ],
+    [
+      "Binance: Percebemos que sua conta foi acessada em um novo aparelho. Caso desconheca, ligue: ******* *******",
+      "https://www.reclameaqui.com.br/binance-brasil/sms-acesso_ER3ZJR9tRvBOBnUX/"
+    ]
+  ],
+  "legitimas": [
+    [
+      "Esclarecemos que não há indícios de vazamento de dados por parte dos Correios.",
+      "https://www.reclameaqui.com.br/correios/mensagem-suspeita-dos-correios-solicitando-acao-para-liberacao-de-encomenda-com-codigo-de-rastreio-nao-reconhecido-e-atendimento-ineficiente_z4GlPGT89HVnFUJE/"
+    ],
+    [
+      "Para acompanhar sua encomenda com segurança, utilize exclusivamente nosso site oficial:",
+      "https://www.reclameaqui.com.br/jet-express/alerta-sobre-mensagens-pos-entrega-da-jt-express-e-possivel-vazamento-de-dados_mwevGaw-dIhj_EaB/"
+    ],
+    [
+      "Para consultar ou gerenciar sua pontuação, orientamos que acesse diretamente os canais oficiais da Livelo:",
+      "https://www.reclameaqui.com.br/banco-bradesco-cartoes-american-express-visa-mastercard-e-elo/dificuldade-em-utilizar-pontos-do-cartao-de-credito-apos-cancelamento_ai_TVgMGiXFPk7-E/"
+    ],
+    [
+      "Em vez disso, a data de vencimento dos seus pontos está disponível no site e aplicativo Livelo, em “Meu extrato’.",
+      "https://www.reclameaqui.com.br/livelo/pontos-expirados_tSWg_fEYrk2HBU-M/"
+    ],
+    [
+      "Caso não deseje que seus pontos expirem novamente no futuro, recomendamos a assinatura do Clube Livelo.",
+      "https://www.reclameaqui.com.br/livelo/desaparecimento-de-pontos-livelo-e-atendimento-insatisfatorio_bXDUY265r7q908B7/"
+    ],
+    [
+      "Você pode utilizar a versão digital do documento pelo aplicativo oficial Carteira Digital de Trânsito (CDT) ou acompanhar a entrega do documento físico.",
+      "https://www.reclameaqui.com.br/detran-sp/usuaria-recebeu-mensagem-suspeita-sobre-cnh-e-busca-informacoes-sobre-habilitacao-definitiva_NLob5Zk9Pe7rV2hE/"
+    ],
+    [
+      "Informamos que o https://******* não envia mensagens por SMS ou e-mail para comunicar sobre processos de suspensão da CNH.",
+      "https://www.reclameaqui.com.br/detran-sp/cnh-risco-de-suspensao-por-multa-nao-notificada_XvlQ1EJ4GNYX9OBs/"
+    ],
+    [
+      "Como você também informou a perda do seu cartão, orientamos que confirme se ele já foi bloqueado.",
+      "https://www.reclameaqui.com.br/caixa-economica-federal/nao-reconheco-pix-enviados-da-minha-conta-e-a-caixa-nao-me-ajuda_HSZqkUSds9JhKHrW/"
+    ],
+    [
+      "Se identificar uma compra que não reconhece em seu cartão, comunique a ocorrência o quanto antes",
+      "https://www.reclameaqui.com.br/empresa/transpocred-cooperativa-ailos/faq/problemas-com-o-pix_7y9ZgW19N5KBYxXA/"
+    ],
+    [
+      "Verificamos que foi realizada com sucesso a transação via Pix a partir da conta CAIXA de sua titularidade, com destino à instituição mencionada.",
+      "https://www.reclameaqui.com.br/caixa-economica-federal/pagamento-pix-nao-reconhecido-e-comprovante-inacessivel-no-caixa-tem_5CVM_S_u27b2_Ucv/"
+    ],
+    [
+      "Lá, será feito o desbloqueio do seu acesso ao aplicativo CAIXA Tem.",
+      "https://www.reclameaqui.com.br/caixa-economica-federal/pix-nao-reconhecido_x3kidatmFUr8xMp6/"
+    ],
+    [
+      "Após o envio da contestação, poderá acompanhá-la através do próprio Aplicativo Bradesco Celular ou site do Internet Banking em PIX > Minhas contestações.",
+      "https://www.reclameaqui.com.br/bradesco/cobranca-indevida-pix_4jk4DbFJp04nP879/"
+    ],
+    [
+      "Nunca dê sua senha ou seu token (código enviado por SMS) para outra pessoa",
+      "https://www.caixa.gov.br/atendimento/canais-digitais/acesso-aplicativos/Paginas/default.aspx"
+    ],
+    [
+      "Nunca divulgue suas senhas a outras pessoas, mesmo que sejam familiares ou colegas de trabalho.",
+      "https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-centro-oeste/hu-ufgd/acesso-a-informacao/tratamento_de_dados_pessoais/perguntas-frequentes"
+    ],
+    [
+      "Nunca compartilhe sua senha ou códigos recebidos por SMS — nem com pessoas conhecidas.",
+      "https://portal.tcu.gov.br/sobre-o-portal/aposentados-pensionistas"
+    ],
+    [
+      "Não compartilhe cartão nem senha com ninguém.",
+      "https://www.caixa.gov.br/voce/entendendo-minha-conta/Paginas/default.aspx"
+    ],
+    [
+      "Não forneça ou compartilhe sua Senha de Acesso e Senha de Transação e não as compartilhe com ninguém",
+      "https://www.caixa.gov.br/seguranca/na-internet/paginas/default.aspx"
+    ],
+    [
+      "Acesse o aplicativo ou site Meu INSS",
+      "https://www.gov.br/previdencia/pt-br/noticias/2026/abril/governo-do-brasil-informa-sobre-antecipacao-do-13o-para-aposentados-e-pensionistas-do-inss/"
+    ],
+    [
+      "O INSS não faz ligações nem envia mensagens com links por SMS ou WhatsApp sobre o ressarcimento.",
+      "https://www.gov.br/inss/pt-br/perguntas-e-respostas/"
+    ],
+    [
+      "Não clique em links suspeitos e nunca forneça seus dados pessoais se receber alguma ligação.",
+      "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2025/05/mais-de-473-mil-pessoas-nao-reconhecem-descontos-e-pedem-ressarcimento-do-inss-no-primeiro-dia-de-operacao/"
+    ]
+  ]
+}

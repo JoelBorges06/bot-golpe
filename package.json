@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "vitest run",
+    "test:corpus": "vitest run tests/corpus.test.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
