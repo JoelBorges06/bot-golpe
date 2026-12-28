@@ -24,6 +24,7 @@ const examples = [
   ["remote_access_app", "Instale o aplicativo de suporte remoto.", "Abra o aplicativo oficial do banco."],
   ["fake_relative_new_number", "Mãe, troquei de chip.", "Mãe, estou a caminho."],
   ["fake_bank_central", "Aqui é o setor de fraude do banco.", "Passei no banco hoje."],
+  ["fake_prize_money", "Você ganhou uma viagem.", "A viagem foi ótima."],
 ];
 
 for (const [code, positive, negative] of examples) {
