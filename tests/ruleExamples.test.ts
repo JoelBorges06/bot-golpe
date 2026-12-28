@@ -5,6 +5,7 @@ const examples = [
   ["advance_fee_release", "Pague uma tarifa para liberar seu saldo.", "A tarifa foi descontada da venda."],
   ["unverified_release_link", "Salve este contato e use o link para liberação.", "Salve o contato da oficina."],
   ["hiring_conditions", "Para a contratação é obrigatório comprar o curso.", "O curso é opcional."],
+  ["debt_collection_pressure", "Feche um acordo hoje ou haverá bloqueio.", "Fechei um acordo com o banco."],
 ];
 
 for (const [code, positive, negative] of examples) {

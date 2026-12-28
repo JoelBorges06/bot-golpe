@@ -2,6 +2,7 @@ import type { SignalCategory, SignalSeverity } from '../types.js';
 import { advanceFeeRelease } from './advanceFeeRelease.js';
 import { unverifiedReleaseLink } from './unverifiedReleaseLink.js';
 import { hiringConditions } from './hiringConditions.js';
+import { debtCollectionPressure } from './debtCollectionPressure.js';
 
 export interface HeuristicRule {
   code: string;
@@ -17,19 +18,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   advanceFeeRelease,
   unverifiedReleaseLink,
   hiringConditions,
-  {
-    code: 'debt_collection_pressure',
-    category: 'urgency',
-    severity: 'medium',
-    weight: 25,
-    title: 'Pressão para fechar acordo sob ameaça de restrição',
-    explanation: 'Verifique a origem da dívida com o credor por um canal conhecido. A ameaça de protesto não comprova que a cobrança é verdadeira.',
-    patterns: [
-      /\bagendad[oa]\b.{0,70}\bprotesto\b.{0,55}\b(restricao|penhora|bloqueio)\b/,
-      /\b(formalize|faca|feche)\b.{0,18}\bacordo\b.{0,38}\bhoje\b.{0,50}\b(bloqueio|medidas judiciais|penhora|protesto)\b/,
-      /\b(acao|cobranca|processo) extrajudicial\b.{0,80}\b(paralise|evite|suspenda)\b.{0,45}\b(negativacao|ajuizamento|bloqueio)\b/,
-    ],
-  },
+  debtCollectionPressure,
   {
     code: 'daily_income_pitch',
     category: 'prize',
