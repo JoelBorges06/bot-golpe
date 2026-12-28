@@ -16,6 +16,7 @@ const examples = [
   ["pix_wrong_recipient", "Recebi um Pix, pode devolver para outra conta?", "O Pix foi devolvido pelo app."],
   ["safe_account_transfer", "Transfira seu saldo para uma conta protegida.", "Como manter a minha conta protegida?"],
   ["legal_advance_fee", "Ganhamos a causa, deposite as custas.", "Ganhamos a causa ontem."],
+  ["paid_task_deposit", "Deposite para desbloquear as missões.", "Terminei as tarefas de casa."],
 ];
 
 for (const [code, positive, negative] of examples) {
