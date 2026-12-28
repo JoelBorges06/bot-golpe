@@ -117,7 +117,7 @@ Execute `npm run test:corpus` para analisar os 175 trechos públicos em portugu�
 
 #### Terceira rodada
 
-O commit `47adde6` acrescentou somente `rodada3.json`. Antes dos ajustes, o detector local de `9607aca` analisou 46 trechos novos, sem repetição de texto normalizado ou página de origem da base anterior. Os casos incluem vendas em marketplaces, exigências para contratação, seguro de empréstimo, saque e ameaças de protesto. Os exemplos legítimos incluem respostas de empresas e orientações públicas contra golpes.
+O commit [881af52](https://github.com/JoelBorges06/bot-golpe/commit/881af52) acrescentou somente `rodada3.json`. Antes dos ajustes, o detector local de [152fe0b](https://github.com/JoelBorges06/bot-golpe/commit/152fe0b) analisou 46 trechos novos, sem repetição de texto normalizado ou página de origem da base anterior. Os casos incluem vendas em marketplaces, exigências para contratação, seguro de empréstimo, saque e ameaças de protesto. Os exemplos legítimos incluem respostas de empresas e orientações públicas contra golpes.
 
 | Métrica nos 46 trechos | Primeira medição | Repetição após ajustes |
 | --- | ---: | ---: |
@@ -133,7 +133,7 @@ A amostra foi selecionada por tema e inclui relatos indiretos de situações sus
 
 #### Segunda rodada
 
-O commit `2a5cb24` adicionou apenas `rodada2.json`, com 29 trechos de páginas diferentes das usadas nos primeiros 100 casos. A primeira medição usou as regras de `ac11c58`. Risco médio ou alto conta como alerta.
+O commit [3eb20b0](https://github.com/JoelBorges06/bot-golpe/commit/3eb20b0) adicionou apenas `rodada2.json`, com 29 trechos de páginas diferentes das usadas nos primeiros 100 casos. A primeira medição usou as regras de [0bec173](https://github.com/JoelBorges06/bot-golpe/commit/0bec173). Risco médio ou alto conta como alerta.
 
 | Métrica nos 29 trechos | Primeira medição | Repetição após ajustes |
 | --- | ---: | ---: |
