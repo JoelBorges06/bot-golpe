@@ -18,6 +18,7 @@ import { urgencyThreat } from './urgencyThreat.js';
 import { urgencyTime } from './urgencyTime.js';
 import { paymentPixPressure } from './paymentPixPressure.js';
 import { askCredentialsOrCode } from './askCredentialsOrCode.js';
+import { remoteAccessApp } from './remoteAccessApp.js';
 
 export interface HeuristicRule {
   code: string;
@@ -49,18 +50,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   urgencyTime,
   paymentPixPressure,
   askCredentialsOrCode,
-  {
-    code: 'remote_access_app',
-    category: 'social_engineering',
-    severity: 'high',
-    weight: 42,
-    title: 'Pedido para instalar aplicativo ou dar acesso ao celular',
-    explanation: 'Instalar aplicativos desconhecidos ou compartilhar a tela permite que o golpista controle seu celular e acesse seu banco.',
-    patterns: [
-      /\b(instale|baixe|abra)\b.{0,35}\b(aplicativo|app|anydesk|teamviewer|rustdesk|suporte\s+remoto|acesso\s+remoto|modulos?\s+de\s+seguranca|atualizacao\s+de\s+seguranca|apk)\b/,
-      /\b(compartilhe?\s+a\s+tela|espelhamento|ligacao\s+de\s+video.{0,20}banco|acesso\s+remoto)\b/,
-    ],
-  },
+  remoteAccessApp,
   {
     code: 'fake_relative_new_number',
     category: 'social_engineering',
