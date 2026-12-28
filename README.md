@@ -113,7 +113,21 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ### Avaliação da detecção local
 
-Execute `npm run test:corpus` para analisar os 175 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 81 trechos suspeitos e 94 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
+Execute `npm run test:corpus` para analisar os 207 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 97 trechos suspeitos e 110 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
+
+#### Quarta rodada
+
+A [amostra registrada antes dos ajustes](https://github.com/JoelBorges06/bot-golpe/commit/7dfad8b) contém 16 trechos suspeitos e 16 legítimos. O primeiro teste usou o motor de `2a276d3`, com risco médio ou alto contando como alerta. A verificação de duplicatas comparou texto normalizado e domínio com caminho da página. Há variações de campanhas semelhantes em fontes diferentes.
+
+| Métrica nos 32 trechos | Primeira medição | Repetição após ajustes |
+| --- | ---: | ---: |
+| Suspeitas detectadas | 2/16 | 16/16 |
+| Legítimas com alerta indevido | 0/16 | 0/16 |
+| Precisão dos alertas | 100% (2/2) | 100% (16/16) |
+| Sensibilidade | 12,5% | 100% |
+| Acurácia | 56,25% | 100% |
+
+A versão inicial só sinalizou as cobranças de entrega nos índices 13 e 14. As demais suspeitas incluem chantagem, transferências em Bitcoin, bloqueio de páginas e confirmação de dados. O grupo inclui trechos de traduções publicadas por sites de segurança, além de relatos de consumidores. A repetição mede regressão nos mesmos exemplos, não o desempenho em novas campanhas. As 14 variações construídas em `tests/round4.test.ts` são avaliadas separadamente.
 
 #### Terceira rodada
 
@@ -145,7 +159,7 @@ O commit [3eb20b0](https://github.com/JoelBorges06/bot-golpe/commit/3eb20b0) adi
 
 Na primeira medição, as suspeitas de índices 0 a 7 e 9 a 11 passaram sem alerta. As legítimas de índices 0, 6 e 8 geraram alertas. Os índices começam em zero. A amostra prioriza ofertas de renda diária, entregas e orientações de segurança. A distribuição difere da de um fluxo de WhatsApp.
 
-A segunda coluna de resultados testa as correções nos próprios exemplos usados para desenvolvê-las. Os seis arquivos agora servem para regressão. Uma nova estimativa de precisão requer mensagens inéditas. Os exemplos construídos em `tests/round2.test.ts` e `tests/routineSteps.test.ts` ficam fora da contagem.
+A segunda coluna de resultados testa as correções nos próprios exemplos usados para desenvolvê-las. Os sete arquivos agora servem para regressão. Uma nova estimativa de precisão requer mensagens inéditas. Os exemplos construídos em `tests/round2.test.ts` e `tests/routineSteps.test.ts` ficam fora da contagem.
 
 ### Comandos do projeto
 
