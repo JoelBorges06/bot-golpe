@@ -24,6 +24,7 @@ import { fakeBankCentral } from './fakeBankCentral.js';
 import { fakePrizeMoney } from './fakePrizeMoney.js';
 import { fakeDelivery } from './fakeDelivery.js';
 import { govCpfInssLure } from './govCpfInssLure.js';
+import { clickLinkCallToAction } from './clickLinkCallToAction.js';
 
 export interface HeuristicRule {
   code: string;
@@ -61,17 +62,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   fakePrizeMoney,
   fakeDelivery,
   govCpfInssLure,
-  {
-    code: 'click_link_call_to_action',
-    category: 'link',
-    severity: 'medium',
-    weight: 16,
-    title: 'Convite para clicar em link ou regularizar fora do app oficial',
-    explanation: 'É mais seguro nunca clicar em links recebidos por mensagem inesperada. Abra o aplicativo oficial diretamente no seu celular.',
-    patterns: [
-      /\b(clique\s+(aqui|no\s+link|abaixo)|acesse\s+(o\s+link|aqui|agora|ja)|confira\s+no\s+link|atualize\s+seus\s+dados|recadastre|regularize\s+(agora|ja|aqui))\b/,
-    ],
-  },
+  clickLinkCallToAction,
   {
     code: 'secrecy_isolation',
     category: 'social_engineering',

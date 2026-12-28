@@ -27,6 +27,7 @@ const examples = [
   ["fake_prize_money", "Você ganhou uma viagem.", "A viagem foi ótima."],
   ["fake_delivery", "O pacote ficou retido na alfândega.", "O pacote chegou ontem."],
   ["gov_cpf_inss_lure", "CPF irregular, regularize agora.", "O aplicativo Meu INSS está funcionando."],
+  ["click_link_call_to_action", "Confira no link.", "Confira o extrato no banco."],
 ];
 
 for (const [code, positive, negative] of examples) {
