@@ -23,6 +23,7 @@ import { fakeRelativeNewNumber } from './fakeRelativeNewNumber.js';
 import { fakeBankCentral } from './fakeBankCentral.js';
 import { fakePrizeMoney } from './fakePrizeMoney.js';
 import { fakeDelivery } from './fakeDelivery.js';
+import { govCpfInssLure } from './govCpfInssLure.js';
 
 export interface HeuristicRule {
   code: string;
@@ -59,19 +60,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   fakeBankCentral,
   fakePrizeMoney,
   fakeDelivery,
-  {
-    code: 'gov_cpf_inss_lure',
-    category: 'government',
-    severity: 'medium',
-    weight: 24,
-    title: 'Assunto sensível envolvendo CPF, INSS ou governo',
-    explanation: 'Golpistas usam o nome da Receita Federal, do INSS ou do Gov.br para ganhar confiança. Esses órgãos não resolvem pendências por links recebidos no WhatsApp.',
-    patterns: [
-      /\b(prova de vida|malha fina|restituicao|cnh suspensa|divida ativa|cpf (pendente|irregular|suspenso|bloqueado|cancelado))\b/,
-      /\b(receita federal|gov\.?br|inss|detran)\b.{0,100}\b(bloque\w+|suspens\w+|irregular|pendencia|regularize|pague|pix|clique|https?|urgente|recadastre|atualize|resgate|liberad[oa])\b/,
-      /\b(regularize|pague|urgente|recadastre|bloquead[oa]|suspens[oa]|beneficio liberado)\b.{0,80}\b(receita federal|gov\.?br|inss|detran)\b/,
-    ],
-  },
+  govCpfInssLure,
   {
     code: 'click_link_call_to_action',
     category: 'link',
