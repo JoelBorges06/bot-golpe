@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { runHeuristicAnalysis } from '../src/core/heuristics.js';
+import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
   ["advance_fee_release", "Pague uma tarifa para liberar seu saldo.", "A tarifa foi descontada da venda."],
@@ -30,6 +31,12 @@ const examples = [
   ["click_link_call_to_action", "Confira no link.", "Confira o extrato no banco."],
   ["secrecy_isolation", "Mantenha sigilo sobre a operação.", "Converse com a família."],
 ];
+
+it('has unique rule codes and a pair of examples for each rule', () => {
+  const codes = HEURISTIC_RULES.map(rule => rule.code);
+  expect(new Set(codes).size).toBe(codes.length);
+  expect(examples.map(([code]) => code).sort()).toEqual(codes.sort());
+});
 
 for (const [code, positive, negative] of examples) {
   it(code + ' detects the relevant request', () => {
