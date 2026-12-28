@@ -21,6 +21,18 @@ function normalizeForMatch(text: string): string {
 
 const HEURISTIC_RULES: HeuristicRule[] = [
   {
+    code: 'bank_callback_sms',
+    category: 'impersonation',
+    severity: 'high',
+    weight: 50,
+    title: 'Aviso de compra ou acesso com pedido para ligar',
+    explanation: 'O telefone indicado na mensagem pode ser de uma falsa central. Confira pelo aplicativo do banco ou pelo número impresso no cartão.',
+    patterns: [
+      /\b(compra|transacao|pix|pagamento|acesso|transferencia)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhece|para (cancelar|contestar))\b[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
+      /\b(compra|transacao|pix|pagamento|acesso|transferencia) (aprovad[oa]|autorizad[oa]|em analise|em processamento)\b.{0,100}\b(ligue|conteste|cancele|contate|central)\b.{0,25}\b0800[ .-]?\d/,
+    ],
+  },
+  {
     code: 'verification_code_request',
     category: 'credentials',
     severity: 'high',
@@ -164,7 +176,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     explanation: 'Criminosos fingem ser funcionários de segurança do banco para assustar com compras falsas ou pedir que você entregue seu cartão a um motoboy.',
     patterns: [
       /\b(central\s+de\s+seguranca|setor\s+de\s+fraude|departamento\s+antifraude|gerente\s+do\s+banco|suporte\s+do\s+banco)\b/,
-      /\b(compra\s+(suspeita|nao\s+reconhecida|aprovada)|transacao\s+suspeita|clonad[oa]|invasao\s+na\s+conta|tentativa\s+de\s+golpe\s+na\s+sua\s+conta)\b/,
+      /\b(compra\s+(suspeita|nao\s+reconhecida)|transacao\s+suspeita|clonad[oa]|invasao\s+na\s+conta|tentativa\s+de\s+golpe\s+na\s+sua\s+conta)\b/,
       /\b(motoboy|portador|mensageiro)\b.{0,40}\b(buscar|recolher|retirar|pegar|coletar)\b.{0,25}\b(cartao|chip|senha)\b/,
       /\b(cartao|chip)\b.{0,45}\b(motoboy|portador|mensageiro)\b/,
       /\b(retirar o cartao|recolher o cartao|corte o cartao|nao corte o chip)\b/,
@@ -229,12 +241,23 @@ const HEURISTIC_RULES: HeuristicRule[] = [
   },
 ];
 
+// Remove only the specific advice, preserving any subsequent request in the same message.
+function withoutSafetyAdvice(text: string): string {
+  return text
+    .replace(/\b(?:nunca|nao|jamais) (?:envie|mande|informe|passe|repasse|compartilhe|forneca|digite|confirme|encaminhe) (?:(?:o|a|seu|sua|o seu|a sua) )?(?:senha(?: do cartao| de acesso| eletronica)?|codigo(?: de verificacao| do whatsapp| sms| de 6 digitos| que chegou)?|token|cvv|pin|tela)\b/g, ' ')
+    .replace(/\b(?:nunca|nao|jamais) (?:instale|baixe|abra) (?:(?:o|um) )?(?:anydesk|teamviewer|rustdesk|app|aplicativo|apk)\b/g, ' ')
+    .replace(/\babra (?:o |seu )?(?:app|aplicativo) oficial\b/g, ' ');
+}
+
 export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): RiskSignal[] {
   const normalized = normalizeForMatch(text);
+  const requests = withoutSafetyAdvice(normalized);
   const signals: RiskSignal[] = [];
 
   for (const rule of HEURISTIC_RULES) {
-    if (rule.patterns.some((regex) => regex.test(normalized))) {
+    const input = rule.category === 'credentials' || rule.code === 'remote_access_app'
+      ? requests : normalized;
+    if (rule.patterns.some((regex) => regex.test(input))) {
       signals.push({
         code: rule.code,
         category: rule.category,
