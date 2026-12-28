@@ -8,6 +8,7 @@ const examples = [
   ["debt_collection_pressure", "Feche um acordo hoje ou haverá bloqueio.", "Fechei um acordo com o banco."],
   ["daily_income_pitch", "Você pode ganhar 600 reais por dia.", "Vale refeição de 20 reais por dia."],
   ["parcel_tax_hold", "Pendência fiscal impedindo sua entrega.", "Pendência fiscal resolvida."],
+  ["rewards_redemption_deadline", "Milhas disponíveis para resgate prestes a vencer.", "Milhas disponíveis para consulta."],
 ];
 
 for (const [code, positive, negative] of examples) {
