@@ -18,6 +18,7 @@ const examples = [
   ["legal_advance_fee", "Ganhamos a causa, deposite as custas.", "Ganhamos a causa ontem."],
   ["paid_task_deposit", "Deposite para desbloquear as missões.", "Terminei as tarefas de casa."],
   ["urgency_threat", "Sua conta será bloqueada.", "Sua conta está ativa."],
+  ["urgency_time", "Resolva imediatamente.", "Resolva quando puder."],
 ];
 
 for (const [code, positive, negative] of examples) {
