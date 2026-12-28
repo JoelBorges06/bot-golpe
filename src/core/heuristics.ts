@@ -21,6 +21,17 @@ function normalizeForMatch(text: string): string {
 
 const HEURISTIC_RULES: HeuristicRule[] = [
   {
+    code: 'rewards_redemption_deadline',
+    category: 'prize',
+    severity: 'medium',
+    weight: 25,
+    title: 'Oferta de resgate perto do vencimento',
+    explanation: 'Confira se os pontos existem e quando vencem no aplicativo que você já usa para consultar seu saldo.',
+    patterns: [
+      /\b(pontos|milhas|pontuacao)\b.{0,60}\b(disponive(?:l|is) para resgate|resgate disponivel)\b.{0,35}\b(proxim[oa]s? de (expirar|vencer)|prestes a (expirar|vencer))\b/,
+    ],
+  },
+  {
     code: 'expiring_rewards',
     category: 'prize',
     severity: 'high',
@@ -51,7 +62,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Aviso de compra ou acesso com pedido para ligar',
     explanation: 'O telefone indicado na mensagem pode ser de uma falsa central. Confira pelo aplicativo do banco ou pelo número impresso no cartão.',
     patterns: [
-      /\b(comp ?ra|transacao|pix|pagamento|acesso|transferencia|t[o0]ken|dispositivo|conta (foi )?acessada)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhec[ae]|para (cancelar|contestar))\b(?: (?:ess[ae]|est[ae]|a) (?:operacao|compra|movimentacao|transacao))?[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
+      /\b(comp ?ra|transacao|pix|pagamento|acesso|transferencia|t[o0]ken|dispositivo|conta (foi )?acessada)\b.{0,140}\b(nao (reconhec[ae]|foi voce|autorizou)|desconhec[ae]|para (cancelar|contestar))\b(?: (?:ess[ae]|est[ae]|[oa]) (?:operacao|compra|movimentacao|transacao|pagamento|acesso|pix))?[?!.,:;\s-]{0,12}(ligue|telefone|contate|entre em contato)\b.{0,55}(?:\b0800|(?:\d[\s().-]{0,3}){7}\d|\*{4,})/,
       /\b(compra|transacao|pix|pagamento|acesso|transferencia) (aprovad[oa]|autorizad[oa]|em analise|em processamento)\b.{0,100}\b(ligue|conteste|cancele|contate|central)\b.{0,25}\b0800[ .-]?\d/,
     ],
   },
@@ -275,14 +286,32 @@ function withoutSafetyAdvice(text: string): string {
     .replace(/\babra (?:o |seu )?(?:app|aplicativo) oficial\b/g, ' ');
 }
 
+// Scope exceptions to navigation steps and completed delivery updates. Never
+// discard a whole message just because it mentions an official service.
+function withoutRoutineSteps(text: string, urls: UrlFinding[]): string {
+  if (urls.some(url => !url.isOfficial) ||
+      /\b(https?|www|link|aqui|whatsapp|sms|chat|responda|envie|mande|passe|compartilhe|encaminhe|pix|taxa|pague|pagamento|urgente|instale|baixe|apk|autorize|confirme|regularize|acesse|clique aqui|clique no link)\b/.test(text)) {
+    return text;
+  }
+  return text
+    .replace(/^abra o (?:app|aplicativo)(?: e (?:clique|toque) em|, selecione a opcao) ["“]?entrar(?: com gov\.br)?["”]?(?:(?:\. | e )(?:informe|insira) (?:o|seu) cpf e (?:a )?senha(?: cadastrados?)? (?:do|no|da conta) gov\.br)?[.!]?$/, ' ')
+    .replace(/\bentre no meu inss[ *●:.-]{1,8}informe (?:seu |o )?cpf e senha(?=$|[ *●:.-]{1,8}(?:clique em|siga para|consulte|selecione)\b|[.!]$)/g, ' ')
+    .replace(/\babra o (?:aplicativo|app) ["“]?meu inss["”]?[ .:*-]{1,8}informe (?:o |seu )?cpf e (?:va|clique) em ["“]?continuar["”]?,? (?:depois,? )?digite sua senha e (?:va|clique) em ["“]?entrar["”]?(?=$|[.!]$)/g, ' ')
+    .replace(/\babra o (?:aplicativo|app) ["“]?meu inss["”]?(?=$|[.:]| no celular\b| e entre\b)/g, ' ')
+    .replace(/\b(pedido|encomenda|pacote) foi retid[oa] pela alfandega\b(?=.{0,95}\b(atualizacao positiva|reembolso (?:foi )?processado|estorno realizado)\b)/g, ' ')
+    .replace(/\b(encomenda|pedido|pacote) ja passou pela analise da receita federal e foi liberad[oa]\b/g, ' ');
+}
+
 export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): RiskSignal[] {
   const normalized = normalizeForMatch(text);
-  const requests = withoutSafetyAdvice(normalized);
+  const routineFiltered = withoutRoutineSteps(normalized, urlFindings);
+  const requests = withoutSafetyAdvice(routineFiltered);
   const signals: RiskSignal[] = [];
 
   for (const rule of HEURISTIC_RULES) {
-    const input = rule.category === 'credentials' || rule.code === 'remote_access_app'
-      ? requests : normalized;
+    let input = normalized;
+    if (rule.category === 'credentials' || rule.code === 'remote_access_app') input = requests;
+    if (rule.category === 'government' || rule.code === 'fake_delivery') input = routineFiltered;
     if (rule.patterns.some((regex) => regex.test(input))) {
       signals.push({
         code: rule.code,

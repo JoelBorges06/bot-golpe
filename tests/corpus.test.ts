@@ -2,9 +2,13 @@ import { expect, it } from 'vitest';
 import { analyzeMessage } from '../src/core/analyzer.js';
 import ajuste from './corpus/ajuste.json';
 import avaliacao from './corpus/avaliacao.json';
+import revisao from './corpus/revisao.json';
+import comparacao from './corpus/comparacao.json';
+
+const groups = { ajuste, avaliacao, revisao, comparacao };
 
 it('keeps unique excerpts with public sources', () => {
-  const rows = [ajuste, avaliacao].flatMap(group => [...group.suspeitas, ...group.legitimas]);
+  const rows = Object.values(groups).flatMap(group => [...group.suspeitas, ...group.legitimas]);
   const messages = new Set<string>();
   for (const [text, source] of rows) {
     expect(new URL(source).protocol).toBe('https:');
@@ -16,10 +20,7 @@ it('keeps unique excerpts with public sources', () => {
 
 const percent = (n: number, d: number) => d ? (100 * n / d).toFixed(1) + '%' : '—';
 
-for (const [name, group, maxMisses, maxFalseAlarms] of [
-  ['ajuste', ajuste, 0, 0],
-  ['avaliação', avaliacao, 1, 3],
-] as const) {
+for (const [name, group] of Object.entries(groups)) {
   it('measures local detection on ' + name, async () => {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     const errors: string[] = [];
@@ -42,7 +43,6 @@ for (const [name, group, maxMisses, maxFalseAlarms] of [
       tp, fp, tn, fn, precisao: percent(tp, tp + fp), sensibilidade: percent(tp, tp + fn),
       falsosPositivos: percent(fp, fp + tn), acuracia: percent(tp + tn, tp + tn + fp + fn), errors,
     });
-    expect(fn).toBeLessThanOrEqual(maxMisses);
-    expect(fp).toBeLessThanOrEqual(maxFalseAlarms);
+    expect(errors).toEqual([]);
   });
 }

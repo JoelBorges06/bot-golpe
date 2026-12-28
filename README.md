@@ -106,18 +106,19 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ### Avaliação da detecção local
 
-Execute `npm run test:corpus` para analisar 62 trechos públicos em português sem chamar a IA nem acessar os links. Cada linha em `tests/corpus/` contém o trecho e a URL da fonte. Há relatos de mensagens suspeitas publicados por consumidores, respostas de atendimento e orientações oficiais. Telefones, valores e links podem estar ocultos. A classificação é manual e não comprova a autoria ou fraude de cada mensagem.
+Execute `npm run test:corpus` para analisar 100 trechos públicos em português. O teste roda localmente, sem IA e sem acessar os links. Cada registro em `tests/corpus/` contém o trecho e a URL da fonte.
 
-Usei 36 trechos para ajustar as regras e reservei outros 26 para avaliação. A tabela considera risco médio ou alto como alerta. A precisão é a fração dos alertas que correspondem a mensagens rotuladas como suspeitas.
+A base inclui 46 mensagens suspeitas relatadas por consumidores e 54 trechos legítimos de atendimento ou orientação oficial. Há recortes, relatos indiretos, dados ocultos e variações de uma mesma campanha. Os rótulos são manuais. A fonte de um relato não comprova a fraude.
 
-| Avaliação em 26 trechos | Versão 8f4b98a | Após ajustes |
+| Mesmo conjunto de 100 trechos | Versão ed22681 | Após a revisão |
 | --- | ---: | ---: |
-| Suspeitas detectadas | 5/12 | 11/12 |
-| Legítimas sinalizadas | 6/14 | 3/14 |
-| Precisão | 45,5% | 78,6% |
-| Acurácia | 50,0% | 84,6% |
+| Suspeitas com alerta médio ou alto | 43/46 | 46/46 |
+| Legítimas com alerta indevido | 13/54 | 0/54 |
+| Suspeitas sem alerta | 3/46 | 0/46 |
 
-A amostra é pequena e inclui variações de campanhas semelhantes e trechos de uma mesma página. Não representa a frequência de golpes no WhatsApp. O comando mostra os índices dos erros em cada arquivo, começando em zero. Para medir novas regras ajustadas com esses erros, reserve outra amostra antes de alterá-las.
+Os arquivos `ajuste.json` e `avaliacao.json` contêm os 62 exemplos originais. A revisão dos erros de avaliação incorporou esses casos aos testes de regressão. Os arquivos `revisao.json` e `comparacao.json` acrescentam 38 exemplos. Os resultados medem o comportamento nos casos conhecidos, inclusive os usados no desenvolvimento. Para estimar a precisão em uso real, avalie novas campanhas e fontes sem ajustar as regras com base nelas.
+
+O comando lista os erros por arquivo, classe e índice a partir de zero. Os testes em `tests/routineSteps.test.ts` combinam instruções legítimas com pedidos suspeitos e ficam fora da contagem de mensagens públicas.
 
 ### Comandos do projeto
 
