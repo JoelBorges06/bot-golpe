@@ -19,6 +19,7 @@ const examples = [
   ["paid_task_deposit", "Deposite para desbloquear as missões.", "Terminei as tarefas de casa."],
   ["urgency_threat", "Sua conta será bloqueada.", "Sua conta está ativa."],
   ["urgency_time", "Resolva imediatamente.", "Resolva quando puder."],
+  ["payment_pix_pressure", "Faça um Pix para confirmar.", "O Pix caiu na conta."],
 ];
 
 for (const [code, positive, negative] of examples) {
