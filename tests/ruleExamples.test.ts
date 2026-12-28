@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
+  ["crypto_payment_request", "Envie o valor em BTC para a carteira abaixo.", "Nunca envie dinheiro para minha carteira Bitcoin."],
   ["video_blackmail", "Se não pagar, vou enviar o vídeo para seus contatos.", "Posso enviar o vídeo da festa para a família?"],
   ["advance_fee_release", "Pague uma tarifa para liberar seu saldo.", "A tarifa foi descontada da venda."],
   ["unverified_release_link", "Salve este contato e use o link para liberação.", "Salve o contato da oficina."],

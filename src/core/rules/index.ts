@@ -26,6 +26,7 @@ import { fakeDelivery } from './fakeDelivery.js';
 import { govCpfInssLure } from './govCpfInssLure.js';
 import { clickLinkCallToAction } from './clickLinkCallToAction.js';
 import { secrecyIsolation } from './secrecyIsolation.js';
+import { cryptoPaymentRequest } from './cryptoPaymentRequest.js';
 import { videoBlackmail } from './videoBlackmail.js';
 
 export interface HeuristicRule {
@@ -66,5 +67,6 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   govCpfInssLure,
   clickLinkCallToAction,
   secrecyIsolation,
+  cryptoPaymentRequest,
   videoBlackmail,
 ];
