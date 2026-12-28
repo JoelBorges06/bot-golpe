@@ -1,0 +1,15 @@
+import type { HeuristicRule } from './index.js';
+
+export const videoBlackmail: HeuristicRule = {
+  code: 'video_blackmail',
+  category: 'social_engineering',
+  severity: 'high',
+  weight: 52,
+  title: 'Ameaça de divulgar vídeo ou apagar gravação após pagamento',
+  explanation: 'Não pague nem responda à ameaça. Guarde a mensagem e procure alguém de confiança.',
+  patterns: [
+    /\b(?:pagamento|receber o dinheiro|voce pagar)\b.{0,42}\b(?:apagar|apago|apagarei|remover|removerei|deletar|deletarei|excluir|excluirei)\b.{0,20}\b(?:video|gravacao|fotos?|imagens)\b/,
+    /\b(?:posso enviar|vou enviar|enviarei|vou divulgar|divulgarei|vou compartilhar)\b.{0,22}\b(?:video|fotos?|imagens|gravacao)\b.{0,70}\b(?:seus contatos|seus e-mails|contatos (?:em|nas) redes sociais)\b/,
+    /\b(?:video|gravacao|foto)\b.{0,25}\b(?:pode ser|sera) (?:enviad[oa]|divulgad[oa])\b.{0,50}\b(?:suas redes sociais|seus contatos)\b/,
+  ],
+};

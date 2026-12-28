@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
+  ["video_blackmail", "Se não pagar, vou enviar o vídeo para seus contatos.", "Posso enviar o vídeo da festa para a família?"],
   ["advance_fee_release", "Pague uma tarifa para liberar seu saldo.", "A tarifa foi descontada da venda."],
   ["unverified_release_link", "Salve este contato e use o link para liberação.", "Salve o contato da oficina."],
   ["hiring_conditions", "Para a contratação é obrigatório comprar o curso.", "O curso é opcional."],
