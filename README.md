@@ -106,19 +106,23 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ### Avaliação da detecção local
 
-Execute `npm run test:corpus` para analisar 100 trechos públicos em português. O teste roda localmente, sem IA e sem acessar os links. Cada registro em `tests/corpus/` contém o trecho e a URL da fonte.
+Execute `npm run test:corpus` para analisar os 129 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 59 trechos suspeitos e 70 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
 
-A base inclui 46 mensagens suspeitas relatadas por consumidores e 54 trechos legítimos de atendimento ou orientação oficial. Há recortes, relatos indiretos, dados ocultos e variações de uma mesma campanha. Os rótulos são manuais. A fonte de um relato não comprova a fraude.
+#### Segunda rodada
 
-| Mesmo conjunto de 100 trechos | Versão ed22681 | Após a revisão |
+O commit `2a5cb24` adicionou apenas `rodada2.json`, com 29 trechos de páginas diferentes das usadas nos primeiros 100 casos. A primeira medição usou as regras de `ac11c58`. Risco médio ou alto conta como alerta.
+
+| Métrica nos 29 trechos | Primeira medição | Repetição após ajustes |
 | --- | ---: | ---: |
-| Suspeitas com alerta médio ou alto | 43/46 | 46/46 |
-| Legítimas com alerta indevido | 13/54 | 0/54 |
-| Suspeitas sem alerta | 3/46 | 0/46 |
+| Suspeitas detectadas | 2/13 | 13/13 |
+| Legítimas com alerta indevido | 3/16 | 0/16 |
+| Precisão dos alertas | 40,0% | 100% |
+| Sensibilidade | 15,4% | 100% |
+| Acurácia | 51,7% | 100% |
 
-Os arquivos `ajuste.json` e `avaliacao.json` contêm os 62 exemplos originais. A revisão dos erros de avaliação incorporou esses casos aos testes de regressão. Os arquivos `revisao.json` e `comparacao.json` acrescentam 38 exemplos. Os resultados medem o comportamento nos casos conhecidos, inclusive os usados no desenvolvimento. Para estimar a precisão em uso real, avalie novas campanhas e fontes sem ajustar as regras com base nelas.
+Na primeira medição, as suspeitas de índices 0 a 7 e 9 a 11 passaram sem alerta. As legítimas de índices 0, 6 e 8 geraram alertas. Os índices começam em zero. A amostra prioriza ofertas de renda diária, entregas e orientações de segurança. A distribuição difere da de um fluxo de WhatsApp.
 
-O comando lista os erros por arquivo, classe e índice a partir de zero. Os testes em `tests/routineSteps.test.ts` combinam instruções legítimas com pedidos suspeitos e ficam fora da contagem de mensagens públicas.
+A segunda coluna de resultados testa as correções nos próprios exemplos usados para desenvolvê-las. Os cinco arquivos agora servem para regressão. Uma nova estimativa de precisão requer mensagens inéditas. Os exemplos construídos em `tests/round2.test.ts` e `tests/routineSteps.test.ts` ficam fora da contagem.
 
 ### Comandos do projeto
 

@@ -4,8 +4,9 @@ import ajuste from './corpus/ajuste.json';
 import avaliacao from './corpus/avaliacao.json';
 import revisao from './corpus/revisao.json';
 import comparacao from './corpus/comparacao.json';
+import rodada2 from './corpus/rodada2.json';
 
-const groups = { ajuste, avaliacao, revisao, comparacao };
+const groups = { ajuste, avaliacao, revisao, comparacao, rodada2 };
 
 it('keeps unique excerpts with public sources', () => {
   const rows = Object.values(groups).flatMap(group => [...group.suspeitas, ...group.legitimas]);
@@ -13,7 +14,7 @@ it('keeps unique excerpts with public sources', () => {
   for (const [text, source] of rows) {
     expect(new URL(source).protocol).toBe('https:');
     expect(text.trim()).not.toBe('');
-    messages.add(text.trim().toLowerCase());
+    messages.add(text.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''));
   }
   expect(messages.size).toBe(rows.length);
 });

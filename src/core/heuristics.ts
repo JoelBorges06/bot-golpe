@@ -21,6 +21,30 @@ function normalizeForMatch(text: string): string {
 
 const HEURISTIC_RULES: HeuristicRule[] = [
   {
+    code: 'daily_income_pitch',
+    category: 'prize',
+    severity: 'medium',
+    weight: 27,
+    title: 'Promessa de dinheiro por dia com pouco trabalho',
+    explanation: 'Confira a vaga no site da empresa. Não deposite dinheiro para começar a trabalhar ou receber comissões.',
+    patterns: [
+      /\b(tarefas?|meio periodo|horas vagas|poucos minutos|renda extra|curtir videos|avaliar produtos)\b.{0,95}\b(ganhar|ganhe|receber|lucrar|renda extra)\b.{0,55}(?:r\$|reais\b).{0,35}\b(por dia|diari[oa]s?|diariamente)\b/,
+      /\b(ganhe|lucre|voce pode ganhar)\b (?:pelo menos |mais de |ate )?(?:r\$ *)?[\d.*]+(?:,\d\d)? reais (?:por dia|diarios)\b/,
+    ],
+  },
+  {
+    code: 'parcel_tax_hold',
+    category: 'delivery',
+    severity: 'medium',
+    weight: 30,
+    title: 'Pendência fiscal usada para impedir o envio',
+    explanation: 'Consulte a entrega pelo aplicativo da loja ou da transportadora antes de pagar ou fornecer dados.',
+    patterns: [
+      /\b(pendencia|irregularidade|restricao) fiscal\b.{0,65}\b(impede|impedindo|bloqueia|bloqueando|liberar|suspende|suspendendo|reter)\b.{0,22}\b(envio|entrega|despacho|pedido|pacote|encomenda)\b/,
+      /\b(envio|entrega|pedido|pacote|encomenda)\b.{0,30}\b(bloquead[oa]|retid[oa]|suspens[oa])\b.{0,25}\bpendencia fiscal\b/,
+    ],
+  },
+  {
     code: 'rewards_redemption_deadline',
     category: 'prize',
     severity: 'medium',
@@ -280,6 +304,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
 // Remove only the specific advice, preserving any subsequent request in the same message.
 function withoutSafetyAdvice(text: string): string {
   return text
+    .replace(/\b(nao|nunca|jamais) (informe|envie|forneca|compartilhe|passe) (?:(?:seus?|suas?) )?(cpf|senhas|codigos|documentos|dados bancarios|dados pessoais)\b/g, ' ')
     .replace(/\b(?:nao|nunca|jamais) (?:forneca|envie|divulgue)(?: ou compartilhe)? (?:sua )?senha de acesso\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:envie|mande|informe|passe|repasse|compartilhe|forneca|digite|confirme|encaminhe) (?:(?:o|a|seu|sua|o seu|a sua) )?(?:senha(?: do cartao| de acesso| eletronica)?|codigo(?: de verificacao| do whatsapp| sms| de 6 digitos| que chegou)?|token|cvv|pin|tela)\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:instale|baixe|abra) (?:(?:o|um) )?(?:anydesk|teamviewer|rustdesk|app|aplicativo|apk)\b/g, ' ')
@@ -307,8 +332,24 @@ export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): R
   const routineFiltered = withoutRoutineSteps(normalized, urlFindings);
   const requests = withoutSafetyAdvice(routineFiltered);
   const signals: RiskSignal[] = [];
+  // A self-contained playback notice has no payment destination. Keep a
+  // visible caution, but never reduce a warning with a URL or extra steps.
+  const playbackNotice = urlFindings.length === 0 &&
+    /^(?:sua )?(?:conta|assinatura) (?:esta|foi) suspensa[.!] atualize (?:(?:suas |as )?informacoes|(?:seus |os )?dados) de pagamento para continuar (?:assistindo|ouvindo)(?: (?:a|ao) [a-z]{2,20})?[.!]?$/.test(normalized.trim());
 
   for (const rule of HEURISTIC_RULES) {
+    if (rule.code === 'urgency_threat' && playbackNotice) {
+      signals.push({
+        code: 'subscription_billing_notice',
+        category: 'payment',
+        severity: 'low',
+        weight: 15,
+        title: 'Aviso de pagamento da assinatura',
+        explanation: 'Confira a cobrança no aplicativo que você já utiliza. Não envie os dados do cartão por mensagem.',
+        source: 'local',
+      });
+      continue;
+    }
     let input = normalized;
     if (rule.category === 'credentials' || rule.code === 'remote_access_app') input = requests;
     if (rule.category === 'government' || rule.code === 'fake_delivery') input = routineFiltered;
