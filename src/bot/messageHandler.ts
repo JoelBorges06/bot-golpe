@@ -67,20 +67,26 @@ export async function handleIncomingMessage(
     }
 
     const cmd = normalizeCommand(trimmedText);
-    if (cmd === 'alertas' || cmd === 'ativar alertas' || cmd === 'quero alertas') {
-      deps.subscriptionStore?.subscribe(incoming.provider, incoming.from);
-      return {
-        kind: 'alerts',
-        replyText: formatAlertsOptInMessage(),
-      };
-    }
-
-    if (cmd === 'parar' || cmd === 'sair' || cmd === 'cancelar alertas' || cmd === 'parar alertas') {
-      deps.subscriptionStore?.unsubscribe(incoming.provider, incoming.from);
-      return {
-        kind: 'alerts',
-        replyText: formatAlertsOptOutMessage(),
-      };
+    const optIn = ['alertas', 'ativar alertas', 'quero alertas'].includes(cmd);
+    const optOut = ['parar', 'sair', 'cancelar alertas', 'parar alertas'].includes(cmd);
+    if (optIn || optOut) {
+      const store = deps.subscriptionStore;
+      if (!store?.isAvailable()) {
+        return { kind: 'alerts', replyText: 'Cadastro indisponível. Tente novamente mais tarde.' };
+      }
+      try {
+        if (optIn) store.subscribe(incoming.provider, incoming.from);
+        else store.unsubscribe(incoming.provider, incoming.from);
+      } catch {
+        console.error('[subscriptions] Falha ao salvar alteração.');
+        return {
+          kind: 'alerts',
+          replyText: optIn
+            ? 'Não consegui ativar os alertas. Envie ALERTAS novamente mais tarde.'
+            : 'Pausei os alertas, mas eles podem voltar se o sistema reiniciar. Envie PARAR novamente mais tarde para confirmar o cancelamento.',
+        };
+      }
+      return { kind: 'alerts', replyText: optIn ? formatAlertsOptInMessage() : formatAlertsOptOutMessage() };
     }
 
     if (cmd === 'dica' || cmd === 'dica do dia' || cmd === 'dica de hoje') {

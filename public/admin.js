@@ -130,7 +130,7 @@ broadcastForm.addEventListener('submit', async (event) => {
       return;
     }
     showResult(
-      `Inscritos: ${data.totalSubscribers} | Aceitos pelo provedor: ${data.sent} | Falhas: ${data.failed}.`,
+      `Inscritos: ${data.totalSubscribers} | Aceitos pelo provedor: ${data.sent} | Falhas: ${data.failed} | Cancelados: ${data.skipped ?? 0}.`,
       data.sent > 0 && data.failed === 0
     );
     await loadHealth();
@@ -146,6 +146,11 @@ async function loadHealth() {
   try {
     const res = await fetch('/health');
     const data = await res.json();
+    if (data.alertStoreAvailable === false) {
+      statSubscribers.textContent = '—';
+      statPersistence.textContent = 'Erro de leitura';
+      return;
+    }
     statSubscribers.textContent = String(data.alertSubscribers ?? 0);
     statPersistence.textContent = data.alertPersistence === 'file' ? 'Arquivo JSON' : 'Memória';
     statEngine.textContent = `${data.aiEnabled ? 'Híbrido' : 'Local'} / ${String(data.activeProvider || 'meta').toUpperCase()}`;

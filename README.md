@@ -46,7 +46,8 @@ flowchart LR
   - Comandos no WhatsApp: `ALERTAS` (ativa), `PARAR` (cancela), `DICA` (dica do dia) e `FAMILIAR` (cartão para a família salvar o contato).
   - O contador `sent` indica solicitações aceitas pelo provedor, sem confirmar entrega no aparelho. Credenciais ausentes contam como falha.
   - Painel web em `/admin` ou `/admin.html` para visualizar status, escolher alertas prontos ou escrever alertas personalizados com pré-visualização estilo WhatsApp e disparar via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN`).
-  - Persistência opcional dos inscritos em arquivo JSON via `ALERT_SUBSCRIBERS_FILE` (guarda apenas identificador técnico e provedor — nunca mensagens ou fotos).
+  - Se o arquivo estiver ilegível, o bot suspende inscrições e disparos. Restaure o JSON e reinicie o servidor. Se uma gravação falhar, o cancelamento continua ativo em memória. Reenvie PARAR após corrigir a gravação.
+  - Persistência opcional dos inscritos em arquivo JSON via `ALERT_SUBSCRIBERS_FILE` (guarda identificador técnico, provedor e data de inscrição — nunca mensagens ou fotos).
 - **PWA instalável + Compartilhamento rápido no celular (Android)**
   - Instalável na tela inicial (`manifest.webmanifest` + `sw.js`).
   - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador ou outros apps para enviar um texto/link suspeito direto ao **É Golpe?** em 1 toque — sem violar privacidade nem ler o celular escondido.

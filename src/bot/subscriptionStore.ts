@@ -1,100 +1,74 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export interface AlertSubscriber {
-  provider: 'meta' | 'evolution' | 'twilio';
-  recipient: string;
-  subscribedAt: string;
-}
+import { z } from 'zod';
 
-/**
- * Registry for opt-in educational scam alerts.
- * Stores ONLY the technical recipient handle required to deliver opted-in alerts
- * (never stores message contents, photos, audio, or personal data).
- * When `persistPath` is provided, saves/loads atomically from that JSON file.
- */
+const subscriberSchema = z.object({
+  provider: z.enum(['meta', 'evolution', 'twilio']),
+  recipient: z.string().trim().min(1),
+  subscribedAt: z.string().default(() => new Date().toISOString()),
+});
+
+export type AlertSubscriber = z.infer<typeof subscriberSchema>;
+
 export class AlertSubscriptionStore {
   private readonly subscribers = new Map<string, AlertSubscriber>();
   private readonly persistPath?: string;
+  private loadFailed = false;
+  private pendingRemoval = false;
 
   constructor(persistPath?: string) {
-    const trimmed = persistPath?.trim();
-    this.persistPath = trimmed ? path.resolve(trimmed) : undefined;
-    if (this.persistPath) {
-      this.loadFromDisk();
+    if (!persistPath?.trim()) return;
+    this.persistPath = path.resolve(persistPath.trim());
+    try {
+      const rows = subscriberSchema.array().parse(JSON.parse(fs.readFileSync(this.persistPath, 'utf8')));
+      for (const row of rows) {
+        this.subscribers.set(this.keyFor(row.provider, row.recipient), row);
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      this.loadFailed = true;
+      console.error('[subscriptions] Leitura inválida. Alterações e disparos suspensos.');
     }
   }
 
   private keyFor(provider: AlertSubscriber['provider'], recipient: string): string {
-    return `${provider}:${recipient}`;
+    return provider + ':' + recipient;
   }
 
-  private loadFromDisk(): void {
-    if (!this.persistPath || !fs.existsSync(this.persistPath)) return;
-    try {
-      const raw = fs.readFileSync(this.persistPath, 'utf-8');
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) return;
-      for (const item of parsed) {
-        if (
-          item &&
-          typeof item === 'object' &&
-          ('provider' in item) &&
-          ('recipient' in item) &&
-          (item.provider === 'meta' || item.provider === 'evolution' || item.provider === 'twilio') &&
-          typeof item.recipient === 'string' &&
-          item.recipient.trim()
-        ) {
-          this.subscribers.set(this.keyFor(item.provider, item.recipient), {
-            provider: item.provider,
-            recipient: item.recipient,
-            subscribedAt:
-              typeof (item as AlertSubscriber).subscribedAt === 'string'
-                ? (item as AlertSubscriber).subscribedAt
-                : new Date().toISOString(),
-          });
-        }
-      }
-    } catch (error) {
-      console.warn(
-        '[subscriptions] Não foi possível carregar arquivo de inscritos; iniciando vazio.',
-        error instanceof Error ? error.message : String(error)
-      );
-    }
+  isAvailable(): boolean {
+    return !this.loadFailed;
   }
 
   private saveToDisk(): void {
     if (!this.persistPath) return;
-    try {
-      const dir = path.dirname(this.persistPath);
-      fs.mkdirSync(dir, { recursive: true });
-      const tmpPath = `${this.persistPath}.tmp`;
-      const payload = JSON.stringify(Array.from(this.subscribers.values()), null, 2);
-      fs.writeFileSync(tmpPath, payload, 'utf-8');
-      fs.renameSync(tmpPath, this.persistPath);
-    } catch (error) {
-      console.warn(
-        '[subscriptions] Não foi possível salvar arquivo de inscritos:',
-        error instanceof Error ? error.message : String(error)
-      );
-    }
+    if (this.loadFailed) throw new Error('Cadastro indisponível');
+    fs.mkdirSync(path.dirname(this.persistPath), { recursive: true });
+    const tmp = this.persistPath + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(this.list(), null, 2), { mode: 0o600 });
+    fs.renameSync(tmp, this.persistPath);
+    this.pendingRemoval = false;
   }
 
   subscribe(provider: AlertSubscriber['provider'], recipient: string): boolean {
     const key = this.keyFor(provider, recipient);
-    const alreadyExists = this.subscribers.has(key);
-    this.subscribers.set(key, {
-      provider,
-      recipient,
-      subscribedAt: new Date().toISOString(),
-    });
-    this.saveToDisk();
-    return !alreadyExists;
+    if (this.subscribers.has(key)) return false;
+    this.subscribers.set(key, { provider, recipient, subscribedAt: new Date().toISOString() });
+    try {
+      this.saveToDisk();
+    } catch (error) {
+      this.subscribers.delete(key);
+      throw error;
+    }
+    return true;
   }
 
   unsubscribe(provider: AlertSubscriber['provider'], recipient: string): boolean {
+    if (this.loadFailed) throw new Error('Cadastro indisponível');
     const removed = this.subscribers.delete(this.keyFor(provider, recipient));
-    if (removed) this.saveToDisk();
+    // Keep opt-outs active in memory and retry the write even on repeated PARAR.
+    if (removed) this.pendingRemoval = true;
+    if (this.pendingRemoval) this.saveToDisk();
     return removed;
   }
 

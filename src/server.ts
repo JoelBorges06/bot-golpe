@@ -107,6 +107,7 @@ export function createApp(appConfig: AppConfig = config) {
       activeProvider: appConfig.WHATSAPP_PROVIDER,
       aiEnabled: Boolean(geminiConfig),
       aiModel: geminiConfig ? geminiConfig.model : null,
+      alertStoreAvailable: subscriptionStore.isAvailable(),
       alertSubscribers: subscriptionStore.count(),
       alertPersistence: subscriptionStore.isPersistent() ? 'file' : 'memory',
       webhooks: {
@@ -270,8 +271,13 @@ export function createApp(appConfig: AppConfig = config) {
       return;
     }
 
+    if (!subscriptionStore.isAvailable()) {
+      res.status(503).json({ error: 'Cadastro de inscritos indisponível.' });
+      return;
+    }
     const message = formatAlertMessage(alert);
     const subscribers = subscriptionStore.list();
+    let skipped = 0;
     let sent = 0;
     let failed = 0;
 
@@ -282,6 +288,10 @@ export function createApp(appConfig: AppConfig = config) {
     };
 
     for (const sub of subscribers) {
+      if (!subscriptionStore.isSubscribed(sub.provider, sub.recipient)) {
+        skipped += 1;
+        continue;
+      }
       try {
         await adapterMap[sub.provider].sendText(sub.recipient, message);
         sent += 1;
@@ -294,6 +304,7 @@ export function createApp(appConfig: AppConfig = config) {
     res.json({
       alertId: alert.id,
       totalSubscribers: subscribers.length,
+      skipped,
       sent,
       failed,
     });
