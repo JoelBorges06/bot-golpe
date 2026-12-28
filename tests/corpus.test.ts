@@ -6,8 +6,9 @@ import revisao from './corpus/revisao.json';
 import comparacao from './corpus/comparacao.json';
 import rodada2 from './corpus/rodada2.json';
 import rodada3 from './corpus/rodada3.json';
+import rodada4 from './corpus/rodada4.json';
 
-const groups = { ajuste, avaliacao, revisao, comparacao, rodada2, rodada3 };
+const groups = { ajuste, avaliacao, revisao, comparacao, rodada2, rodada3, rodada4 };
 
 it('keeps unique excerpts with public sources', () => {
   const rows = Object.values(groups).flatMap(group => [...group.suspeitas, ...group.legitimas]);
