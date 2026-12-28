@@ -1,0 +1,99 @@
+import { analyzeMessage } from '../core/analyzer.js';
+import { detectEmergency, formatEmergencyMessage } from '../core/emergency.js';
+import {
+  formatThankYouMessage,
+  formatUnsupportedMessage,
+  formatWelcomeMessage,
+} from '../core/formatter.js';
+import { isGreetingOrHelp, isThankYouOnly } from '../core/heuristics.js';
+import type { AnalysisResult, IncomingWhatsAppMessage } from '../core/types.js';
+import type { GeminiConfig } from '../core/geminiAnalyzer.js';
+
+export interface BotHandleOutput {
+  replyText: string;
+  analysis?: AnalysisResult;
+  kind: 'welcome' | 'thanks' | 'emergency' | 'unsupported' | 'analysis';
+}
+
+export interface HandleMessageDeps {
+  geminiConfig?: GeminiConfig;
+}
+
+export async function handleIncomingMessage(
+  incoming: IncomingWhatsAppMessage,
+  deps: HandleMessageDeps = {}
+): Promise<BotHandleOutput> {
+  if (incoming.rawType === 'unsupported') {
+    return {
+      kind: 'unsupported',
+      replyText: formatUnsupportedMessage(),
+    };
+  }
+
+  const trimmedText = (incoming.text ?? '').trim();
+
+  // Only treat as greeting/thanks/emergency when there is no media attached
+  if (incoming.rawType === 'text' && !incoming.image && !incoming.audio) {
+    if (isThankYouOnly(trimmedText)) {
+      return {
+        kind: 'thanks',
+        replyText: formatThankYouMessage(),
+      };
+    }
+
+    if (isGreetingOrHelp(trimmedText)) {
+      return {
+        kind: 'welcome',
+        replyText: formatWelcomeMessage(),
+      };
+    }
+
+    const emergency = detectEmergency(trimmedText);
+    if (emergency) {
+      return {
+        kind: 'emergency',
+        replyText: formatEmergencyMessage(emergency),
+      };
+    }
+  }
+
+  let image = incoming.image;
+  if (!image && incoming.downloadImage) {
+    try {
+      image = await incoming.downloadImage();
+    } catch (error) {
+      console.warn(
+        `[bot] Não foi possível baixar a imagem do provedor ${incoming.provider}:`,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+
+  let audio = incoming.audio;
+  if (!audio && incoming.downloadAudio) {
+    try {
+      audio = await incoming.downloadAudio();
+    } catch (error) {
+      console.warn(
+        `[bot] Não foi possível baixar o áudio do provedor ${incoming.provider}:`,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  }
+
+  const analysis = await analyzeMessage(
+    {
+      text: trimmedText || undefined,
+      image,
+      audio,
+      isForwarded: incoming.isForwarded,
+    },
+    { geminiConfig: deps.geminiConfig }
+  );
+
+  return {
+    kind: 'analysis',
+    analysis,
+    replyText: analysis.formattedMessage,
+  };
+}

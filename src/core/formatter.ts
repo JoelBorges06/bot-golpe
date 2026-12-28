@@ -1,0 +1,141 @@
+import type { AnalysisResult, RiskLevel } from './types.js';
+
+const RISK_HEADER: Record<RiskLevel, string> = {
+  high: '🚨 *ALERTA: POSSÍVEL GOLPE!*',
+  medium: '⚠️ *ATENÇÃO: DESCONFIE*',
+  low: '🔎 *NÃO VI SINAIS FORTES, MAS CONFIRME*',
+  unknown: 'ℹ️ *NÃO CONSEGUI ANALISAR*',
+};
+
+export function formatWelcomeMessage(): string {
+  return [
+    'Olá! Eu sou o *É Golpe?* 🛡️',
+    '',
+    'Estou aqui para ajudar você a identificar mensagens, links ou fotos suspeitas.',
+    '',
+    '*Como usar:*',
+    '• Encaminhe a mensagem suspeita aqui',
+    '• Envie uma foto / print da tela',
+    '• Envie um áudio que você recebeu',
+    '• Cole um link, Pix Copia e Cola ou código de boleto',
+    '',
+    '🆘 *Já clicou, pagou ou passou algum dado?* É só me contar aqui (ex.: "já fiz o Pix") que eu te passo o passo a passo com calma!',
+    '',
+    '🔒 *Sua segurança:* Eu *nunca* vou pedir sua senha, CPF, código SMS ou dados bancários.',
+    'Pode mandar o que você recebeu que eu te explico com calma!',
+  ].join('\n');
+}
+
+export function formatThankYouMessage(): string {
+  return [
+    'Por nada! 😊 Fico feliz em ajudar.',
+    '',
+    'Sempre que receber uma mensagem, link ou ligação estranha, pode me mandar antes de clicar ou pagar.',
+    'Na dúvida, pergunte também para um familiar de confiança.',
+  ].join('\n');
+}
+
+export function formatUnsupportedMessage(): string {
+  return [
+    'ℹ️ Por enquanto consigo analisar *mensagens de texto*, *links*, *Pix Copia e Cola*, *boletos*, *fotos/prints* e *áudios* (quando a IA estiver ativada).',
+    '',
+    'Se você recebeu um vídeo ou figurinha suspeita, pode escrever aqui em poucas palavras o que disseram (ou mandar um print da conversa) que eu te ajudo a verificar!',
+    '',
+    '🔒 Lembre-se: nunca envie sua senha, código SMS ou dados bancários.',
+  ].join('\n');
+}
+
+function formatBrl(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+export function formatFamilyShareMessage(result: AnalysisResult): string {
+  const label =
+    result.riskLevel === 'high'
+      ? 'ALERTA DE POSSÍVEL GOLPE'
+      : result.riskLevel === 'medium'
+        ? 'ATENÇÃO / DESCONFIE'
+        : 'CONFERIR ANTES DE AGIR';
+
+  const topSignals = result.signals.slice(0, 2).map((s) => `• ${s.title}`);
+  const lines = [
+    'Oi! Recebi uma mensagem/ligação e passei no assistente *É Golpe?* antes de fazer qualquer coisa.',
+    `Resultado: *${label}* (nível ${result.score}/100).`,
+    result.summary,
+  ];
+  if (topSignals.length > 0) {
+    lines.push('Principais sinais:');
+    lines.push(...topSignals);
+  }
+  lines.push('Você pode me ajudar a conferir se é verdadeiro?');
+  return lines.join('\n');
+}
+
+export function formatAnalysisMessage(result: AnalysisResult): string {
+  const lines: string[] = [];
+
+  lines.push(RISK_HEADER[result.riskLevel]);
+  lines.push('');
+  lines.push(result.summary);
+
+  if (result.privacyAlert) {
+    lines.push('');
+    lines.push(`🔒 *Cuidado com seus dados:* ${result.privacyAlert}`);
+  }
+
+  if (result.audioTranscription) {
+    lines.push('');
+    lines.push(`🎙️ *Resumo do que ouvi no áudio:* "${result.audioTranscription.slice(0, 280)}"`);
+  }
+
+  if (result.payments.length > 0) {
+    lines.push('');
+    lines.push('*Detalhes do pagamento encontrado:*');
+    for (const p of result.payments) {
+      if (p.kind === 'pix_copia_e_cola') {
+        const parts: string[] = [];
+        if (p.recipientName) parts.push(`Recebedor: *${p.recipientName}*`);
+        if (p.recipientCity) parts.push(`Cidade: ${p.recipientCity}`);
+        if (typeof p.amount === 'number') parts.push(`Valor: *${formatBrl(p.amount)}*`);
+        if (p.pixKeyHint) parts.push(`Tipo: ${p.pixKeyHint}`);
+        lines.push(`💸 *Pix Copia e Cola:* ${parts.length > 0 ? parts.join(' | ') : 'código identificado'}.`);
+      } else {
+        const parts: string[] = [];
+        if (p.bankName) parts.push(`Banco: *${p.bankName}*`);
+        else if (p.bankCode) parts.push(`Código do banco: ${p.bankCode}`);
+        if (typeof p.amount === 'number') parts.push(`Valor: *${formatBrl(p.amount)}*`);
+        lines.push(`📄 *Boleto:* ${parts.length > 0 ? parts.join(' | ') : 'linha digitável identificada'}.`);
+      }
+    }
+  }
+
+  if (result.signals.length > 0) {
+    lines.push('');
+    lines.push('*O que me chamou atenção:*');
+    for (const signal of result.signals.slice(0, 4)) {
+      lines.push(`• *${signal.title}:* ${signal.explanation}`);
+    }
+  }
+
+  if (result.recommendedActions.length > 0) {
+    lines.push('');
+    lines.push('*O que fazer agora:*');
+    for (const action of result.recommendedActions.slice(0, 3)) {
+      lines.push(`✅ ${action}`);
+    }
+  }
+
+  if (result.officialChannels.length > 0) {
+    lines.push('');
+    lines.push('*Como confirmar com segurança:*');
+    for (const channel of result.officialChannels.slice(0, 2)) {
+      const phonePart = channel.phone ? ` Tel.: ${channel.phone}.` : '';
+      lines.push(`🏛️ *${channel.name}:* ${channel.guidance}${phonePart}`);
+    }
+  }
+
+  lines.push('');
+  lines.push('🔒 *Lembrete:* Nunca informe senhas, código SMS, nem faça Pix para "desbloquear" conta. Se ainda tiver dúvida, peça ajuda a um familiar de confiança.');
+
+  return lines.join('\n');
+}

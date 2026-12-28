@@ -1,0 +1,276 @@
+const chatMessages = document.getElementById('chatMessages');
+const chatForm = document.getElementById('chatForm');
+const messageInput = document.getElementById('messageInput');
+const mediaInput = document.getElementById('mediaInput');
+const mediaPreviewBar = document.getElementById('mediaPreviewBar');
+const imagePreviewThumb = document.getElementById('imagePreviewThumb');
+const audioPreviewIcon = document.getElementById('audioPreviewIcon');
+const mediaPreviewName = document.getElementById('mediaPreviewName');
+const removeMediaBtn = document.getElementById('removeMediaBtn');
+const sendBtn = document.getElementById('sendBtn');
+const clearBtn = document.getElementById('clearBtn');
+const statusText = document.getElementById('statusText');
+const examplesList = document.getElementById('examplesList');
+
+let selectedFile = null;
+let selectedPreviewUrl = null;
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// Render WhatsApp-style *bold* safely
+function formatWhatsAppText(raw) {
+  return escapeHtml(raw).replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
+}
+
+function scrollToBottom() {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function appendUserMessage(text, file, previewUrl) {
+  const el = document.createElement('div');
+  el.className = 'msg msg-user';
+  if (file && file.type.startsWith('image/') && previewUrl) {
+    const img = document.createElement('img');
+    img.src = previewUrl;
+    img.alt = 'Imagem enviada para verificação';
+    img.className = 'msg-img';
+    el.appendChild(img);
+  } else if (file && file.type.startsWith('audio/')) {
+    const audioTag = document.createElement('div');
+    audioTag.textContent = `🎙️ Áudio enviado: ${file.name}`;
+    el.appendChild(audioTag);
+  }
+  if (text) {
+    const p = document.createElement('div');
+    p.textContent = text;
+    el.appendChild(p);
+  }
+  chatMessages.appendChild(el);
+  scrollToBottom();
+}
+
+function appendBotMessage(text, meta) {
+  const el = document.createElement('div');
+  el.className = 'msg msg-bot';
+  if (meta && meta.riskLevel) {
+    el.classList.add(`risk-${meta.riskLevel}`);
+  }
+
+  const content = document.createElement('div');
+  content.innerHTML = formatWhatsAppText(text);
+  el.appendChild(content);
+
+  if (meta && meta.engine) {
+    const metaRow = document.createElement('div');
+    metaRow.className = 'msg-meta';
+    const engineLabel =
+      meta.kind === 'emergency'
+        ? 'Modo: Emergência guiada'
+        : meta.engine === 'hybrid'
+          ? 'Motor: Híbrido (Regras + Gemini)'
+          : meta.engine === 'ai_fallback'
+            ? 'Motor: Regras locais (IA indisponível)'
+            : 'Motor: Regras locais + Links/Pix';
+    const b1 = document.createElement('span');
+    b1.className = 'badge';
+    b1.textContent = engineLabel;
+    metaRow.appendChild(b1);
+
+    if (typeof meta.score === 'number' && meta.kind !== 'emergency') {
+      const b2 = document.createElement('span');
+      b2.className = 'badge';
+      b2.textContent = `Risco: ${meta.score}/100`;
+      metaRow.appendChild(b2);
+    }
+    el.appendChild(metaRow);
+  }
+
+  if (meta && meta.familyShareMessage) {
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'msg-actions';
+
+    const waLink = document.createElement('a');
+    waLink.className = 'share-btn';
+    waLink.href = `https://wa.me/?text=${encodeURIComponent(meta.familyShareMessage)}`;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    waLink.textContent = '👨‍👩‍👧 Enviar para um familiar';
+    actionsRow.appendChild(waLink);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'share-btn';
+    copyBtn.textContent = '📋 Copiar resumo';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(meta.familyShareMessage);
+        copyBtn.textContent = '✅ Copiado!';
+        setTimeout(() => {
+          copyBtn.textContent = '📋 Copiar resumo';
+        }, 2000);
+      } catch {
+        copyBtn.textContent = 'Não foi possível copiar';
+      }
+    });
+    actionsRow.appendChild(copyBtn);
+
+    el.appendChild(actionsRow);
+  }
+
+  chatMessages.appendChild(el);
+  scrollToBottom();
+}
+
+function clearSelectedMedia() {
+  selectedFile = null;
+  if (selectedPreviewUrl) {
+    URL.revokeObjectURL(selectedPreviewUrl);
+    selectedPreviewUrl = null;
+  }
+  mediaInput.value = '';
+  mediaPreviewBar.classList.add('hidden');
+  imagePreviewThumb.classList.add('hidden');
+  audioPreviewIcon.classList.add('hidden');
+}
+
+mediaInput.addEventListener('change', () => {
+  const file = mediaInput.files && mediaInput.files[0];
+  if (!file) return;
+  clearSelectedMedia();
+  selectedFile = file;
+  mediaPreviewName.textContent = file.name;
+  if (file.type.startsWith('image/')) {
+    selectedPreviewUrl = URL.createObjectURL(file);
+    imagePreviewThumb.src = selectedPreviewUrl;
+    imagePreviewThumb.classList.remove('hidden');
+  } else {
+    audioPreviewIcon.classList.remove('hidden');
+  }
+  mediaPreviewBar.classList.remove('hidden');
+});
+
+removeMediaBtn.addEventListener('click', clearSelectedMedia);
+
+async function submitAnalysis(text, file) {
+  if (!text && !file) return;
+
+  const previewUrl = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+  appendUserMessage(text, file, previewUrl);
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Analisando...';
+
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'msg msg-bot';
+  loadingEl.textContent = '🔎 Verificando os sinais com calma...';
+  chatMessages.appendChild(loadingEl);
+  scrollToBottom();
+
+  try {
+    let response;
+    if (file) {
+      const formData = new FormData();
+      if (text) formData.append('text', text);
+      if (file.type.startsWith('audio/')) {
+        formData.append('audio', file);
+      } else {
+        formData.append('image', file);
+      }
+      response = await fetch('/api/analyze', { method: 'POST', body: formData });
+    } else {
+      response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+    }
+
+    const data = await response.json();
+    loadingEl.remove();
+
+    if (!response.ok) {
+      appendBotMessage(data.error || 'Não consegui analisar agora. Tente novamente.');
+      return;
+    }
+
+    appendBotMessage(data.formattedMessage, {
+      kind: data.kind,
+      riskLevel: data.riskLevel,
+      score: data.score,
+      engine: data.engine,
+      familyShareMessage: data.familyShareMessage,
+    });
+  } catch {
+    loadingEl.remove();
+    appendBotMessage('Erro ao conectar com o servidor local. Verifique se o bot está rodando.');
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Verificar';
+  }
+}
+
+chatForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const text = messageInput.value.trim();
+  const file = selectedFile;
+  if (!text && !file) return;
+
+  messageInput.value = '';
+  clearSelectedMedia();
+  await submitAnalysis(text, file);
+});
+
+messageInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+
+examplesList.addEventListener('click', (event) => {
+  const btn = event.target.closest('.example-btn');
+  if (!btn) return;
+  const text = btn.getAttribute('data-text');
+  if (text) {
+    void submitAnalysis(text, null);
+  }
+});
+
+clearBtn.addEventListener('click', () => {
+  chatMessages.innerHTML = '';
+  void loadWelcome();
+});
+
+async function loadStatus() {
+  try {
+    const res = await fetch('/health');
+    const data = await res.json();
+    if (data.aiEnabled) {
+      statusText.textContent = `Híbrido ativo (Regras + Gemini ${data.aiModel})`;
+    } else {
+      statusText.textContent = 'Modo local ativo (Regras + Links + Pix)';
+    }
+  } catch {
+    statusText.textContent = 'Servidor offline';
+  }
+}
+
+async function loadWelcome() {
+  try {
+    const res = await fetch('/api/welcome');
+    const data = await res.json();
+    appendBotMessage(data.message);
+  } catch {
+    appendBotMessage('Olá! Cole aqui uma mensagem, link, Pix ou envie um print/áudio suspeito para eu analisar.');
+  }
+}
+
+void loadStatus();
+void loadWelcome();

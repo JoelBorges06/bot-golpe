@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>É Golpe? — Simulador do Bot do WhatsApp</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>É Golpe?</h1>
+          <p class="subtitle">Simulador do bot do WhatsApp para testar mensagens, links e prints</p>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">Carregando status...</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chat-card" aria-label="Conversa simulada com o bot">
+        <div class="chat-header">
+          <div class="avatar" aria-hidden="true">🚨</div>
+          <div class="chat-header-info">
+            <strong>É Golpe? (Assistente)</strong>
+            <span>Nunca pedimos senha, CPF ou dados bancários</span>
+          </div>
+          <button type="button" class="btn-clear" id="clearBtn" title="Limpar conversa">Limpar</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
+          <!-- Mensagens renderizadas pelo app.js -->
+        </div>
+
+        <div class="image-preview-bar hidden" id="mediaPreviewBar">
+          <img id="imagePreviewThumb" alt="Pré-visualização da imagem selecionada" class="hidden" />
+          <span id="audioPreviewIcon" class="audio-preview-icon hidden" aria-hidden="true">🎙️</span>
+          <span id="mediaPreviewName">arquivo</span>
+          <button type="button" id="removeMediaBtn" aria-label="Remover arquivo">✕</button>
+        </div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <label class="attach-btn" title="Enviar foto, print ou áudio" aria-label="Enviar foto, print ou áudio">
+            📎
+            <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/webp,audio/ogg,audio/mpeg,audio/mp3,audio/wav,audio/mp4,audio/x-m4a,audio/webm" hidden />
+          </label>
+          <textarea
+            id="messageInput"
+            rows="2"
+            placeholder="Cole mensagem, link, Pix Copia e Cola, boleto ou anexe print/áudio..."
+            aria-label="Mensagem suspeita"
+          ></textarea>
+          <button type="submit" class="send-btn" id="sendBtn">Verificar</button>
+        </form>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel">
+          <h2>Testes rápidos</h2>
+          <p class="panel-hint">Clique em um exemplo para ver como o bot responde:</p>
+          <div class="examples-list" id="examplesList">
+            <button type="button" class="example-btn" data-text="URGENTE! Receita Federal: seu CPF será bloqueado hoje em 24 horas. Regularize pagando a taxa via Pix em receita-regulariza-cpf.xyz/agora">
+              🧾 CPF bloqueado + Pix
+            </button>
+            <button type="button" class="example-btn" data-text="Oi mãe, troquei de número! Meu celular quebrou e meu app do banco bloqueou. Consegue pagar um boleto pra mim agora? Depois te devolvo.">
+              👨‍👩‍👧 Falso filho / novo número
+            </button>
+            <button type="button" class="example-btn" data-text="Correios: sua encomenda está retida na alfândega. Clique aqui para pagar a taxa de despacho: http://bit.ly/taxa-pacote-br">
+              📦 Correios / encomenda retida
+            </button>
+            <button type="button" class="example-btn" data-text="Central de Segurança do banco: identificamos uma compra suspeita de R$ 2.900. Informe o código de 6 dígitos que chegou por SMS ou um motoboy vai retirar seu cartão.">
+              🏦 Falsa central do banco
+            </button>
+            <button type="button" class="example-btn" data-text="Parabéns! Você foi selecionado para receber valores a receber do Banco Central. Acesse http://192.168.0.10/resgate-pix e informe sua senha.">
+              🎁 Prêmio / dinheiro esquecido
+            </button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, acho que caí no golpe! Já fiz o Pix da taxa agora mesmo, o que eu faço?">
+              🆘 Já fiz o Pix! (Emergência)
+            </button>
+            <button type="button" class="example-btn" data-text="Oi filha, vamos almoçar domingo na casa da vó? Me avisa que horas vocês chegam.">
+              ✅ Mensagem comum (sem golpe)
+            </button>
+          </div>
+        </div>
+
+        <div class="panel security-panel">
+          <h2>Webhooks ativos</h2>
+          <ul class="webhook-list">
+            <li><code>GET/POST /webhook/meta</code><span>Meta Cloud API</span></li>
+            <li><code>POST /webhook/evolution</code><span>Evolution API v2</span></li>
+            <li><code>POST /webhook/twilio</code><span>Twilio WhatsApp</span></li>
+            <li><code>POST /api/analyze</code><span>API direta</span></li>
+          </ul>
+          <p class="safety-note">
+            🔒 Este bot funciona mesmo sem chave do Gemini usando regras locais. Com <code>GEMINI_API_KEY</code> no <code>.env</code>, também lê fotos/prints, áudios e golpes sutis. <a href="/privacy.html" style="color: var(--wa-green-dark); font-weight: 600;">Política de Privacidade</a>
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

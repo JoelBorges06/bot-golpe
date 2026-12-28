@@ -1,0 +1,363 @@
+import { formatAnalysisMessage, formatFamilyShareMessage } from './formatter.js';
+import { analyzeWithGemini, type GeminiConfig } from './geminiAnalyzer.js';
+import { runHeuristicAnalysis } from './heuristics.js';
+import { DEFAULT_VERIFICATION_CHANNEL, matchOfficialChannels } from './officialChannels.js';
+import { analyzePaymentsInText } from './paymentAnalyzer.js';
+import { sanitizeSensitiveData } from './privacy.js';
+import { analyzeUrlsInText } from './urlAnalyzer.js';
+import type {
+  AIAnalysisOutput,
+  AnalysisInput,
+  AnalysisResult,
+  PaymentSummaryItem,
+  RiskLevel,
+  RiskSignal,
+} from './types.js';
+
+const RISK_ORDER: Record<RiskLevel, number> = {
+  unknown: 0,
+  low: 1,
+  medium: 2,
+  high: 3,
+};
+
+function scoreToRiskLevel(score: number): RiskLevel {
+  if (score >= 45) return 'high';
+  if (score >= 20) return 'medium';
+  return 'low';
+}
+
+function defaultSummaryForRisk(riskLevel: RiskLevel, signals: RiskSignal[]): string {
+  if (riskLevel === 'high') {
+    const topTitles = signals
+      .filter((s) => s.severity === 'high')
+      .slice(0, 2)
+      .map((s) => s.title.toLowerCase());
+    if (topTitles.length > 0) {
+      return `Identifiquei sinais fortes de uma possível fraude, como ${topTitles.join(' e ')}. Recomendo não clicar, não pagar e consultar diretamente o canal oficial.`;
+    }
+    return 'Identifiquei vários sinais de uma possível fraude. Recomendo não clicar no link, não fazer pagamento e confirmar diretamente no canal oficial.';
+  }
+
+  if (riskLevel === 'medium') {
+    return 'Essa mensagem tem alguns sinais que merecem desconfiança. Antes de clicar, responder ou pagar qualquer valor, confirme diretamente com a instituição ou com alguém da sua confiança.';
+  }
+
+  if (riskLevel === 'low') {
+    return 'Não encontrei sinais fortes de golpe neste conteúdo, mas mesmo assim vale confirmar diretamente no site ou aplicativo oficial antes de informar dados ou fazer pagamentos.';
+  }
+
+  return 'Não recebi texto ou imagem suficiente para analisar. Envie a mensagem completa, o link ou um print bem legível.';
+}
+
+function buildRecommendedActions(riskLevel: RiskLevel, hasSuspiciousUrl: boolean): string[] {
+  if (riskLevel === 'high') {
+    const actions = [
+      hasSuspiciousUrl
+        ? 'Não clique no link enviado e não preencha nenhum dado.'
+        : 'Não responda à mensagem e não faça nenhum Pix ou pagamento.',
+      'Procure o site ou aplicativo oficial por conta própria (sem usar links ou telefones da mensagem).',
+      'Se achar necessário, mostre para um filho, neto ou familiar de confiança antes de agir.',
+    ];
+    return actions;
+  }
+
+  if (riskLevel === 'medium') {
+    return [
+      'Espere e não aja na pressa — mensagens verdadeiras dão tempo para você confirmar.',
+      'Abra diretamente o aplicativo oficial da instituição ou ligue para o número atrás do cartão.',
+      'Não informe senha nem código que chegar por SMS.',
+    ];
+  }
+
+  if (riskLevel === 'low') {
+    return [
+      'Mesmo parecendo comum, desconfie se pedirem dinheiro, senha ou código depois.',
+      'Se for sobre banco, benefício ou imposto, confirme no aplicativo oficial.',
+    ];
+  }
+
+  return ['Encaminhe a mensagem completa, o link ou uma foto legível para eu analisar.'];
+}
+
+function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
+  const seen = new Set<string>();
+  const sorted = [...signals].sort((a, b) => {
+    const sevDiff = { high: 3, medium: 2, low: 1 }[b.severity] - { high: 3, medium: 2, low: 1 }[a.severity];
+    if (sevDiff !== 0) return sevDiff;
+    return b.weight - a.weight;
+  });
+
+  const result: RiskSignal[] = [];
+  for (const s of sorted) {
+    const key = s.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 28);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(s);
+  }
+  return result;
+}
+
+export interface AnalyzeOptions {
+  geminiConfig?: GeminiConfig;
+  aiRunner?: typeof analyzeWithGemini;
+}
+
+export async function analyzeMessage(
+  input: AnalysisInput,
+  options: AnalyzeOptions = {}
+): Promise<AnalysisResult> {
+  const rawText = (input.text ?? '').trim();
+  const hasImage = Boolean(input.image);
+  const hasAudio = Boolean(input.audio);
+
+  if (!rawText && !hasImage && !hasAudio) {
+    const emptyResult: AnalysisResult = {
+      riskLevel: 'unknown',
+      score: 0,
+      summary: defaultSummaryForRisk('unknown', []),
+      signals: [],
+      urls: [],
+      payments: [],
+      officialChannels: [],
+      recommendedActions: buildRecommendedActions('unknown', false),
+      usedAI: false,
+      engine: 'local',
+      formattedMessage: '',
+      familyShareMessage: '',
+    };
+    emptyResult.formattedMessage = formatAnalysisMessage(emptyResult);
+    emptyResult.familyShareMessage = formatFamilyShareMessage(emptyResult);
+    return emptyResult;
+  }
+
+  // Step 1: Scrub accidentally shared sensitive data before external processing
+  const privacy = sanitizeSensitiveData(rawText);
+  const privacyAlert = privacy.containedSensitiveData
+    ? `Notei que esta mensagem pode conter ${privacy.redactedTypes.join(', ')}. Por segurança, eu protegi esses dados na análise. Nunca envie senhas, CPF, códigos ou número de cartão por mensagem.`
+    : undefined;
+
+  // Step 2: URL inspection, Pix/Boleto inspection & local heuristic analysis
+  const urls = rawText ? analyzeUrlsInText(rawText) : [];
+  const paymentFindings = rawText ? analyzePaymentsInText(rawText) : [];
+  const paymentSummaries: PaymentSummaryItem[] = paymentFindings.map((p) =>
+    p.kind === 'pix_copia_e_cola'
+      ? {
+          kind: p.kind,
+          crcValid: p.crcValid,
+          recipientName: p.recipientName,
+          recipientCity: p.recipientCity,
+          amount: p.amount,
+          pixKeyHint: p.pixKeyHint,
+          warnings: p.warnings,
+          riskPoints: p.riskPoints,
+        }
+      : {
+          kind: p.kind,
+          amount: p.amount,
+          bankCode: p.bankCode,
+          bankName: p.bankName,
+          warnings: p.warnings,
+          riskPoints: p.riskPoints,
+        }
+  );
+  const localSignals = rawText ? runHeuristicAnalysis(rawText, urls) : [];
+
+  for (const p of paymentFindings) {
+    if (p.riskPoints > 0 && p.warnings.length > 0) {
+      localSignals.push({
+        code: `payment_${p.kind}`,
+        category: 'payment',
+        severity: p.riskPoints >= 35 ? 'high' : p.riskPoints >= 20 ? 'medium' : 'low',
+        weight: Math.min(p.riskPoints, 48),
+        title: p.kind === 'pix_copia_e_cola' ? 'Alerta no código Pix Copia e Cola' : 'Alerta na linha digitável do boleto',
+        explanation: p.warnings[0] ?? 'Confira com cuidado o nome do recebedor antes de pagar.',
+        source: 'local',
+      });
+    }
+  }
+
+  const localScore = Math.min(
+    100,
+    localSignals.reduce((acc, s) => acc + s.weight, 0)
+  );
+  const localRiskLevel: RiskLevel = rawText ? scoreToRiskLevel(localScore) : 'unknown';
+
+  // Step 3: Optional hybrid AI analysis (Gemini) — essential for images & subtle scams
+  let aiResult: AIAnalysisOutput | null = null;
+  let engine: AnalysisResult['engine'] = 'local';
+  const geminiCfg = options.geminiConfig;
+  const runAI = options.aiRunner ?? analyzeWithGemini;
+
+  if (!input.skipAI && geminiCfg?.apiKey?.trim()) {
+    try {
+      const suspiciousUrls = urls.filter((u) => !u.isOfficial && u.riskPoints > 0).map((u) => u.raw);
+      aiResult = await runAI(
+        {
+          sanitizedText: privacy.sanitizedText,
+          image: input.image,
+          audio: input.audio,
+          localSignalTitles: localSignals.map((s) => s.title),
+          suspiciousUrls,
+        },
+        geminiCfg
+      );
+      if (aiResult) {
+        engine = 'hybrid';
+      }
+    } catch (error) {
+      // Fallback gracefully — elderly user still gets local safety analysis
+      console.warn('[analyzer] Falha ao consultar Gemini; usando apenas motor local.', error instanceof Error ? error.message : String(error));
+      engine = 'ai_fallback';
+    }
+  }
+
+  // Step 4: If AI transcribed text from an image or audio, run local URL + heuristic checks on the transcript too!
+  let combinedTextForMatching = privacy.sanitizedText;
+  let mergedUrls = [...urls];
+  let mergedLocalSignals = [...localSignals];
+
+  const aiTranscripts = [aiResult?.imageTranscription, aiResult?.audioTranscription].filter(Boolean) as string[];
+  if (aiTranscripts.length > 0) {
+    const transcriptCombined = aiTranscripts.join('\n');
+    combinedTextForMatching = `${combinedTextForMatching}\n${transcriptCombined}`.trim();
+    const mediaUrls = analyzeUrlsInText(transcriptCombined);
+    const existingNorms = new Set(mergedUrls.map((u) => u.normalized));
+    for (const u of mediaUrls) {
+      if (!existingNorms.has(u.normalized)) {
+        mergedUrls.push(u);
+      }
+    }
+    const mediaLocalSignals = runHeuristicAnalysis(transcriptCombined, mediaUrls);
+    const existingCodes = new Set(mergedLocalSignals.map((s) => s.code));
+    for (const s of mediaLocalSignals) {
+      if (!existingCodes.has(s.code)) {
+        mergedLocalSignals.push(s);
+      }
+    }
+  }
+
+  const effectiveLocalScore = Math.min(
+    100,
+    mergedLocalSignals.reduce((acc, s) => acc + s.weight, 0)
+  );
+  const effectiveLocalRisk: RiskLevel =
+    mergedLocalSignals.length > 0 || (rawText && !aiResult)
+      ? scoreToRiskLevel(effectiveLocalScore)
+      : localRiskLevel;
+
+  // Step 5: Safety floor fusion — AI can raise risk or clarify context,
+  // but cannot downgrade clear high-risk fraud signals detected locally!
+  let finalRiskLevel: RiskLevel = effectiveLocalRisk;
+  let finalScore = effectiveLocalScore;
+
+  if (aiResult) {
+    if (RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[effectiveLocalRisk]) {
+      finalRiskLevel = aiResult.riskLevel;
+    } else if (effectiveLocalRisk === 'high') {
+      finalRiskLevel = 'high';
+    } else if (effectiveLocalRisk === 'medium' && aiResult.riskLevel === 'low') {
+      finalRiskLevel = 'medium';
+    }
+
+    const aiBaseScore =
+      aiResult.riskLevel === 'high'
+        ? 75
+        : aiResult.riskLevel === 'medium'
+          ? 40
+          : aiResult.riskLevel === 'low'
+            ? 10
+            : 0;
+    finalScore = Math.min(100, Math.max(effectiveLocalScore, Math.round(aiBaseScore * (0.6 + 0.4 * aiResult.confidence))));
+  }
+
+  // Image or audio without AI configured -> honestly inform user
+  if ((hasImage || hasAudio) && !rawText && !aiResult) {
+    const mediaOnlyLocal: AnalysisResult = {
+      riskLevel: 'unknown',
+      score: 0,
+      summary: hasAudio
+        ? 'Recebi seu áudio, mas no momento a escuta automática de áudios está desativada. Se puder, escreva em poucas palavras o que falaram no áudio (ou mande um print) que eu analiso agora mesmo para você!'
+        : 'Recebi sua imagem, mas no momento a leitura automática de fotos está desativada. Se puder, escreva ou copie o texto da mensagem (ou o link) aqui que eu analiso agora mesmo para você!',
+      signals: [],
+      urls: [],
+      payments: [],
+      officialChannels: [DEFAULT_VERIFICATION_CHANNEL],
+      recommendedActions: [
+        hasAudio
+          ? 'Se o áudio pediu Pix, dinheiro urgente, senha ou código, não faça antes de confirmar por ligação para o número antigo da pessoa.'
+          : 'Se a imagem tiver um link ou texto pedindo pagamento, não clique e não pague.',
+        'Escreva aqui o que disseram para eu verificar com você.',
+      ],
+      privacyAlert,
+      usedAI: false,
+      engine,
+      formattedMessage: '',
+      familyShareMessage: '',
+    };
+    mediaOnlyLocal.formattedMessage = formatAnalysisMessage(mediaOnlyLocal);
+    mediaOnlyLocal.familyShareMessage = formatFamilyShareMessage(mediaOnlyLocal);
+    return mediaOnlyLocal;
+  }
+
+  const aiSignals: RiskSignal[] = (aiResult?.signals ?? []).map((s, idx) => ({
+    code: `ai_signal_${idx}`,
+    category: 'ai_finding',
+    severity: s.severity,
+    weight: s.severity === 'high' ? 30 : s.severity === 'medium' ? 18 : 8,
+    title: s.title,
+    explanation: s.explanation,
+    source: 'ai',
+  }));
+
+  // Prefer AI's natural signals only when supplemented with high-severity local signals
+  const finalSignals = deduplicateSignals(
+    aiResult && aiSignals.length > 0
+      ? [...mergedLocalSignals.filter((s) => s.severity === 'high' || s.source === 'url'), ...aiSignals, ...mergedLocalSignals]
+      : mergedLocalSignals
+  ).slice(0, 4);
+
+  const extraNames = [
+    ...(aiResult?.detectedInstitution ? [aiResult.detectedInstitution] : []),
+    ...mergedUrls.filter((u) => u.impersonatedBrand).map((u) => u.impersonatedBrand as string),
+  ];
+  const matchedChannels = matchOfficialChannels(combinedTextForMatching, extraNames);
+  const officialChannels =
+    matchedChannels.length > 0
+      ? matchedChannels
+      : finalRiskLevel === 'high' || finalRiskLevel === 'medium'
+        ? [DEFAULT_VERIFICATION_CHANNEL]
+        : [];
+
+  const hasSuspiciousUrl = mergedUrls.some((u) => !u.isOfficial && u.riskPoints > 0);
+  const summary = aiResult?.summary && (RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel] || !hasSuspiciousUrl)
+    ? aiResult.summary
+    : defaultSummaryForRisk(finalRiskLevel, finalSignals);
+
+  const recommendedActions =
+    aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
+      ? aiResult.recommendedActions
+      : buildRecommendedActions(finalRiskLevel, hasSuspiciousUrl);
+
+  const result: AnalysisResult = {
+    riskLevel: finalRiskLevel,
+    score: finalScore,
+    summary,
+    signals: finalSignals,
+    urls: mergedUrls,
+    payments: paymentSummaries,
+    officialChannels,
+    recommendedActions,
+    privacyAlert,
+    imageTranscription: aiResult?.imageTranscription ?? undefined,
+    audioTranscription: aiResult?.audioTranscription ?? undefined,
+    usedAI: Boolean(aiResult),
+    engine,
+    formattedMessage: '',
+    familyShareMessage: '',
+  };
+
+  result.formattedMessage = formatAnalysisMessage(result);
+  result.familyShareMessage = formatFamilyShareMessage(result);
+  return result;
+}

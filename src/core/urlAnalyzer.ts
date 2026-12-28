@@ -1,0 +1,238 @@
+import { findOfficialDomainOwner } from './officialChannels.js';
+import type { UrlFinding } from './types.js';
+
+const URL_SHORTENERS = new Set([
+  'bit.ly',
+  'tinyurl.com',
+  't.co',
+  'is.gd',
+  'cutt.ly',
+  'rb.gy',
+  'shorturl.at',
+  'tiny.cc',
+  'ow.ly',
+  'goo.gl',
+  's.id',
+  'encurtador.com.br',
+  'bityli.com',
+  'linktr.ee',
+  'abre.ai',
+]);
+
+const SUSPICIOUS_TLDS = new Set([
+  'xyz',
+  'top',
+  'click',
+  'site',
+  'online',
+  'buzz',
+  'icu',
+  'vip',
+  'shop',
+  'club',
+  'link',
+  'info',
+  'live',
+  'work',
+  'rest',
+  'support',
+  'tk',
+  'ml',
+  'ga',
+  'cf',
+  'gq',
+  'cfd',
+  'sbs',
+  'lat',
+  'lol',
+]);
+
+const BRAND_CHECKS: Array<{ brand: string; tokens: string[]; officialDomains: string[] }> = [
+  { brand: 'Receita Federal / Gov.br', tokens: ['receita', 'govbr', 'gov-br', 'e-cac', 'ecac', 'cpf-', '-cpf', 'regulariza'], officialDomains: ['gov.br'] },
+  { brand: 'INSS', tokens: ['inss', 'meuinss', 'meu-inss', 'provadevida'], officialDomains: ['gov.br'] },
+  { brand: 'Caixa Econômica', tokens: ['caixa', 'fgts', 'bolsafamilia', 'caixatem'], officialDomains: ['caixa.gov.br', 'gov.br'] },
+  { brand: 'Banco do Brasil', tokens: ['bancodobrasil', 'banco-do-brasil', 'ourocard', 'bb-'], officialDomains: ['bb.com.br'] },
+  { brand: 'Itaú', tokens: ['itau', 'itaú', 'personnalite'], officialDomains: ['itau.com.br'] },
+  { brand: 'Bradesco', tokens: ['bradesco'], officialDomains: ['bradesco.com.br'] },
+  { brand: 'Santander', tokens: ['santander'], officialDomains: ['santander.com.br'] },
+  { brand: 'Nubank', tokens: ['nubank', 'nuconta'], officialDomains: ['nubank.com.br', 'nu.com'] },
+  { brand: 'Correios', tokens: ['correios', 'rastreio-correios', 'taxacorreios'], officialDomains: ['correios.com.br'] },
+  { brand: 'Banco Central / Valores a Receber', tokens: ['bacen', 'bcb', 'valoresareceber', 'valores-a-receber', 'resgate'], officialDomains: ['bcb.gov.br'] },
+  { brand: 'Serasa', tokens: ['serasa', 'limpanome'], officialDomains: ['serasa.com.br'] },
+  { brand: 'Detran', tokens: ['detran', 'cnh-'], officialDomains: ['gov.br'] },
+  { brand: 'WhatsApp', tokens: ['whatsapp', 'zap'], officialDomains: ['whatsapp.com', 'wa.me'] },
+];
+
+const URL_REGEX =
+  /(?:https?:\/\/[^\s<>"{}|\\^`]+|www\.[^\s<>"{}|\\^`]+|\b[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:com\.br|gov\.br|org\.br|net\.br|com|net|org|xyz|top|click|site|online|buzz|icu|vip|shop|club|link|info|live|work|rest|support|tk|ml|ga|cf|gq|cfd|sbs|lat|lol|ly|co|gd|gy|at|cc|ai|me|io|br)(?:\/[^\s<>"{}|\\^`]*)?)/gi;
+
+const SAFE_COMMON_SUFFIXES = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'yahoo.com.br', 'uol.com.br', 'bol.com.br', 'icloud.com']);
+
+function cleanTrailingPunctuation(raw: string): string {
+  return raw.replace(/[),.;:!?\]'"»]+$/g, '');
+}
+
+function isIpHostname(hostname: string): boolean {
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+    return hostname.split('.').every((part) => Number(part) >= 0 && Number(part) <= 255);
+  }
+  return hostname.startsWith('[') && hostname.endsWith(']');
+}
+
+function isDomainOfficial(hostname: string, officialDomains: string[]): boolean {
+  const clean = hostname.toLowerCase().replace(/^www\./, '');
+  return officialDomains.some((d) => clean === d || clean.endsWith(`.${d}`));
+}
+
+export function extractUrls(text: string): string[] {
+  const found = new Set<string>();
+  const matches = text.match(URL_REGEX) ?? [];
+
+  for (const rawMatch of matches) {
+    const cleaned = cleanTrailingPunctuation(rawMatch);
+    if (!cleaned) continue;
+
+    // Ignore email addresses like nome@gmail.com
+    const idx = text.indexOf(rawMatch);
+    if (idx > 0 && text[idx - 1] === '@') continue;
+
+    const lower = cleaned.toLowerCase();
+    if (SAFE_COMMON_SUFFIXES.has(lower)) continue;
+
+    found.add(cleaned);
+  }
+
+  return Array.from(found);
+}
+
+export function analyzeUrl(rawUrl: string): UrlFinding {
+  const trimmed = cleanTrailingPunctuation(rawUrl.trim());
+  const hasProtocol = /^https?:\/\//i.test(trimmed);
+  const normalized = hasProtocol ? trimmed : `https://${trimmed}`;
+
+  let hostname = '';
+  let pathname = '';
+  let protocol = 'https:';
+
+  try {
+    const parsed = new URL(normalized);
+    hostname = parsed.hostname.toLowerCase();
+    pathname = parsed.pathname.toLowerCase();
+    protocol = parsed.protocol.toLowerCase();
+  } catch {
+    hostname = trimmed.toLowerCase().split('/')[0] ?? trimmed.toLowerCase();
+  }
+
+  const hostWithoutWww = hostname.replace(/^www\./, '');
+  const officialOwner = findOfficialDomainOwner(hostWithoutWww);
+  const isOfficial = Boolean(officialOwner);
+  const isShortener = URL_SHORTENERS.has(hostWithoutWww);
+  const isIpAddress = isIpHostname(hostWithoutWww);
+  const isHttpOnly = hasProtocol && protocol === 'http:';
+  const isPunycode = hostname.includes('xn--');
+
+  const tldParts = hostWithoutWww.split('.');
+  const lastTld = tldParts[tldParts.length - 1] ?? '';
+  const suspiciousTld = SUSPICIOUS_TLDS.has(lastTld) ? `.${lastTld}` : undefined;
+
+  let impersonatedBrand: string | undefined;
+  let suspiciousSubdomainTrick = false;
+
+  if (!isOfficial) {
+    const fullCheck = `${hostWithoutWww}${pathname}`;
+    for (const check of BRAND_CHECKS) {
+      if (isDomainOfficial(hostWithoutWww, check.officialDomains)) continue;
+      if (check.tokens.some((token) => hostWithoutWww.includes(token))) {
+        impersonatedBrand = check.brand;
+        break;
+      }
+      // Check path-only impersonation combined with suspicious domain hints
+      if (
+        (suspiciousTld || isShortener || isIpAddress || isHttpOnly || hostWithoutWww.includes('-')) &&
+        check.tokens.some((token) => fullCheck.includes(token))
+      ) {
+        impersonatedBrand = check.brand;
+        break;
+      }
+    }
+
+    // Detects tricks like "gov.br.golpe.com" or "bb.com.br.atualiza.xyz"
+    if (
+      /\.(gov|com)\.br\./.test(hostWithoutWww) ||
+      /^gov\.br\./.test(hostWithoutWww) ||
+      hostWithoutWww.split('.').length >= 4
+    ) {
+      suspiciousSubdomainTrick = true;
+    }
+  }
+
+  const reasons: string[] = [];
+  let riskPoints = 0;
+
+  if (isIpAddress) {
+    riskPoints += 45;
+    reasons.push('O link usa números (endereço IP) em vez do nome oficial de uma empresa ou órgão.');
+  }
+
+  if (isPunycode) {
+    riskPoints += 40;
+    reasons.push('O endereço usa letras disfarçadas para imitar um site conhecido.');
+  }
+
+  if (impersonatedBrand) {
+    riskPoints += 45;
+    reasons.push(`O endereço parece imitar "${impersonatedBrand}", mas NÃO é o site oficial.`);
+  }
+
+  if (suspiciousSubdomainTrick) {
+    riskPoints += 35;
+    reasons.push('O endereço mistura vários nomes e pontos para tentar parecer oficial.');
+  }
+
+  if (suspiciousTld) {
+    riskPoints += 25;
+    reasons.push(`O link termina com "${suspiciousTld}", muito comum em sites falsos.`);
+  }
+
+  if (isShortener) {
+    riskPoints += 20;
+    reasons.push('O link está encurtado e esconde o endereço verdadeiro do site.');
+  }
+
+  if (isHttpOnly && !isOfficial) {
+    riskPoints += 15;
+    reasons.push('O link usa conexão antiga sem proteção (http em vez de https).');
+  }
+
+  if (!isOfficial && !impersonatedBrand && hostWithoutWww.includes('-') && /cpf|pix|bloque|regular|multa|taxa|resgat|atualiz|banco|senha|premio|prêmio|saque|cartao|cartão/.test(hostWithoutWww)) {
+    riskPoints += 35;
+    reasons.push('O endereço mistura palavras de cobrança, bloqueio ou prêmio com hífens.');
+  }
+
+  // Never penalize official domains unless somehow they use http-only with warning
+  if (isOfficial) {
+    riskPoints = 0;
+  }
+
+  return {
+    raw: trimmed,
+    normalized,
+    hostname: hostWithoutWww,
+    isOfficial,
+    officialInstitution: officialOwner?.name,
+    isShortener,
+    isIpAddress,
+    isHttpOnly,
+    isPunycode,
+    suspiciousTld,
+    impersonatedBrand,
+    suspiciousSubdomainTrick,
+    riskPoints,
+    reasons,
+  };
+}
+
+export function analyzeUrlsInText(text: string): UrlFinding[] {
+  const urls = extractUrls(text);
+  return urls.map((url) => analyzeUrl(url));
+}
