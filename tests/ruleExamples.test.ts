@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 
 const examples = [
   ["advance_fee_release", "Pague uma tarifa para liberar seu saldo.", "A tarifa foi descontada da venda."],
+  ["unverified_release_link", "Salve este contato e use o link para liberação.", "Salve o contato da oficina."],
 ];
 
 for (const [code, positive, negative] of examples) {
