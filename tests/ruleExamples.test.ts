@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
+  ["account_confirmation_link", "Valide sua identidade no link abaixo.", "Confirme sua conta pelo aplicativo oficial."],
   ["social_page_lockout", "Sua página será excluída permanentemente em 6 horas.", "Solicitei a exclusão permanente da minha página."],
   ["crypto_payment_request", "Envie o valor em BTC para a carteira abaixo.", "Nunca envie dinheiro para minha carteira Bitcoin."],
   ["video_blackmail", "Se não pagar, vou enviar o vídeo para seus contatos.", "Posso enviar o vídeo da festa para a família?"],
