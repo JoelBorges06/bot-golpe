@@ -25,6 +25,7 @@ const examples = [
   ["fake_relative_new_number", "Mãe, troquei de chip.", "Mãe, estou a caminho."],
   ["fake_bank_central", "Aqui é o setor de fraude do banco.", "Passei no banco hoje."],
   ["fake_prize_money", "Você ganhou uma viagem.", "A viagem foi ótima."],
+  ["fake_delivery", "O pacote ficou retido na alfândega.", "O pacote chegou ontem."],
 ];
 
 for (const [code, positive, negative] of examples) {

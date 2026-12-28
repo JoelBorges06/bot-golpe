@@ -22,6 +22,7 @@ import { remoteAccessApp } from './remoteAccessApp.js';
 import { fakeRelativeNewNumber } from './fakeRelativeNewNumber.js';
 import { fakeBankCentral } from './fakeBankCentral.js';
 import { fakePrizeMoney } from './fakePrizeMoney.js';
+import { fakeDelivery } from './fakeDelivery.js';
 
 export interface HeuristicRule {
   code: string;
@@ -57,18 +58,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   fakeRelativeNewNumber,
   fakeBankCentral,
   fakePrizeMoney,
-  {
-    code: 'fake_delivery',
-    category: 'delivery',
-    severity: 'medium',
-    weight: 26,
-    title: 'Aviso suspeito de encomenda retida ou taxa de entrega',
-    explanation: 'Mensagens dizendo que um pacote está retido na alfândega ou pedindo taxa para entregar são um golpe muito comum.',
-    patterns: [
-      /\b(encomenda|pacote|objeto|entrega|pedido)\b.{0,35}\b(retid[oa]|taxa|taxad[oa]|tributad[oa]|alfandega|despacho|liberacao|pendente|erro\s+no\s+endereco|atualizar\s+endereco)\b/,
-      /\b(correios)\b.{0,40}\b(taxa|pix|regulariz|clique|link|retid|liberacao|pagar)\b/,
-    ],
-  },
+  fakeDelivery,
   {
     code: 'gov_cpf_inss_lure',
     category: 'government',
