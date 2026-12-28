@@ -10,6 +10,7 @@ const examples = [
   ["parcel_tax_hold", "Pendência fiscal impedindo sua entrega.", "Pendência fiscal resolvida."],
   ["rewards_redemption_deadline", "Milhas disponíveis para resgate prestes a vencer.", "Milhas disponíveis para consulta."],
   ["expiring_rewards", "Seus pontos expiram hoje, clique para trocar.", "Os pontos expiram após dois anos."],
+  ["parcel_authorization", "Sedex: autorize aqui, clique para confirmar.", "Sedex entregue ao destinatário."],
 ];
 
 for (const [code, positive, negative] of examples) {
