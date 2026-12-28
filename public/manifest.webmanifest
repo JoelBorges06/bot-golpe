@@ -1,0 +1,27 @@
+{
+  "name": "É Golpe? — Proteção contra golpes",
+  "short_name": "É Golpe?",
+  "description": "Ajuda idosos e famílias a identificar mensagens, links, áudios, Pix e boletos suspeitos com calma e segurança.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0b6e4f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

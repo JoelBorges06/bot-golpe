@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="É Golpe?">
+  <rect width="128" height="128" rx="28" fill="#0b6e4f"/>
+  <path d="M64 20l34 13v27c0 22.5-14.5 41.5-34 48-19.5-6.5-34-25.5-34-48V33l34-13z" fill="#ffffff"/>
+  <path d="M64 31l24 9.2v19.8c0 16.5-10.3 30.8-24 36.2-13.7-5.4-24-19.7-24-36.2V40.2L64 31z" fill="#0b6e4f"/>
+  <text x="64" y="75" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#ffffff">!</text>
+</svg>

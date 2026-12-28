@@ -1,9 +1,12 @@
 import express, { type Request, type Response } from 'express';
 import multer from 'multer';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleIncomingMessage } from './bot/messageHandler.js';
+import { AlertSubscriptionStore } from './bot/subscriptionStore.js';
 import { config, type AppConfig } from './config.js';
+import { formatAlertMessage, getTipOfDay, WEEKLY_SCAM_ALERTS } from './core/alerts.js';
 import { analyzeMessage } from './core/analyzer.js';
 import { detectEmergency, formatEmergencyMessage } from './core/emergency.js';
 import { formatWelcomeMessage } from './core/formatter.js';
@@ -56,6 +59,17 @@ export function createApp(appConfig: AppConfig = config) {
 
   const dedup = new MessageDeduplicator();
   const rateLimiter = new SimpleRateLimiter(15, 60 * 1000);
+  const subscriptionStore = new AlertSubscriptionStore();
+
+  function isAdminAuthorized(authHeader: string | undefined): boolean {
+    const token = appConfig.ADMIN_API_TOKEN.trim();
+    if (!token || !authHeader?.startsWith('Bearer ')) return false;
+    const provided = authHeader.slice('Bearer '.length).trim();
+    const a = Buffer.from(provided);
+    const b = Buffer.from(token);
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
 
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -92,6 +106,7 @@ export function createApp(appConfig: AppConfig = config) {
       activeProvider: appConfig.WHATSAPP_PROVIDER,
       aiEnabled: Boolean(geminiConfig),
       aiModel: geminiConfig ? geminiConfig.model : null,
+      alertSubscribers: subscriptionStore.count(),
       webhooks: {
         meta: '/webhook/meta',
         evolution: '/webhook/evolution',
@@ -124,6 +139,26 @@ export function createApp(appConfig: AppConfig = config) {
         const audioFile = files?.audio?.[0];
 
         if (text && !imageFile && !audioFile) {
+          const normalizedCmd = text
+            .trim()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[!?.,;:]+$/g, '');
+          if (normalizedCmd === 'dica' || normalizedCmd === 'dica do dia' || normalizedCmd === 'dica de hoje') {
+            const tip = getTipOfDay();
+            res.json({
+              kind: 'tip',
+              riskLevel: 'low',
+              score: 0,
+              engine: 'local',
+              usedAI: false,
+              tip,
+              formattedMessage: formatAlertMessage(tip),
+            });
+            return;
+          }
+
           const emergency = detectEmergency(text);
           if (emergency) {
             res.json({
@@ -167,6 +202,80 @@ export function createApp(appConfig: AppConfig = config) {
     res.json({ message: formatWelcomeMessage() });
   });
 
+  app.get('/api/alerts/tip', (_req: Request, res: Response) => {
+    const tip = getTipOfDay();
+    res.json({
+      tip,
+      message: formatAlertMessage(tip),
+      totalCatalog: WEEKLY_SCAM_ALERTS.length,
+    });
+  });
+
+  /**
+   * Protected broadcast endpoint: sends an educational scam alert ONLY to
+   * contacts who explicitly opted in via "ALERTAS" on WhatsApp.
+   */
+  app.post('/api/alerts/broadcast', async (req: Request, res: Response) => {
+    if (!appConfig.ADMIN_API_TOKEN.trim()) {
+      res.status(503).json({ error: 'ADMIN_API_TOKEN não configurado no servidor.' });
+      return;
+    }
+    if (!isAdminAuthorized(req.header('authorization'))) {
+      res.status(401).json({ error: 'Não autorizado.' });
+      return;
+    }
+
+    const alertId = typeof req.body?.alertId === 'string' ? req.body.alertId : undefined;
+    const customTitle = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const customWarning = typeof req.body?.warning === 'string' ? req.body.warning.trim() : '';
+    const customProtection = typeof req.body?.howToProtect === 'string' ? req.body.howToProtect.trim() : '';
+
+    const alert =
+      customTitle && customWarning && customProtection
+        ? {
+            id: 'custom',
+            title: customTitle.slice(0, 120),
+            shortWarning: customWarning.slice(0, 350),
+            howToProtect: customProtection.slice(0, 350),
+          }
+        : alertId
+          ? WEEKLY_SCAM_ALERTS.find((a) => a.id === alertId)
+          : getTipOfDay();
+
+    if (!alert) {
+      res.status(400).json({ error: 'Alerta não encontrado.' });
+      return;
+    }
+
+    const message = formatAlertMessage(alert);
+    const subscribers = subscriptionStore.list();
+    let sent = 0;
+    let failed = 0;
+
+    const adapterMap = {
+      meta: metaAdapter,
+      evolution: evolutionAdapter,
+      twilio: twilioAdapter,
+    };
+
+    for (const sub of subscribers) {
+      try {
+        await adapterMap[sub.provider].sendText(sub.recipient, message);
+        sent += 1;
+      } catch (err) {
+        failed += 1;
+        console.error(`[alerts/broadcast] falha ao enviar (${sub.provider}):`, err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    res.json({
+      alertId: alert.id,
+      totalSubscribers: subscribers.length,
+      sent,
+      failed,
+    });
+  });
+
   // ------------------------------------------------------------------
   // Webhook 1: Meta WhatsApp Cloud API
   // ------------------------------------------------------------------
@@ -189,7 +298,7 @@ export function createApp(appConfig: AppConfig = config) {
     for (const incoming of incomingList) {
       if (dedup.isDuplicate(`meta:${incoming.messageId}`)) continue;
       if (!rateLimiter.allow(`meta:${incoming.from}`)) continue;
-      void handleIncomingMessage(incoming, { geminiConfig })
+      void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
         .then((out) => metaAdapter.sendText(incoming.from, out.replyText))
         .catch((err) => {
           console.error('[webhook/meta] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
@@ -213,7 +322,7 @@ export function createApp(appConfig: AppConfig = config) {
     for (const incoming of incomingList) {
       if (dedup.isDuplicate(`evolution:${incoming.messageId}`)) continue;
       if (!rateLimiter.allow(`evolution:${incoming.from}`)) continue;
-      void handleIncomingMessage(incoming, { geminiConfig })
+      void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
         .then((out) => evolutionAdapter.sendText(incoming.from, out.replyText))
         .catch((err) => {
           console.error('[webhook/evolution] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
@@ -249,7 +358,7 @@ export function createApp(appConfig: AppConfig = config) {
     }
 
     try {
-      const out = await handleIncomingMessage(incoming, { geminiConfig });
+      const out = await handleIncomingMessage(incoming, { geminiConfig, subscriptionStore });
       res.type('text/xml').send(buildTwimlReply(out.replyText));
     } catch (err) {
       console.error('[webhook/twilio] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));

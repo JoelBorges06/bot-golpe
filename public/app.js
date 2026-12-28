@@ -73,11 +73,13 @@ function appendBotMessage(text, meta) {
     const engineLabel =
       meta.kind === 'emergency'
         ? 'Modo: Emergência guiada'
-        : meta.engine === 'hybrid'
-          ? 'Motor: Híbrido (Regras + Gemini)'
-          : meta.engine === 'ai_fallback'
-            ? 'Motor: Regras locais (IA indisponível)'
-            : 'Motor: Regras locais + Links/Pix';
+        : meta.kind === 'tip'
+          ? 'Modo: Dica de proteção'
+          : meta.engine === 'hybrid'
+            ? 'Motor: Híbrido (Regras + Gemini)'
+            : meta.engine === 'ai_fallback'
+              ? 'Motor: Regras locais (IA indisponível)'
+              : 'Motor: Regras locais + Links/Pix';
     const b1 = document.createElement('span');
     b1.className = 'badge';
     b1.textContent = engineLabel;
@@ -273,4 +275,19 @@ async function loadWelcome() {
 }
 
 void loadStatus();
-void loadWelcome();
+void loadWelcome().then(() => {
+  // Suporte ao Web Share Target (Android/PWA): permite compartilhar texto/link direto de outro app
+  const params = new URLSearchParams(window.location.search);
+  const sharedParts = [params.get('title'), params.get('text'), params.get('url')]
+    .map((v) => (v ? v.trim() : ''))
+    .filter(Boolean);
+  if (sharedParts.length > 0) {
+    const combined = Array.from(new Set(sharedParts)).join('\n');
+    window.history.replaceState({}, '', '/');
+    void submitAnalysis(combined, null);
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

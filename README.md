@@ -20,6 +20,12 @@ Um bot em **Node.js + TypeScript** criado para ajudar principalmente **idosos e 
   - **Nunca solicita** senhas, CPF, códigos SMS ou dados bancários.
   - Resumo pronto **"Enviar para um familiar"** (`familyShareMessage` + botão direto para WhatsApp no simulador).
   - Rate limit em memória para evitar abuso/spam e proteger a cota gratuita da API.
+- **Alertas educativos com opt-in e Rede de Apoio Familiar**
+  - No WhatsApp: `ALERTAS` (ativa dicas de proteção), `PARAR` (cancela imediatamente), `DICA` (mostra a dica do dia) e `FAMILIAR` (gera cartão pronto para a família salvar o contato).
+  - Envio controlado de alertas para contatos com opt-in via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN` via `Authorization: Bearer ...`).
+- **PWA instalável + Compartilhamento rápido no celular (Android)**
+  - Pode ser instalado na tela inicial do celular (`manifest.webmanifest` + `sw.js`).
+  - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador ou outros apps para enviar um texto/link suspeito direto ao **É Golpe?** em 1 toque — **sem** ler o celular escondido nem violar a privacidade.
 - **3 provedores de WhatsApp prontos**
   - **Meta WhatsApp Cloud API** *(recomendado)*: `GET` e `POST /webhook/meta`
   - **Evolution API v2**: `POST /webhook/evolution`

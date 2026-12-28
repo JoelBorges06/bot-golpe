@@ -21,6 +21,8 @@ export function formatWelcomeMessage(): string {
     '',
     '🆘 *Já clicou, pagou ou passou algum dado?* É só me contar aqui (ex.: "já fiz o Pix") que eu te passo o passo a passo com calma!',
     '',
+    '📲 *Dicas de proteção:* responda *ALERTAS* para receber dicas contra golpes, *DICA* para ver a de hoje ou *FAMILIAR* para montar um aviso para sua família.',
+    '',
     '🔒 *Sua segurança:* Eu *nunca* vou pedir sua senha, CPF, código SMS ou dados bancários.',
     'Pode mandar o que você recebeu que eu te explico com calma!',
   ].join('\n');

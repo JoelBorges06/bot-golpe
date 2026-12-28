@@ -33,6 +33,7 @@ const envSchema = z.object({
   TWILIO_WEBHOOK_URL: z.string().optional().default(''),
 
   MAX_IMAGE_SIZE_MB: z.coerce.number().min(1).max(20).default(5),
+  ADMIN_API_TOKEN: z.string().optional().default(''),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
 

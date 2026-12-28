@@ -1,3 +1,10 @@
+import {
+  formatAlertMessage,
+  formatAlertsOptInMessage,
+  formatAlertsOptOutMessage,
+  formatFamilyGuideMessage,
+  getTipOfDay,
+} from '../core/alerts.js';
 import { analyzeMessage } from '../core/analyzer.js';
 import { detectEmergency, formatEmergencyMessage } from '../core/emergency.js';
 import {
@@ -8,15 +15,26 @@ import {
 import { isGreetingOrHelp, isThankYouOnly } from '../core/heuristics.js';
 import type { AnalysisResult, IncomingWhatsAppMessage } from '../core/types.js';
 import type { GeminiConfig } from '../core/geminiAnalyzer.js';
+import type { AlertSubscriptionStore } from './subscriptionStore.js';
 
 export interface BotHandleOutput {
   replyText: string;
   analysis?: AnalysisResult;
-  kind: 'welcome' | 'thanks' | 'emergency' | 'unsupported' | 'analysis';
+  kind: 'welcome' | 'thanks' | 'emergency' | 'alerts' | 'tip' | 'family' | 'unsupported' | 'analysis';
 }
 
 export interface HandleMessageDeps {
   geminiConfig?: GeminiConfig;
+  subscriptionStore?: AlertSubscriptionStore;
+}
+
+function normalizeCommand(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[!?.,;:]+$/g, '');
 }
 
 export async function handleIncomingMessage(
@@ -45,6 +63,37 @@ export async function handleIncomingMessage(
       return {
         kind: 'welcome',
         replyText: formatWelcomeMessage(),
+      };
+    }
+
+    const cmd = normalizeCommand(trimmedText);
+    if (cmd === 'alertas' || cmd === 'ativar alertas' || cmd === 'quero alertas') {
+      deps.subscriptionStore?.subscribe(incoming.provider, incoming.from);
+      return {
+        kind: 'alerts',
+        replyText: formatAlertsOptInMessage(),
+      };
+    }
+
+    if (cmd === 'parar' || cmd === 'sair' || cmd === 'cancelar alertas' || cmd === 'parar alertas') {
+      deps.subscriptionStore?.unsubscribe(incoming.provider, incoming.from);
+      return {
+        kind: 'alerts',
+        replyText: formatAlertsOptOutMessage(),
+      };
+    }
+
+    if (cmd === 'dica' || cmd === 'dica do dia' || cmd === 'dica de hoje') {
+      return {
+        kind: 'tip',
+        replyText: formatAlertMessage(getTipOfDay()),
+      };
+    }
+
+    if (cmd === 'familiar' || cmd === 'familia' || cmd === 'avisar familiar') {
+      return {
+        kind: 'family',
+        replyText: formatFamilyGuideMessage(),
       };
     }
 
