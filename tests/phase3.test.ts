@@ -191,7 +191,7 @@ describe('audio support and rate limiter', () => {
     const online = await analyzeMessage(
       { audio: { buffer: Buffer.from('audio-bytes'), mimeType: 'audio/ogg' } },
       {
-        geminiConfig: { apiKey: 'test-key', model: 'gemini-2.5-flash', timeoutMs: 5000 },
+        geminiConfig: { apiKey: 'test-key', model: 'gemini-3.5-flash-lite', timeoutMs: 5000 },
         aiRunner: mockAI,
       }
     );

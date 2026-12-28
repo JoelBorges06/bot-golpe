@@ -12,7 +12,7 @@ const envSchema = z.object({
   WHATSAPP_PROVIDER: z.enum(['meta', 'evolution', 'twilio']).default('meta'),
 
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   GEMINI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(60000).default(15000),
 
   META_VERIFY_TOKEN: z.string().default('troque-por-um-token-secreto'),
