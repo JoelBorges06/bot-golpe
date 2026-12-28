@@ -104,6 +104,13 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 ## Scripts disponíveis
 
+### Como adicionar uma regra de detecção
+
+1. Crie um módulo em `src/core/rules/` seguindo o tipo `HeuristicRule`. Use um código único e estável.
+2. Importe a regra em `src/core/rules/index.ts` e inclua-a em `HEURISTIC_RULES`. Preserve a ordem relativa das regras existentes.
+3. Em `tests/ruleExamples.test.ts`, acrescente o código, uma mensagem que deve acionar a regra e uma frase legítima parecida que ela deve ignorar.
+4. Rode `npm test` e `npm run build`. Para examinar as métricas dos trechos públicos separadamente, rode `npm run test:corpus`.
+
 ### Avaliação da detecção local
 
 Execute `npm run test:corpus` para analisar os 175 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 81 trechos suspeitos e 94 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
@@ -165,7 +172,8 @@ src/
 │   ├── emergency.ts        # Fluxo guiado para quem já clicou, pagou ou passou senha
 │   ├── formatter.ts        # Formatação acessível + resumo p/ familiar
 │   ├── geminiAnalyzer.ts   # Google Gemini API (texto, imagem e áudio)
-│   ├── heuristics.ts       # Regras de golpes brasileiros
+│   ├── heuristics.ts       # Normalização e aplicação das regras
+│   ├── rules/              # Catálogo e módulos de detecção por tipo de golpe
 │   ├── officialChannels.ts # Diretório de canais oficiais e domínios reais
 │   ├── paymentAnalyzer.ts  # Parser local de Pix Copia e Cola (CRC16) e boleto
 │   ├── privacy.ts          # Mascaramento automático de dados sensíveis
