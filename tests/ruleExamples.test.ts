@@ -22,6 +22,7 @@ const examples = [
   ["payment_pix_pressure", "Faça um Pix para confirmar.", "O Pix caiu na conta."],
   ["ask_credentials_or_code", "Informe sua senha do banco.", "Nunca informe sua senha."],
   ["remote_access_app", "Instale o aplicativo de suporte remoto.", "Abra o aplicativo oficial do banco."],
+  ["fake_relative_new_number", "Mãe, troquei de chip.", "Mãe, estou a caminho."],
 ];
 
 for (const [code, positive, negative] of examples) {
