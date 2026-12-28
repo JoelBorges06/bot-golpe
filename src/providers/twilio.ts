@@ -158,7 +158,7 @@ export class TwilioWhatsAppAdapter implements WhatsAppProviderAdapter {
 
   async sendText(to: string, text: string): Promise<void> {
     if (!this.cfg.accountSid || !this.cfg.authToken || !this.cfg.whatsappFrom) {
-      return;
+      throw new Error('Credenciais de envio ausentes (twilio).');
     }
 
     const form = new URLSearchParams({

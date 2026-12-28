@@ -162,8 +162,7 @@ export class EvolutionWhatsAppAdapter implements WhatsAppProviderAdapter {
 
   async sendText(to: string, text: string): Promise<void> {
     if (!this.cfg.apiKey) {
-      console.warn('[evolution] EVOLUTION_API_KEY não configurada; resposta não enviada.');
-      return;
+      throw new Error('Credenciais de envio ausentes (evolution).');
     }
 
     const baseUrl = this.cfg.apiUrl.replace(/\/$/, '');

@@ -44,7 +44,8 @@ flowchart LR
   - Política de privacidade pronta em [`PRIVACY.md`](./PRIVACY.md) e `/privacy.html`.
 - **Alertas educativos com opt-in e painel `/admin.html`**
   - Comandos no WhatsApp: `ALERTAS` (ativa), `PARAR` (cancela), `DICA` (dica do dia) e `FAMILIAR` (cartão para a família salvar o contato).
-  - Painel web em `/admin.html` para visualizar status, escolher alertas prontos ou escrever alertas personalizados com pré-visualização estilo WhatsApp e disparar via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN`).
+  - O contador `sent` indica solicitações aceitas pelo provedor, sem confirmar entrega no aparelho. Credenciais ausentes contam como falha.
+  - Painel web em `/admin` ou `/admin.html` para visualizar status, escolher alertas prontos ou escrever alertas personalizados com pré-visualização estilo WhatsApp e disparar via `POST /api/alerts/broadcast` (protegido por `ADMIN_API_TOKEN`).
   - Persistência opcional dos inscritos em arquivo JSON via `ALERT_SUBSCRIBERS_FILE` (guarda apenas identificador técnico e provedor — nunca mensagens ou fotos).
 - **PWA instalável + Compartilhamento rápido no celular (Android)**
   - Instalável na tela inicial (`manifest.webmanifest` + `sw.js`).
@@ -142,5 +143,5 @@ public/
 ├── privacy.html            # Política de Privacidade (LGPD)
 ├── manifest.webmanifest    # Manifesto PWA com Web Share Target
 └── sw.js / icon.svg        # Service worker mínimo e ícone
-tests/                      # 35 testes unitários e de integração (Vitest + Supertest)
+tests/                      # Testes unitários e de integração (Vitest + Supertest)
 ```

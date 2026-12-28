@@ -96,6 +96,7 @@ export function createApp(appConfig: AppConfig = config) {
   // Serve the accessible browser simulator for quick testing before WhatsApp setup
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const publicDir = path.resolve(__dirname, '../public');
+  app.get('/admin', (_req, res) => res.redirect('/admin.html'));
   app.use(express.static(publicDir));
 
   // Health check endpoint (never exposes secrets)
@@ -240,6 +241,18 @@ export function createApp(appConfig: AppConfig = config) {
     const customWarning = typeof req.body?.warning === 'string' ? req.body.warning.trim() : '';
     const customProtection = typeof req.body?.howToProtect === 'string' ? req.body.howToProtect.trim() : '';
 
+    const hasCustomFields = ['title', 'warning', 'howToProtect'].some(
+      (field) => Object.hasOwn(req.body ?? {}, field)
+    );
+    if (hasCustomFields && (!customTitle || !customWarning || !customProtection)) {
+      res.status(400).json({ error: 'Preencha todos os campos do alerta personalizado.' });
+      return;
+    }
+    if (Object.hasOwn(req.body ?? {}, 'alertId') && (!alertId || hasCustomFields)) {
+      res.status(400).json({ error: 'Escolha apenas um alerta válido do catálogo ou um personalizado.' });
+      return;
+    }
+
     const alert =
       customTitle && customWarning && customProtection
         ? {
@@ -272,9 +285,9 @@ export function createApp(appConfig: AppConfig = config) {
       try {
         await adapterMap[sub.provider].sendText(sub.recipient, message);
         sent += 1;
-      } catch (err) {
+      } catch {
         failed += 1;
-        console.error(`[alerts/broadcast] falha ao enviar (${sub.provider}):`, err instanceof Error ? err.message : String(err));
+        console.error('[alerts/broadcast] Falha ao enviar via', sub.provider);
       }
     }
 

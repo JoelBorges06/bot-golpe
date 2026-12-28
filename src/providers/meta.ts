@@ -201,8 +201,7 @@ export class MetaWhatsAppAdapter implements WhatsAppProviderAdapter {
 
   async sendText(to: string, text: string): Promise<void> {
     if (!this.cfg.accessToken || !this.cfg.phoneNumberId) {
-      console.warn('[meta] META_ACCESS_TOKEN ou META_PHONE_NUMBER_ID não configurado; resposta não enviada.');
-      return;
+      throw new Error('Credenciais de envio ausentes (meta).');
     }
 
     const url = `https://graph.facebook.com/${this.cfg.graphApiVersion}/${encodeURIComponent(this.cfg.phoneNumberId)}/messages`;

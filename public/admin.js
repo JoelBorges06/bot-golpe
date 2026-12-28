@@ -93,6 +93,11 @@ broadcastForm.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (mode === 'catalog' && !catalog.some((item) => item.id === alertSelect.value)) {
+    showResult('Escolha um alerta disponível no catálogo.', false);
+    return;
+  }
+
   const payload =
     mode === 'catalog'
       ? { alertId: alertSelect.value }
@@ -125,8 +130,8 @@ broadcastForm.addEventListener('submit', async (event) => {
       return;
     }
     showResult(
-      `Alerta enviado! Inscritos: ${data.totalSubscribers} | Enviados: ${data.sent} | Falhas: ${data.failed}.`,
-      data.failed === 0
+      `Inscritos: ${data.totalSubscribers} | Aceitos pelo provedor: ${data.sent} | Falhas: ${data.failed}.`,
+      data.sent > 0 && data.failed === 0
     );
     await loadHealth();
   } catch {
