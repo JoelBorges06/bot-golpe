@@ -12,12 +12,73 @@ interface HeuristicRule {
 
 function normalizeForMatch(text: string): string {
   return text
+    .normalize('NFKC')
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[\u0300-\u036f\p{Cf}]/gu, '')
+    .replace(/\s+/g, ' ');
 }
 
 const HEURISTIC_RULES: HeuristicRule[] = [
+  {
+    code: 'verification_code_request',
+    category: 'credentials',
+    severity: 'high',
+    weight: 48,
+    title: 'Pedido para repassar código de verificação',
+    explanation: 'Quem pede esse código pode tentar entrar na sua conta. Não repasse o código recebido no celular.',
+    patterns: [
+      /(?<!nao |nunca )\b(manda|mande|envia|envie|informe|passa|passe|encaminhe|repasse|diga)\b.{0,32}\b(codigo|pin)\b.{0,25}\b(sms|whatsapp|verificacao|confirmacao|seis digitos|6 digitos|que (acabou de chegar|chegou))\b/,
+    ],
+  },
+  {
+    code: 'pix_wrong_recipient',
+    category: 'payment',
+    severity: 'high',
+    weight: 50,
+    title: 'Pedido para devolver Pix em outra chave',
+    explanation: 'Confira o extrato no aplicativo do banco. Não faça um novo Pix para a chave indicada na mensagem.',
+    patterns: [
+      /\bpix\b.{0,85}(?<!nao |nunca )\b(devolv[ae]|devolver|devolucao|reembolse|manda de volta)\b.{0,55}\b(outra (chave|conta)|chave diferente|conta diferente|chave da minha|chave do meu)\b/,
+      /\bpix\b.{0,30}\b(errad[oa]|por engano)\b.{0,65}(?<!nao |nunca )\b(devolv[ae]|devolver|manda de volta)\b.{0,45}\b(nessa|nesta|essa|esta|seguinte) chave\b/,
+    ],
+  },
+  {
+    code: 'safe_account_transfer',
+    category: 'impersonation',
+    severity: 'high',
+    weight: 52,
+    title: 'Transferência para uma suposta conta segura',
+    explanation: 'Desconfie de quem pede para mover seu dinheiro para protegê-lo. Encerre o contato e procure o banco pelo aplicativo oficial.',
+    patterns: [
+      /(?<!nao |nunca )\b(transfira|transferir|mande|envie|faca (um )?pix|movimente)\b.{0,70}\b(conta (segura|protegida|de seguranca|de protecao)|chave de seguranca do banco)\b/,
+      /\b(pix|transferencia)\b.{0,25}\b(de teste|de seguranca|de validacao)\b.{0,60}\b(cancelar|estornar|bloquear|fraude|invasao)\b/,
+    ],
+  },
+  {
+    code: 'legal_advance_fee',
+    category: 'impersonation',
+    severity: 'high',
+    weight: 48,
+    title: 'Cobrança antecipada para receber dinheiro da Justiça',
+    explanation: 'Confirme a cobrança com seu advogado pelo telefone que você já conhecia antes desta mensagem.',
+    patterns: [
+      /\b(ganhamos (a causa|o processo|a acao)|processo (foi )?ganho|precatorio|alvara judicial|indenizacao liberada)\b.{0,115}\b(pague|pagar|depositar|deposite|envie|faca)\b.{0,40}\b(pix|taxa|custas|imposto)\b/,
+      /\b(pague|pagar|deposite|depositar)\b.{0,35}\b(taxa|custas|imposto)\b.{0,45}\b(liberar|receber|sacar)\b.{0,35}\b(precatorio|indenizacao|alvara|valor do processo)\b/,
+    ],
+  },
+  {
+    code: 'paid_task_deposit',
+    category: 'prize',
+    severity: 'high',
+    weight: 48,
+    title: 'Pedido de depósito para ganhar com tarefas',
+    explanation: 'Desconfie de trabalhos que exigem dinheiro para liberar tarefas, comissões ou saques.',
+    patterns: [
+      /\b(curtir videos|curtir fotos|avaliar produtos|avaliar hoteis|tarefas remuneradas|tarefas pagas|missoes pagas)\b.{0,120}\b(deposite|faca (um )?(deposito|pix)|pague (uma |a )?taxa|recarregue (a |sua )?conta)\b/,
+      /\b(deposite|faca (um )?deposito|recarregue (a |sua )?conta)\b.{0,50}\b(liberar|desbloquear)\b.{0,30}\b(tarefas?|missoes|comissao|comissoes|saque)\b/,
+    ],
+  },
   {
     code: 'urgency_threat',
     category: 'urgency',
@@ -88,6 +149,7 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     title: 'Possível golpe do "novo número" / falso parente',
     explanation: 'Golpistas se passam por filho, neto ou parente dizendo que trocaram de número e logo depois pedem dinheiro emprestado ou pagamento urgente.',
     patterns: [
+      /\b(mae|pai|vo|vovo|tia|tio)\b.{0,60}\b(meu novo numero|meu numero novo|mudei de numero|perdi (o |meu )?celular|troquei de chip)\b/,
       /\b(oi|ola)\s*(mae|pai|vo|vovo|tia|tio|filho|filha)\b.{0,60}\b(numero\s+novo|troquei\s+de\s+numero|mudei\s+de\s+numero|chip\s+novo|salva\s+ai|agenda|quebrou)\b/,
       /\b(numero\s+novo|troquei\s+de\s+numero|mudei\s+de\s+numero)\b.{0,60}\b(preciso|consegue|paga|pix|empresta|boleto|ajuda|emergencia|banco)\b/,
       /\b(to\s+sem\s+limite|meu\s+app\s+bloqueou|meu\s+banco\s+deu\s+erro|depois\s+te\s+devolvo|te\s+pago\s+amanha)\b/,
@@ -103,7 +165,9 @@ const HEURISTIC_RULES: HeuristicRule[] = [
     patterns: [
       /\b(central\s+de\s+seguranca|setor\s+de\s+fraude|departamento\s+antifraude|gerente\s+do\s+banco|suporte\s+do\s+banco)\b/,
       /\b(compra\s+(suspeita|nao\s+reconhecida|aprovada)|transacao\s+suspeita|clonad[oa]|invasao\s+na\s+conta|tentativa\s+de\s+golpe\s+na\s+sua\s+conta)\b/,
-      /\b(motoboy|portador|mensageiro|retirar\s+o\s+cartao|recolher\s+o\s+cartao|corte\s+o\s+cartao|nao\s+corte\s+o\s+chip)\b/,
+      /\b(motoboy|portador|mensageiro)\b.{0,40}\b(buscar|recolher|retirar|pegar|coletar)\b.{0,25}\b(cartao|chip|senha)\b/,
+      /\b(cartao|chip)\b.{0,45}\b(motoboy|portador|mensageiro)\b/,
+      /\b(retirar o cartao|recolher o cartao|corte o cartao|nao corte o chip)\b/,
     ],
   },
   {
@@ -181,6 +245,12 @@ export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): R
         source: 'local',
       });
     }
+  }
+
+  // Count the more specific code request only once.
+  if (signals.some(s => s.code === 'verification_code_request')) {
+    const generic = signals.findIndex(s => s.code === 'ask_credentials_or_code');
+    if (generic !== -1) signals.splice(generic, 1);
   }
 
   // Convert URL findings into readable risk signals

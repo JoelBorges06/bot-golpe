@@ -228,7 +228,8 @@ export async function analyzeMessage(
         mergedUrls.push(u);
       }
     }
-    const mediaLocalSignals = runHeuristicAnalysis(transcriptCombined, mediaUrls);
+    // A request can start in the caption and continue in the screenshot or audio.
+    const mediaLocalSignals = runHeuristicAnalysis(combinedTextForMatching, mediaUrls);
     const existingCodes = new Set(mergedLocalSignals.map((s) => s.code));
     for (const s of mediaLocalSignals) {
       if (!existingCodes.has(s.code)) {
@@ -330,7 +331,7 @@ export async function analyzeMessage(
         : [];
 
   const hasSuspiciousUrl = mergedUrls.some((u) => !u.isOfficial && u.riskPoints > 0);
-  const summary = aiResult?.summary && (RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel] || !hasSuspiciousUrl)
+  const summary = aiResult?.summary && RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel]
     ? aiResult.summary
     : defaultSummaryForRisk(finalRiskLevel, finalSignals);
 
