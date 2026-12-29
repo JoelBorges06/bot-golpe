@@ -25,5 +25,7 @@ services:
         sync: false
       - key: EMAIL_WEBHOOK_SECRET
         generateValue: true
+      - key: EMAIL_BOT_ADDRESS
+        sync: false
       - key: ADMIN_API_TOKEN
         generateValue: true

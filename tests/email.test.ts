@@ -1,7 +1,9 @@
+import { OAuth2Client } from 'google-auth-library';
+import { isGoogleAccount } from '../src/core/googleIdentity.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import request from 'supertest';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../src/config.js';
 import { analyzeEmail, emailSchema, splitForwardedEmail } from '../src/core/email.js';
 import { createApp } from '../src/server.js';
@@ -95,8 +97,34 @@ it('protects the e-mail webhook', async () => {
   expect(reply.replyText).toContain('Encaminhar');
 });
 
+describe('Google identity', () => {
+  const send = (payload: object | Error, address = 'Bot@gmail.com') => {
+    vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockImplementation(async () => {
+      if (payload instanceof Error) throw payload;
+      return { getPayload: () => payload };
+    });
+    return request(createApp(loadConfig({ NODE_ENV: 'test', EMAIL_BOT_ADDRESS: address })))
+      .post('/webhook/email').set('authorization', 'Bearer x').send({ from: 'ana@gmail.com', text: 'Oi' });
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it('accepts only the verified bot account', async () => {
+    await send({ email: 'bot@gmail.com', email_verified: true }).expect(200);
+    await send({ email: 'bot@gmail.com', email_verified: false }).expect(401);
+    await send({ email: 'outra@gmail.com', email_verified: true }).expect(401);
+    await send(new Error('bad signature')).expect(401);
+    await send({ email: '', email_verified: true }, '').expect(503);
+  });
+
+  it('rejects a forged token without mocks', async () => {
+    const part = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const forged = `${part({ alg: 'none' })}.${part({ email: 'bot@gmail.com', email_verified: true })}.`;
+    expect(await isGoogleAccount(forged, 'bot@gmail.com')).toBe(false);
+  });
+});
+
 describe('Gmail script', () => {
-  function run(overrides: Record<string, unknown> = {}, status = 200, allowed = '') {
+  function run(overrides: Record<string, unknown> = {}, status = 200, allowed = '', secret = 's') {
     const headers = { 'Authentication-Results': 'mx.google.com; dmarc=pass', ...(overrides.headers as object) } as Record<string, string>;
     const message = {
       isUnread: () => true, markRead: vi.fn(), reply: vi.fn(),
@@ -105,7 +133,7 @@ describe('Gmail script', () => {
       getPlainBody: () => 'texto', getBody: () => '<p>texto</p>', getAttachments: () => [],
     };
     const thread = { getMessages: () => [message], moveToTrash: vi.fn() };
-    const props: Record<string, string> = { BOT_URL: 'https://bot.example/', EMAIL_WEBHOOK_SECRET: 's', REMETENTES_PERMITIDOS: allowed };
+    const props: Record<string, string> = { BOT_URL: 'https://bot.example/', EMAIL_WEBHOOK_SECRET: secret, REMETENTES_PERMITIDOS: allowed };
     const cache = new Map<string, string>();
     const fetch = vi.fn((_url: string, _options: { headers: object }) => ({
       getResponseCode: () => status, getContentText: () => JSON.stringify({ replyText: 'r', replyHtml: '<b>r</b>' }),
@@ -117,6 +145,7 @@ describe('Gmail script', () => {
       CacheService: { getScriptCache: () => ({ get: (k: string) => cache.get(k), put: (k: string, v: string) => cache.set(k, v) }) },
       GmailApp: { search: () => [thread] }, MailApp: { getRemainingDailyQuota: () => 50 },
       Session: { getEffectiveUser: () => ({ getEmail: () => 'bot@gmail.com' }) }, UrlFetchApp: { fetch },
+      ScriptApp: { getIdentityToken: () => 'jwt' },
     });
     vm.runInContext(readFileSync('integrations/email/Code.gs', 'utf8') + '\nresponderEmails();', context);
     return { message, thread, fetch };
@@ -128,6 +157,12 @@ describe('Gmail script', () => {
     expect(message.reply).toHaveBeenCalledOnce();
     expect(message.markRead).toHaveBeenCalledOnce();
     expect(thread.moveToTrash).toHaveBeenCalledOnce();
+  });
+
+  it('identifies itself with Google when there is no secret', () => {
+    const headers = (secret: string) => run({}, 200, '', secret).fetch.mock.calls[0]?.[1].headers;
+    expect(headers('')).toEqual({ Authorization: 'Bearer jwt' });
+    expect(headers('s')).toEqual({ 'x-webhook-secret': 's' });
   });
 
   it('tries again later when the server is unavailable', () => {

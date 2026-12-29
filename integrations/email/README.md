@@ -7,15 +7,15 @@ Este script do Google roda na conta Gmail do bot. É gratuito e não precisa de 
 ## Como ligar
 
 1. Crie uma conta Gmail **só para o bot**. Não use a sua conta pessoal: o script move para a lixeira os e-mails que responde.
-2. No Render, abra **Environment** e copie o valor de `EMAIL_WEBHOOK_SECRET`. Se ele não existir, crie com o botão de gerar valor e publique de novo.
+2. No Render, abra **Environment**, preencha `EMAIL_BOT_ADDRESS` com o endereço dessa conta e publique de novo.
 3. Entre na conta do bot, abra [script.google.com](https://script.google.com/) e crie um projeto.
-4. Apague o conteúdo de `Code.gs` e cole o arquivo [`Code.gs`](./Code.gs) desta pasta.
+4. Apague o conteúdo de `Code.gs` e cole o arquivo [`Code.gs`](./Code.gs) desta pasta. Em **Configurações do projeto**, marque a opção de mostrar o `appsscript.json` no editor e troque o conteúdo dele por [`appsscript.json`](./appsscript.json).
 5. Em **Configurações do projeto > Propriedades do script**, adicione:
 
 | Propriedade | Valor |
 | --- | --- |
 | `BOT_URL` | Endereço do bot, como `https://bot-golpe-e6dt.onrender.com` |
-| `EMAIL_WEBHOOK_SECRET` | O valor copiado do Render |
+| `EMAIL_WEBHOOK_SECRET` | Opcional. Sem ele, o Google confirma ao servidor qual conta está chamando |
 | `REMETENTES_PERMITIDOS` | Opcional. E-mails da família, separados por vírgula. Vazio aceita qualquer pessoa |
 
 6. No editor, escolha a função `instalar`, clique em **Executar** e autorize o acesso ao Gmail da conta do bot.

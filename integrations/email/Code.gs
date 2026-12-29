@@ -55,8 +55,8 @@ function lerConfiguracao_() {
   var p = PropertiesService.getScriptProperties();
   var url = (p.getProperty('BOT_URL') || '').trim().replace(/\/+$/, '');
   var segredo = (p.getProperty('EMAIL_WEBHOOK_SECRET') || '').trim();
-  if (!/^https:\/\//.test(url) || !segredo) {
-    throw new Error('Preencha BOT_URL e EMAIL_WEBHOOK_SECRET nas propriedades do script.');
+  if (!/^https:\/\//.test(url)) {
+    throw new Error('Preencha BOT_URL nas propriedades do script.');
   }
   var permitidos = (p.getProperty('REMETENTES_PERMITIDOS') || '').toLowerCase().split(/[\s,;]+/).filter(String);
   return { url: url, segredo: segredo, permitidos: permitidos };
@@ -120,7 +120,10 @@ function responder_(mensagem, config) {
   var resposta = UrlFetchApp.fetch(config.url + '/webhook/email', {
     method: 'post',
     contentType: 'application/json',
-    headers: { 'x-webhook-secret': config.segredo },
+    // Sem segredo, o Google assina a identidade desta conta e o servidor confere.
+    headers: config.segredo
+      ? { 'x-webhook-secret': config.segredo }
+      : { Authorization: 'Bearer ' + ScriptApp.getIdentityToken() },
     payload: JSON.stringify(dados),
     muteHttpExceptions: true,
   });

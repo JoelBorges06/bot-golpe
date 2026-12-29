@@ -9,6 +9,7 @@ import { config, type AppConfig } from './config.js';
 import { formatAlertMessage, getTipOfDay, WEEKLY_SCAM_ALERTS } from './core/alerts.js';
 import { analyzeMessage } from './core/analyzer.js';
 import { analyzeEmail, emailSchema } from './core/email.js';
+import { isGoogleAccount } from './core/googleIdentity.js';
 import { detectEmergency, formatEmergencyMessage } from './core/emergency.js';
 import { formatWelcomeMessage } from './core/formatter.js';
 import { EvolutionWhatsAppAdapter } from './providers/evolution.js';
@@ -133,7 +134,7 @@ export function createApp(appConfig: AppConfig = config) {
         twilio: '/webhook/twilio',
         email: '/webhook/email',
       },
-      emailEnabled: Boolean(appConfig.EMAIL_WEBHOOK_SECRET.trim()),
+      emailEnabled: Boolean(appConfig.EMAIL_WEBHOOK_SECRET.trim() || appConfig.EMAIL_BOT_ADDRESS.trim()),
     });
   });
 
@@ -450,12 +451,16 @@ export function createApp(appConfig: AppConfig = config) {
   // Webhook 4: e-mails forwarded to the bot (integrations/email)
   // ------------------------------------------------------------------
   app.post('/webhook/email', async (req: Request, res: Response) => {
-    if (!appConfig.EMAIL_WEBHOOK_SECRET.trim()) {
-      res.status(503).json({ error: 'EMAIL_WEBHOOK_SECRET não configurado no servidor.' });
+    if (!appConfig.EMAIL_WEBHOOK_SECRET.trim() && !appConfig.EMAIL_BOT_ADDRESS.trim()) {
+      res.status(503).json({ error: 'E-mail do bot não configurado no servidor.' });
       return;
     }
-    if (!matchesSecret(req.header('x-webhook-secret') ?? '', appConfig.EMAIL_WEBHOOK_SECRET)) {
-      res.status(401).json({ error: 'Segredo do webhook inválido.' });
+    const identity = /^Bearer (.+)$/.exec(req.header('authorization') ?? '')?.[1] ?? '';
+    if (
+      !matchesSecret(req.header('x-webhook-secret') ?? '', appConfig.EMAIL_WEBHOOK_SECRET) &&
+      !(await isGoogleAccount(identity, appConfig.EMAIL_BOT_ADDRESS))
+    ) {
+      res.status(401).json({ error: 'Identificação do webhook inválida.' });
       return;
     }
     const email = emailSchema.safeParse(req.body);
