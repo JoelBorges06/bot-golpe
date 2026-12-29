@@ -117,6 +117,49 @@ function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
   return result;
 }
 
+function inspectPayments(text: string, readFromMedia = false): { summaries: PaymentSummaryItem[]; signals: RiskSignal[] } {
+  const findings = (text ? analyzePaymentsInText(text) : []).filter(
+    // The AI may misread one digit of a photo; that must not look like a tampered code
+    (p) => !readFromMedia || (p.kind === 'pix_copia_e_cola' ? p.crcValid : p.isValidLength)
+  );
+  const summaries: PaymentSummaryItem[] = findings.map((p) =>
+    p.kind === 'pix_copia_e_cola'
+      ? {
+          kind: p.kind,
+          crcValid: p.crcValid,
+          recipientName: p.recipientName,
+          recipientCity: p.recipientCity,
+          amount: p.amount,
+          pixKeyHint: p.pixKeyHint,
+          warnings: p.warnings,
+          riskPoints: p.riskPoints,
+        }
+      : {
+          kind: p.kind,
+          amount: p.amount,
+          bankCode: p.bankCode,
+          bankName: p.bankName,
+          warnings: p.warnings,
+          riskPoints: p.riskPoints,
+        }
+  );
+  const signals: RiskSignal[] = [];
+  for (const p of findings) {
+    if (p.riskPoints > 0 && p.warnings.length > 0) {
+      signals.push({
+        code: `payment_${p.kind}`,
+        category: 'payment',
+        severity: p.riskPoints >= 35 ? 'high' : p.riskPoints >= 20 ? 'medium' : 'low',
+        weight: Math.min(p.riskPoints, 48),
+        title: p.kind === 'pix_copia_e_cola' ? 'Alerta no código Pix Copia e Cola' : 'Alerta na linha digitável do boleto',
+        explanation: p.warnings[0] ?? 'Confira com cuidado o nome do recebedor antes de pagar.',
+        source: 'local',
+      });
+    }
+  }
+  return { summaries, signals };
+}
+
 export interface AnalyzeOptions {
   geminiConfig?: GeminiConfig;
   aiRunner?: typeof analyzeWithGemini;
@@ -160,45 +203,13 @@ export async function analyzeMessage(
 
   // Step 2: URL inspection, Pix/Boleto inspection & local heuristic analysis
   const urls = rawText ? analyzeUrlsInText(rawText) : [];
-  const paymentFindings = rawText ? analyzePaymentsInText(rawText) : [];
-  const paymentSummaries: PaymentSummaryItem[] = paymentFindings.map((p) =>
-    p.kind === 'pix_copia_e_cola'
-      ? {
-          kind: p.kind,
-          crcValid: p.crcValid,
-          recipientName: p.recipientName,
-          recipientCity: p.recipientCity,
-          amount: p.amount,
-          pixKeyHint: p.pixKeyHint,
-          warnings: p.warnings,
-          riskPoints: p.riskPoints,
-        }
-      : {
-          kind: p.kind,
-          amount: p.amount,
-          bankCode: p.bankCode,
-          bankName: p.bankName,
-          warnings: p.warnings,
-          riskPoints: p.riskPoints,
-        }
-  );
+  const typedPayments = inspectPayments(rawText);
+  const paymentSummaries = [...typedPayments.summaries];
   const localSignals = rawText ? runHeuristicAnalysis(rawText, urls) : [];
 
   localSignals.push(...(input.extraSignals ?? []));
 
-  for (const p of paymentFindings) {
-    if (p.riskPoints > 0 && p.warnings.length > 0) {
-      localSignals.push({
-        code: `payment_${p.kind}`,
-        category: 'payment',
-        severity: p.riskPoints >= 35 ? 'high' : p.riskPoints >= 20 ? 'medium' : 'low',
-        weight: Math.min(p.riskPoints, 48),
-        title: p.kind === 'pix_copia_e_cola' ? 'Alerta no código Pix Copia e Cola' : 'Alerta na linha digitável do boleto',
-        explanation: p.warnings[0] ?? 'Confira com cuidado o nome do recebedor antes de pagar.',
-        source: 'local',
-      });
-    }
-  }
+  localSignals.push(...typedPayments.signals);
 
   const localScore = Math.min(
     100,
@@ -257,6 +268,10 @@ export async function analyzeMessage(
     }
     // A request can start in the caption and continue in the screenshot or audio.
     const mediaLocalSignals = runHeuristicAnalysis(combinedTextForMatching, mediaUrls);
+    // A Pix code or boleto photographed on a screen deserves the same check as a pasted one
+    const mediaPayments = inspectPayments(transcriptCombined, true);
+    paymentSummaries.push(...mediaPayments.summaries.filter((p) => !paymentSummaries.some((known) => known.kind === p.kind)));
+    mediaLocalSignals.push(...mediaPayments.signals);
     const existingCodes = new Set(mergedLocalSignals.map((s) => s.code));
     for (const s of mediaLocalSignals) {
       if (!existingCodes.has(s.code)) {

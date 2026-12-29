@@ -154,6 +154,12 @@ export async function handleIncomingMessage(
     { geminiConfig: deps.geminiConfig }
   );
 
+  // Many older adults ask for help by voice. A forwarded audio is someone else talking.
+  if (analysis.audioTranscription && !incoming.isForwarded) {
+    const emergency = detectEmergency(analysis.audioTranscription);
+    if (emergency) return { kind: 'emergency', analysis, replyText: formatEmergencyMessage(emergency) };
+  }
+
   return {
     kind: 'analysis',
     analysis,

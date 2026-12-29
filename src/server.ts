@@ -10,7 +10,7 @@ import { formatAlertMessage, getTipOfDay, WEEKLY_SCAM_ALERTS } from './core/aler
 import { analyzeMessage } from './core/analyzer.js';
 import { analyzeEmail, emailSchema } from './core/email.js';
 import { isGoogleAccount } from './core/googleIdentity.js';
-import { detectEmergency, formatEmergencyMessage } from './core/emergency.js';
+import { detectEmergency, formatEmergencyMessage, type EmergencyDetection } from './core/emergency.js';
 import { formatWelcomeMessage } from './core/formatter.js';
 import { EvolutionWhatsAppAdapter } from './providers/evolution.js';
 import { MetaWhatsAppAdapter, verifyMetaSignature } from './providers/meta.js';
@@ -75,6 +75,20 @@ export function createApp(appConfig: AppConfig = config) {
   function clientAddress(req: Request): string {
     const forwarded = process.env.RENDER ? req.header('cf-connecting-ip') : undefined;
     return forwarded || req.ip || 'local';
+  }
+
+  function emergencyResponse(emergency: EmergencyDetection, usedAI = false) {
+    return {
+      kind: 'emergency',
+      riskLevel: 'high',
+      score: 100,
+      engine: usedAI ? 'hybrid' : 'local',
+      usedAI,
+      emergency,
+      formattedMessage: formatEmergencyMessage(emergency),
+      familyShareMessage:
+        'Oi! Acho que posso ter caído em um golpe e o assistente É Golpe? me deu um passo a passo de emergência. Pode me ajudar a conferir com o banco agora?',
+    };
   }
 
   function matchesSecret(provided: string, secret: string): boolean {
@@ -184,17 +198,7 @@ export function createApp(appConfig: AppConfig = config) {
 
           const emergency = detectEmergency(text);
           if (emergency) {
-            res.json({
-              kind: 'emergency',
-              riskLevel: 'high',
-              score: 100,
-              engine: 'local',
-              usedAI: false,
-              emergency,
-              formattedMessage: formatEmergencyMessage(emergency),
-              familyShareMessage:
-                'Oi! Acho que posso ter caído em um golpe e o assistente É Golpe? me deu um passo a passo de emergência. Pode me ajudar a conferir com o banco agora?',
-            });
+            res.json(emergencyResponse(emergency));
             return;
           }
         }
@@ -214,7 +218,8 @@ export function createApp(appConfig: AppConfig = config) {
         );
 
         trackAI(result);
-        res.json({ kind: 'analysis', ...result });
+        const spokenEmergency = result.audioTranscription ? detectEmergency(result.audioTranscription) : null;
+        res.json(spokenEmergency ? emergencyResponse(spokenEmergency, true) : { kind: 'analysis', ...result });
       } catch (error) {
         console.error('[api/analyze] erro:', error);
         res.status(500).json({ error: 'Não foi possível concluir a análise agora.' });

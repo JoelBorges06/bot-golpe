@@ -9,35 +9,7 @@ import { MetaWhatsAppAdapter } from '../src/providers/meta.js';
 import { EvolutionWhatsAppAdapter } from '../src/providers/evolution.js';
 import { SimpleRateLimiter } from '../src/providers/types.js';
 import { createApp } from '../src/server.js';
-
-function crc16Ccitt(payload: string): string {
-  let crc = 0xffff;
-  for (let i = 0; i < payload.length; i++) {
-    crc ^= payload.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) {
-      crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-    }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
-}
-
-function buildValidPix(merchantName: string, city: string, amount: string): string {
-  const tlv = (id: string, value: string) => `${id}${String(value.length).padStart(2, '0')}${value}`;
-  const gui = tlv('00', 'BR.GOV.BCB.PIX');
-  const key = tlv('01', '550e8400-e29b-41d4-a716-446655440000');
-  const base =
-    tlv('00', '01') +
-    tlv('26', gui + key) +
-    tlv('52', '0000') +
-    tlv('53', '986') +
-    tlv('54', amount) +
-    tlv('58', 'BR') +
-    tlv('59', merchantName) +
-    tlv('60', city) +
-    tlv('62', tlv('05', 'TAXA01')) +
-    '6304';
-  return base + crc16Ccitt(base);
-}
+import { buildValidPix } from './pixExample.js';
 
 describe('emergency flow', () => {
   it('detects paid Pix scam and responds with MED guidance', () => {
