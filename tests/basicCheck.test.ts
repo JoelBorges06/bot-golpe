@@ -47,3 +47,9 @@ it('warns about the full mailbox that asks for the password', async () => {
   expect(await level('Seu e-mail ficará cheio e será apagado. Entre com sua senha aqui')).not.toBe('low');
   expect(await level('Seu e-mail está cheio, apaga umas fotos antigas')).toBe('low');
 });
+
+it('warns about the foreign suitor with the held luggage', async () => {
+  const level = async (text: string) => (await analyzeMessage({ text, skipAI: true })).riskLevel;
+  expect(await level('Sou piloto americano, vou te ver mas prenderam minhas malas com ouro')).not.toBe('low');
+  expect(await level('Meu primo é piloto e perdeu a mala no aeroporto')).toBe('low');
+});
