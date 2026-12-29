@@ -144,6 +144,19 @@ export function createApp(appConfig: AppConfig = config) {
     },
   });
 
+  app.disable('x-powered-by');
+  app.use((_req: Request, res: Response, next: express.NextFunction) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      // Scripts only from this site: a pasted scam message can never run code in the page
+      'Content-Security-Policy':
+        "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    });
+    next();
+  });
+
   app.use(
     express.json({
       limit: '15mb',
