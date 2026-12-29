@@ -49,6 +49,7 @@ import { wrongNumberFriend } from './wrongNumberFriend.js';
 import { loanUpfrontFee } from './loanUpfrontFee.js';
 import { sellerRelease } from './sellerRelease.js';
 import { healthCharge } from './healthCharge.js';
+import { rewardReturnFee } from './rewardReturnFee.js';
 
 export interface HeuristicRule {
   code: string;
@@ -111,4 +112,5 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   loanUpfrontFee,
   sellerRelease,
   healthCharge,
+  rewardReturnFee,
 ];
