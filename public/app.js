@@ -131,7 +131,7 @@ function appendBotMessage(text, meta) {
     b1.textContent = engineLabel;
     metaRow.appendChild(b1);
 
-    if (typeof meta.score === 'number' && meta.kind !== 'emergency') {
+    if (typeof meta.score === 'number' && meta.kind !== 'emergency' && meta.riskLevel !== 'unknown') {
       const b2 = document.createElement('span');
       b2.className = 'badge';
       b2.textContent = `Risco: ${meta.score}/100`;

@@ -30,6 +30,7 @@ flowchart LR
 - **Análise híbrida (Regras locais + Gemini AI)**
   - Funciona **sem chave de IA**, usando regras em português do Brasil, inspeção de links suspeitos e análise determinística de Pix/boleto.
   - Com `GEMINI_API_KEY`, também lê **fotos/prints** (WhatsApp, SMS, e-mails, boletos falsos), **transcreve e analisa áudios** e detecta golpes sutis.
+  - **Falha da IA**: tenta até 3 vezes dentro de `GEMINI_TIMEOUT_MS`. Se não conseguir, avisa que a análise ficou incompleta e orienta a falar com um familiar antes de pagar.
   - **Piso de segurança**: mesmo com IA ativa, golpes claros detectados localmente não são rebaixados para risco baixo.
 - **Fluxo de emergência ("Já caí no golpe")**
   - Detecta relatos de Pix/pagamento já feito, senha/código informado, app remoto instalado ou link clicado, e responde com passos calmos de contenção (MED do Pix, bloqueio do cartão, troca de senha, B.O. online, 190/181).
@@ -181,6 +182,7 @@ src/
 │   ├── messageHandler.ts   # Saudações, emergência, alertas, texto, imagem e áudio
 │   └── subscriptionStore.ts# Registro de opt-in (memória ou JSON configurável)
 ├── core/
+│   ├── aiRetry.ts          # Novas tentativas quando a IA falha
 │   ├── alerts.ts           # Catálogo de alertas educativos e rede familiar
 │   ├── analyzer.ts         # Orquestrador híbrido com piso de segurança
 │   ├── emergency.ts        # Fluxo guiado para quem já clicou, pagou ou passou senha

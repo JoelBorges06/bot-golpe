@@ -7,6 +7,8 @@ const RISK_HEADER: Record<RiskLevel, string> = {
   unknown: 'ℹ️ *NÃO CONSEGUI ANALISAR*',
 };
 
+const INCOMPLETE_HEADER = '⚠️ *ANÁLISE INCOMPLETA: ESPERE ANTES DE AGIR*';
+
 export function formatWelcomeMessage(): string {
   return [
     'Olá! Eu sou o *É Golpe?* 🛡️',
@@ -62,7 +64,9 @@ export function formatFamilyShareMessage(result: AnalysisResult): string {
   const topSignals = result.signals.slice(0, 2).map((s) => `• ${s.title}`);
   const lines = [
     'Oi! Recebi uma mensagem/ligação e passei no assistente *É Golpe?* antes de fazer qualquer coisa.',
-    `Resultado: *${label}* (nível ${result.score}/100).`,
+    result.incomplete && result.riskLevel === 'unknown'
+      ? 'Resultado: *ANÁLISE INCOMPLETA*.'
+      : `Resultado: *${label}* (nível ${result.score}/100).`,
     result.summary,
   ];
   if (topSignals.length > 0) {
@@ -76,9 +80,15 @@ export function formatFamilyShareMessage(result: AnalysisResult): string {
 export function formatAnalysisMessage(result: AnalysisResult): string {
   const lines: string[] = [];
 
-  lines.push(RISK_HEADER[result.riskLevel]);
+  const inconclusive = result.incomplete && result.riskLevel === 'unknown';
+  lines.push(inconclusive ? INCOMPLETE_HEADER : RISK_HEADER[result.riskLevel]);
   lines.push('');
   lines.push(result.summary);
+
+  if (result.incomplete && !inconclusive) {
+    lines.push('');
+    lines.push('ℹ️ *Análise incompleta:* uma parte da verificação falhou agora. Pode haver outros sinais de golpe que eu não vi.');
+  }
 
   if (result.privacyAlert) {
     lines.push('');

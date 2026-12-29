@@ -119,6 +119,8 @@ export interface AnalysisResult {
   audioTranscription?: string;
   usedAI: boolean;
   engine: 'hybrid' | 'local' | 'ai_fallback';
+  /** True when the AI was configured but failed, so subtle scams may have been missed */
+  incomplete?: boolean;
   /** Plain, accessible WhatsApp message ready to send */
   formattedMessage: string;
   /** Ready-to-forward short summary for a trusted family member */

@@ -1,3 +1,4 @@
+import { runAIWithRetry } from './aiRetry.js';
 import { formatAnalysisMessage, formatFamilyShareMessage } from './formatter.js';
 import { analyzeWithGemini, type GeminiConfig } from './geminiAnalyzer.js';
 import { runHeuristicAnalysis } from './heuristics.js';
@@ -80,6 +81,15 @@ function buildRecommendedActions(riskLevel: RiskLevel, hasSuspiciousUrl: boolean
   return ['Encaminhe a mensagem completa, o link ou uma foto legível para eu analisar.'];
 }
 
+const INCOMPLETE_SUMMARY =
+  'Não consegui terminar de verificar esta mensagem agora. Ela *pode ser golpe*, mesmo que pareça normal.';
+
+const INCOMPLETE_ACTIONS = [
+  'Não pague, não clique e não passe nenhum dado por enquanto.',
+  'Ligue para um familiar de confiança e mostre a mensagem antes de decidir.',
+  'Envie a mensagem para mim de novo daqui a alguns minutos.',
+];
+
 function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
   const seen = new Set<string>();
   const sorted = [...signals].sort((a, b) => {
@@ -101,6 +111,8 @@ function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
 export interface AnalyzeOptions {
   geminiConfig?: GeminiConfig;
   aiRunner?: typeof analyzeWithGemini;
+  /** First wait between AI attempts; tests use 0 */
+  aiRetryDelayMs?: number;
 }
 
 export async function analyzeMessage(
@@ -192,7 +204,8 @@ export async function analyzeMessage(
   if (!input.skipAI && geminiCfg?.apiKey?.trim()) {
     try {
       const suspiciousUrls = urls.filter((u) => !u.isOfficial && u.riskPoints > 0).map((u) => u.raw);
-      aiResult = await runAI(
+      aiResult = await runAIWithRetry(
+        runAI,
         {
           sanitizedText: privacy.sanitizedText,
           image: input.image,
@@ -200,17 +213,18 @@ export async function analyzeMessage(
           localSignalTitles: localSignals.map((s) => s.title),
           suspiciousUrls,
         },
-        geminiCfg
+        geminiCfg,
+        options.aiRetryDelayMs
       );
-      if (aiResult) {
-        engine = 'hybrid';
-      }
+      engine = 'hybrid';
     } catch (error) {
       // Fallback gracefully — elderly user still gets local safety analysis
       console.warn('[analyzer] Falha ao consultar Gemini; usando apenas motor local.', error instanceof Error ? error.message : String(error));
       engine = 'ai_fallback';
     }
   }
+
+  const incomplete = engine === 'ai_fallback';
 
   // Step 4: If AI transcribed text from an image or audio, run local URL + heuristic checks on the transcript too!
   let combinedTextForMatching = privacy.sanitizedText;
@@ -272,19 +286,27 @@ export async function analyzeMessage(
     finalScore = Math.min(100, Math.max(effectiveLocalScore, Math.round(aiBaseScore * (0.6 + 0.4 * aiResult.confidence))));
   }
 
+  // Local rules miss subtle scams, so without the AI "low" would be false reassurance
+  if (incomplete && finalRiskLevel === 'low') {
+    finalRiskLevel = 'unknown';
+  }
+  const inconclusive = incomplete && finalRiskLevel === 'unknown';
+
   // Image or audio without AI configured -> honestly inform user
   if ((hasImage || hasAudio) && !rawText && !aiResult) {
     const mediaOnlyLocal: AnalysisResult = {
       riskLevel: 'unknown',
       score: 0,
-      summary: hasAudio
+      summary: incomplete
+        ? `Recebi ${hasAudio ? 'seu áudio' : 'sua imagem'}, mas não consegui verificar agora. *Pode ser golpe*, mesmo que pareça normal.`
+        : hasAudio
         ? 'Recebi seu áudio, mas no momento a escuta automática de áudios está desativada. Se puder, escreva em poucas palavras o que falaram no áudio (ou mande um print) que eu analiso agora mesmo para você!'
         : 'Recebi sua imagem, mas no momento a leitura automática de fotos está desativada. Se puder, escreva ou copie o texto da mensagem (ou o link) aqui que eu analiso agora mesmo para você!',
       signals: [],
       urls: [],
       payments: [],
       officialChannels: [DEFAULT_VERIFICATION_CHANNEL],
-      recommendedActions: [
+      recommendedActions: incomplete ? INCOMPLETE_ACTIONS : [
         hasAudio
           ? 'Se o áudio pediu Pix, dinheiro urgente, senha ou código, não faça antes de confirmar por ligação para o número antigo da pessoa.'
           : 'Se a imagem tiver um link ou texto pedindo pagamento, não clique e não pague.',
@@ -293,6 +315,7 @@ export async function analyzeMessage(
       privacyAlert,
       usedAI: false,
       engine,
+      incomplete,
       formattedMessage: '',
       familyShareMessage: '',
     };
@@ -331,12 +354,15 @@ export async function analyzeMessage(
         : [];
 
   const hasSuspiciousUrl = mergedUrls.some((u) => !u.isOfficial && u.riskPoints > 0);
-  const summary = aiResult?.summary && RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel]
+  const summary = inconclusive
+    ? INCOMPLETE_SUMMARY
+    : aiResult?.summary && RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel]
     ? aiResult.summary
     : defaultSummaryForRisk(finalRiskLevel, finalSignals);
 
-  const recommendedActions =
-    aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
+  const recommendedActions = inconclusive
+    ? INCOMPLETE_ACTIONS
+    : aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
       ? aiResult.recommendedActions
       : buildRecommendedActions(finalRiskLevel, hasSuspiciousUrl);
 
@@ -354,6 +380,7 @@ export async function analyzeMessage(
     audioTranscription: aiResult?.audioTranscription ?? undefined,
     usedAI: Boolean(aiResult),
     engine,
+    incomplete,
     formattedMessage: '',
     familyShareMessage: '',
   };
