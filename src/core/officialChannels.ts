@@ -4,7 +4,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'receita-federal',
     name: 'Receita Federal (CPF / Imposto de Renda)',
-    keywords: ['receita federal', 'receita', 'cpf', 'imposto de renda', 'malha fina', 'restituição', 'restituicao', 'irpf', 'gov.br'],
+    keywords: ['receita federal', 'cpf', 'imposto de renda', 'malha fina', 'restituição', 'restituicao', 'irpf', 'gov.br'],
     officialDomains: ['gov.br', 'receita.fazenda.gov.br', 'servicos.receita.fazenda.gov.br', 'cav.receita.fazenda.gov.br'],
     guidance: 'Consulte seu CPF apenas pelo site ou aplicativo oficial do Gov.br ou da Receita Federal (endereços sempre terminam em .gov.br).',
     channelUrl: 'https://www.gov.br/receitafederal',
@@ -21,7 +21,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'caixa',
     name: 'Caixa Econômica Federal',
-    keywords: ['caixa', 'fgts', 'bolsa família', 'bolsa familia', 'auxílio', 'auxilio', 'caixa tem'],
+    keywords: ['caixa economica', 'caixa federal', 'banco caixa', 'app da caixa', 'aplicativo da caixa', 'conta da caixa', 'agencia da caixa', 'cartao da caixa', 'caixa informa', 'fgts', 'bolsa família', 'bolsa familia', 'auxílio', 'auxilio', 'caixa tem'],
     officialDomains: ['caixa.gov.br', 'gov.br'],
     guidance: 'Confira sempre pelo aplicativo oficial da Caixa ou Caixa Tem, ou procure uma agência.',
     channelUrl: 'https://www.caixa.gov.br',
@@ -30,7 +30,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'banco-do-brasil',
     name: 'Banco do Brasil',
-    keywords: ['banco do brasil', 'bb ', ' ourocard'],
+    keywords: ['banco do brasil', 'bb', 'ourocard'],
     officialDomains: ['bb.com.br'],
     guidance: 'Abra o aplicativo oficial do Banco do Brasil (não clique no link da mensagem) ou ligue para o número atrás do seu cartão.',
     channelUrl: 'https://www.bb.com.br',
@@ -57,7 +57,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'santander',
     name: 'Santander',
-    keywords: ['santander', 'way'],
+    keywords: ['santander'],
     officialDomains: ['santander.com.br'],
     guidance: 'Confirme pelo aplicativo oficial do Santander ou ligue para o número no verso do cartão.',
     channelUrl: 'https://www.santander.com.br',
@@ -66,7 +66,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'nubank',
     name: 'Nubank',
-    keywords: ['nubank', 'nu ', 'roxinho'],
+    keywords: ['nubank', 'roxinho'],
     officialDomains: ['nubank.com.br', 'nu.com'],
     guidance: 'Fale apenas pelo chat dentro do aplicativo oficial do Nubank. Desconfie de ligações pedindo transferência ou instalação de apps.',
     channelUrl: 'https://nubank.com.br',
@@ -92,7 +92,7 @@ export const OFFICIAL_CHANNELS: OfficialChannel[] = [
   {
     id: 'serasa',
     name: 'Serasa / Negativação',
-    keywords: ['serasa', 'spc', 'nome sujo', 'negativado', 'score'],
+    keywords: ['serasa', 'spc', 'nome sujo', 'negativado'],
     officialDomains: ['serasa.com.br', 'serasalimpa.com.br'],
     guidance: 'Consulte a situação do seu nome somente no aplicativo oficial da Serasa ou no site serasa.com.br.',
     channelUrl: 'https://www.serasa.com.br',
@@ -120,11 +120,13 @@ export function matchOfficialChannels(
   text: string,
   extraNames: string[] = []
 ): OfficialChannel[] {
-  const haystack = `${text} ${extraNames.join(' ')}`.toLowerCase();
+  // Whole words only: "continua" is not Nubank and "railway" is not Santander
+  const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const haystack = ` ${plain(`${text} ${extraNames.join(' ')}`).replace(/[^a-z0-9.]+|\.(?![a-z0-9])/g, ' ')} `;
   const matched: OfficialChannel[] = [];
 
   for (const channel of OFFICIAL_CHANNELS) {
-    const isHit = channel.keywords.some((kw) => haystack.includes(kw));
+    const isHit = channel.keywords.some((kw) => [` ${plain(kw)} `, ` ${plain(kw)}s `].some((word) => haystack.includes(word)));
     if (isHit) {
       matched.push(channel);
     }
