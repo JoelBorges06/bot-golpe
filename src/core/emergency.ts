@@ -1,4 +1,4 @@
-export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
+export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'stolen_phone' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
 
 export interface EmergencyDetection {
   type: EmergencyType;
@@ -22,7 +22,7 @@ const VICTIM_PATTERNS = [
   /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
   new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:caiu|levou|sofreu)\\b (?:em |no |num )?(?:um )?golpe\\b`),
   new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:fez|pagou|mandou|transferiu|depositou|passou)\\b.{0,40}\\b(?:golpistas?|golpe|bandidos?)\\b`),
-  /(?<!nao |nunca )\b(?:cai|caimos)\s+(?:em|no|num|nesse|neste)\s+(?:um\s+)?golpe\b/,
+  /(?<!nao |nunca |quase )\b(?:cai|caimos)\s+(?:em|no|num|nesse|neste)\s+(?:um\s+)?golpe\b/,
   /\b(?:levei|sofri|tomei)\s+(?:um\s+)?golpe\b/,
   /(?<!nao |nunca )\bfui\s+(?:enganad[oa]|roubad[oa]|furtad[oa]|lesad[oa]|vitima)\b/,
   /\b(?:limparam|estouraram|esvaziaram)\b.{0,20}\b(?:minha|meu)\s+(?:conta|poupanca|cartao|limite)\b/,
@@ -32,7 +32,7 @@ const VICTIM_PATTERNS = [
   /\bmeu\s+cartao\s+foi\s+(?:clonado|usado)\b/,
   /\bminha\s+conta\s+(?:esta|ta|foi|ficou)\s+(?:zerada|esvaziada|limpa)\b/,
   /\bbloquearam\s+(?:o\s+)?meu\s+acesso\b/,
-  /\b(?:pegou|levou|roubou)\s+(?:o\s+)?meu\s+(?:celular|cartao)\b/,
+  /\b(?:pegou|levou|roubou)\s+(?:o\s+)?meu\s+cartao\b/,
   /\b(?:me\s+(?:roubaram|enganaram)|perdi\s+(?:(?:o|meu|todo)\s+)*dinheiro)\b/,
   /\b(?:tiraram|sacaram|roubaram|levaram|sumiu|sumiram)\b.{0,30}\b(?:da|na)\s+minha\s+(?:conta|poupanca|aposentadoria)\b/,
 ];
@@ -44,7 +44,14 @@ const UNKNOWN_LOAN_PATTERNS = [
   /\b(?:nao|nunca) (?:fiz|pedi|contratei|autorizei) (?:esse|este|nenhum) (?:emprestimo|consignado)\b/,
 ];
 
+const STOLEN_PHONE_PATTERNS = [
+  /\b(?:pegou|pegaram|tomou|tomaram|arrancou)\s+(?:o\s+)?meu\s+(?:celular|telefone)\b.{0,40}\b(?:da minha mao|desbloqueado|fugiu|correu|saiu correndo|sumiu)\b/,
+  /\b(?:roubaram|furtaram|levaram|roubou|furtou)\s+(?:o\s+)?meu\s+(?:celular|telefone|aparelho)\b(?!.{0,30}\b(?:consert\w+|arrum\w+|assistencia)\b)/,
+  /\bmeu\s+(?:celular|telefone|aparelho)\s+foi\s+(?:roubado|furtado|levado)\b/,
+];
+
 const STOLEN_CARD_PATTERNS = [
+  /\bcompras?\b.{0,20}\bno meu cartao\b.{0,15}\b(?:nao (?:e|foi|sao) (?:minhas?|meu|eu)|(?:nao|nunca) (?:fiz|reconheco))\b/,
   /\bcompras? que (?:eu )?(?:nao|nunca) (?:fiz|reconheco|autorizei)\b/,
   /\b(?:pegou|levou|recolheu|buscou)\s+(?:o\s+)?meu\s+cartao\b/,
   /\b(?:entreguei|dei)\s+(?:o\s+|meu\s+|o\s+meu\s+)?cartao\b.{0,30}\b(?:motoboy|entregador|rapaz|moco|homem|portador)\b/,
@@ -72,12 +79,13 @@ const PAID_WITH_REGRET = new RegExp(`\\b${PAID}\\b.{0,45}\\b${MONEY}\\b`);
 const SHARED_SECRET_PATTERNS = [
   /\b(?:tirei|mandei|enviei|fiz)\b.{0,12}\bselfie\b.{0,40}\b(?:documento|identidade|rg|cnh|inss|banco)\b/,
   /\b(?:dei|passei|falei|informei|digitei)\b.{0,12}\bnumeros? d[oe] (?:meu )?cartao\b/,
-  /\b(?:passei|mandei|enviei|dei|informei|digitei|falei|disse|coloquei|entreguei|confirmei|acabei\s+de\s+(?:passar|mandar|enviar|dar|informar|falar)|acabei\s+(?:passando(?:\s+tod[oa]s)?|mandando|enviando|dando|informando|falando|confirmando))\b.{0,35}\b(?:senhas?|codigos?|token|cvv|meus\s+(?:dados|documentos)|dados\s+(?:bancarios|pessoais|do\s+(?:meu\s+)?cartao)|cpf|selfie|foto\s+d[oa]\s+(?:meu\s+|minha\s+)?(?:documento|cartao|rg|identidade|rosto))\b/,
+  /\b(?:passei|mandei|enviei|dei|informei|digitei|falei|disse|coloquei|botei|escrevi|entreguei|confirmei|acabei\s+de\s+(?:passar|mandar|enviar|dar|informar|falar)|acabei\s+(?:passando(?:\s+tod[oa]s)?|mandando|enviando|dando|informando|falando|confirmando))\b.{0,35}\b(?:senhas?|codigos?|token|cvv|meus\s+(?:dados|documentos)|dados\s+(?:bancarios|pessoais|do\s+(?:meu\s+)?cartao)|cpf|selfie|foto\s+d[oa]\s+(?:meu\s+|minha\s+)?(?:documento|cartao|rg|identidade|rosto))\b/,
   /\b(?:ja|eu)\s+(?:passei|mandei|enviei|dei|informei|digitei)\b.{0,35}\b(?:sms|cartao)\b(?!\s+de\s+(?:natal|aniversario|visita))/,
   /\b(?:entreguei\s+(?:o\s+|meu\s+)?cartao|dei\s+meu\s+cartao.{0,20}motoboy)\b/,
 ];
 
 const INSTALLED_APP_PATTERNS = [
+  /\b(?:compartilhar|mostrar|dividir)\b.{0,12}\btela\b.{0,30}\be (?:eu )?(?:compartilhei|mostrei|dividi|fiz|deixei|aceitei)\b/,
   /\b(?:abri|baixei)\b.{0,15}\b(?:arquivo|anexo)\b.{0,70}\b(?:estranh[oa]|travou|travando|virus|lento|esquisito)\b/,
   /\b(?:mexendo|entrando|controlando)\b.{0,12}\b(?:no|o) meu (?:celular|computador|telefone)\b/,
   /\b(?:tela|celular|mouse)\b.{0,12}\b(?:mexe|mexendo|se mexe|anda) sozinh[oa]\b/,
@@ -141,6 +149,20 @@ export function detectEmergency(text: string): EmergencyDetection | null {
         'Se está na aposentadoria, ligue para o *INSS no 135*. Peça também para *bloquear novos empréstimos* no aplicativo Meu INSS.',
         '*Não devolva o dinheiro por Pix ou boleto* a quem ligar oferecendo cancelamento. Use só o que o banco confirmar no canal oficial.',
         'Registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado e guarde os extratos.',
+      ],
+    };
+  }
+
+  if (matches(STOLEN_PHONE_PATTERNS)) {
+    return {
+      type: 'stolen_phone',
+      label: 'Celular roubado ou furtado',
+      steps: [
+        'De outro telefone, ligue *agora* para o seu banco e peça para *bloquear o aplicativo, o Pix e os cartões*.',
+        'Ligue para a sua operadora e peça o *bloqueio do chip e do aparelho*. Se já usa o *Celular Seguro*, do governo, faça o aviso por ele ou peça à sua pessoa de confiança.',
+        'Avise a família *por ligação*: o ladrão pode pedir dinheiro em seu nome pelo WhatsApp.',
+        'Em outro aparelho, troque a senha do e-mail e registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado.',
+        'Se chegar mensagem dizendo que *acharam o celular* e pedindo senha ou link, *não abra*: é outro golpe.',
       ],
     };
   }
