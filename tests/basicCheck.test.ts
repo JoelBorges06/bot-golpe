@@ -29,3 +29,9 @@ it('warns about the threat of removing the power meter', async () => {
   expect(await level('O medidor será removido. Negocie com o setor de cobrança neste WhatsApp')).not.toBe('low');
   expect(await level('O medidor antigo foi retirado e o novo já está funcionando')).toBe('low');
 });
+
+it('warns about the caller who asks "guess who this is" and then for money', async () => {
+  const level = async (text: string) => (await analyzeMessage({ text, skipAI: true })).riskLevel;
+  expect(await level('Vovô, adivinha quem é! Tô precisando de 900 para o conserto')).not.toBe('low');
+  expect(await level('Vovô, adivinha quem é que vai te visitar no domingo!')).toBe('low');
+});
