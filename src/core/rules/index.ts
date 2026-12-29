@@ -42,6 +42,8 @@ import { utilityCutoff } from './utilityCutoff.js';
 import { advanceDeposit } from './advanceDeposit.js';
 import { giftCardRequest } from './giftCardRequest.js';
 import { cashMachineGuidance } from './cashMachineGuidance.js';
+import { accountAccessThreat } from './accountAccessThreat.js';
+import { legalAttachment } from './legalAttachment.js';
 import { riskyRequest } from './riskyRequest.js';
 
 export interface HeuristicRule {
@@ -98,5 +100,7 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   advanceDeposit,
   giftCardRequest,
   cashMachineGuidance,
+  accountAccessThreat,
+  legalAttachment,
   riskyRequest,
 ];

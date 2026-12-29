@@ -9,6 +9,8 @@ export const riskyRequest: HeuristicRule = {
   title: 'Pedido que precisa de confirmação',
   explanation: 'A mensagem pede dinheiro, dados ou uma ação por link ou telefone. Confirme por um contato que você já conhecia antes de fazer.',
   patterns: [
+    /(?<!nao |nunca |jamais )\batualize (?:os |seus )?dados d[oe] (?:seu )?cartao\b/,
+    /\b(?:paga|pague|pagar) (?:so|apenas|somente) o (?:frete|envio)\b/,
     /(?<!nao |nunca |jamais )\bconfirme seus dados\b/,
     /(?<!nao |nunca |jamais )\bregularize pelo link\b/,
     /(?<!nao |nunca |jamais )\bresponda\b.{0,15}\bcom seus dados\b/,

@@ -45,6 +45,8 @@ const examples = [
   ["utility_cutoff", "Sua luz será cortada hoje, pague agora.", "A luz será desligada amanhã para manutenção."],
   ["advance_deposit", "Alugo casa na praia, deposite 30% para reservar.", "Alugo casa na praia, venha visitar."],
   ["gift_card_request", "Compre um gift card e me mande o código.", "Ganhei um gift card de aniversário."],
+  ["account_access_threat", "Verifique sua conta para não perder o acesso.", "Verifique sua conta no aplicativo quando puder."],
+  ["legal_attachment", "Intimação em seu nome, abra o arquivo.", "A intimação chegou pelo oficial de justiça."],
   ["risky_request", "Garanta seu benefício neste link.", "Não clique no link recebido."],
   ["cash_machine_guidance", "Vá ao caixa eletrônico e siga minhas instruções.", "O caixa eletrônico está quebrado."],
 ];

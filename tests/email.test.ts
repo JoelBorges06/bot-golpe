@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../src/config.js';
 import { analyzeEmail, emailSchema, splitForwardedEmail } from '../src/core/email.js';
 import { createApp } from '../src/server.js';
+import cases from './cases/emails.json';
 
 const email = (input: object) => analyzeEmail(emailSchema.parse({ from: 'ana@gmail.com', ...input }));
 const forward = (from: string, body: string, note = '') =>
@@ -68,6 +69,18 @@ describe('forwarded e-mail', () => {
     const reply = await email({ text: forward('Itaú <script>@gmail.com', 'x'), attachments: ['<img src=x>.exe'] });
     expect(reply.replyHtml).not.toContain('<img');
   });
+});
+
+it('separates fictional scam e-mails from honest ones without the AI', async () => {
+  const wrong: string[] = [];
+  for (const kind of ['golpes', 'legitimas'] as const) {
+    for (const [from = '', subject = '', body = ''] of cases[kind]) {
+      const { analysis } = await email({ subject, text: forward(from, body) });
+      const alert = analysis?.riskLevel === 'high' || analysis?.riskLevel === 'medium';
+      if (alert !== (kind === 'golpes')) wrong.push(`${kind}: ${subject}`);
+    }
+  }
+  expect(wrong).toEqual([]);
 });
 
 it('protects the e-mail webhook', async () => {

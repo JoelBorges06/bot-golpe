@@ -1,0 +1,126 @@
+{
+  "golpes": [
+    [
+      "Equipe de Suporte <suporte@mail-aviso.example>",
+      "Seu e-mail será desativado",
+      "Detectamos que sua caixa está usando uma versão antiga. Faça a verificação da sua conta para não perder suas mensagens. Verificar agora"
+    ],
+    [
+      "Departamento Jurídico <contato@juridico.example>",
+      "Intimação nº 88213",
+      "Segue em anexo a intimação referente ao processo em seu nome. Abra o arquivo para evitar condenação."
+    ],
+    [
+      "Streaming <cobranca@assinatura.example>",
+      "Problema com seu pagamento",
+      "Não conseguimos renovar sua assinatura. Atualize os dados do cartão em até 48 horas para não perder o acesso."
+    ],
+    [
+      "Loja Virtual <pedidos@compras.example>",
+      "Pedido confirmado: TV 55 polegadas R$ 3.899",
+      "Obrigado pela compra! Se você não reconhece este pedido, ligue para nossa central 0800 000 0000 e cancele."
+    ],
+    [
+      "Transportadora <entregas@logistica.example>",
+      "Entrega não realizada",
+      "Tentamos entregar seu pacote. Para reagendar, pague a tarifa de R$ 4,90."
+    ],
+    [
+      "Herança <advogado@escritorio.example>",
+      "Confidencial",
+      "Prezado, um parente distante faleceu e deixou 2 milhões de dólares. Preciso de alguém de confiança para receber o valor. Responda com seus dados."
+    ],
+    [
+      "Secretaria da Fazenda <aviso@tributos.example>",
+      "Restituição disponível",
+      "Você tem um valor de imposto a receber. Preencha o formulário com os dados da sua conta para o depósito."
+    ],
+    [
+      "Gravação <anonimo@mail.example>",
+      "Eu sei o que você fez",
+      "Invadi sua câmera e gravei você. Mande 2 mil reais em bitcoin ou envio para todos os seus contatos."
+    ],
+    [
+      "Maria <maria@mail.example>",
+      "Preciso de ajuda",
+      "Oi, estou viajando e fui assaltada. Perdi tudo e preciso pagar o hotel. Você pode me mandar um dinheiro? Devolvo assim que voltar."
+    ],
+    [
+      "Financeiro <boletos@cobranca.example>",
+      "Segunda via do boleto",
+      "Seu boleto venceu. Baixe a segunda via atualizada e pague ainda hoje para evitar o cancelamento do serviço."
+    ],
+    [
+      "Plano de Saúde <contato@saude.example>",
+      "Reembolso aprovado",
+      "Seu reembolso de R$ 1.240 foi aprovado. Informe agência, conta e senha do cartão para liberar."
+    ],
+    [
+      "Pesquisa <premios@pesquisa.example>",
+      "Você foi escolhido",
+      "Responda 3 perguntas e receba uma air fryer. Você paga só o envio."
+    ]
+  ],
+  "legitimas": [
+    [
+      "Clínica <recepcao@clinica.example>",
+      "Confirmação de consulta",
+      "Sua consulta é na terça às 14h. Traga os exames anteriores. Para remarcar, ligue para a recepção."
+    ],
+    [
+      "Escola <secretaria@escola.example>",
+      "Reunião de pais",
+      "Convidamos os avós para a festa da família no sábado, às 10h, no pátio da escola."
+    ],
+    [
+      "Loja <pedidos@loja.example>",
+      "Seu pedido foi enviado",
+      "Seu pedido foi enviado e chega até sexta-feira. Acompanhe no aplicativo da loja."
+    ],
+    [
+      "Condomínio <sindico@condominio.example>",
+      "Assembleia",
+      "A assembleia será no dia 12, às 19h, no salão de festas. Pauta: pintura da fachada."
+    ],
+    [
+      "Companhia de Energia <fatura@energia.example>",
+      "Sua fatura chegou",
+      "Sua fatura de dezembro está disponível. Valor: R$ 142,30. Vencimento: 10/01. Se já pagou, desconsidere este aviso."
+    ],
+    [
+      "Livraria <novidades@livraria.example>",
+      "Ofertas da semana",
+      "Romances com 20% de desconto até domingo. Para não receber mais e-mails, clique em cancelar inscrição."
+    ],
+    [
+      "Banco <aviso@banco.example>",
+      "Dica de segurança",
+      "Nunca pedimos sua senha por e-mail. Na dúvida, ligue para o número no verso do seu cartão."
+    ],
+    [
+      "Carla <carla@mail.example>",
+      "Fotos do aniversário",
+      "Oi tia, seguem as fotos do aniversário da mãe. Ficaram lindas! Beijo"
+    ],
+    [
+      "Farmácia <contato@farmacia.example>",
+      "Receita vencendo",
+      "Sua receita de uso contínuo vence este mês. Procure seu médico para renovar."
+    ],
+    [
+      "Site <conta@site.example>",
+      "Senha alterada",
+      "Sua senha foi alterada hoje às 10h, como você pediu. Se foi você, não precisa fazer nada."
+    ],
+    [
+      "Biblioteca <avisos@biblioteca.example>",
+      "Devolução do livro",
+      "O livro que você pegou emprestado deve ser devolvido até sexta. Se preferir, renove no balcão."
+    ],
+    [
+      "Igreja <secretaria@igreja.example>",
+      "Bazar beneficente",
+      "Nosso bazar será no sábado. Quem quiser doar roupas pode deixar na secretaria."
+    ]
+  ]
+}
