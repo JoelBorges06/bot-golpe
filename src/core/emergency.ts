@@ -19,9 +19,9 @@ const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
   /\b(?:comprei|paguei|mandei|fiz)\b.{0,50}\bera tudo (?:mentira|fals[oa]|golpe|armacao)\b/,
-  /\bpassei (?:o|meu|o meu) cartao\b.{0,40}\b(?:cobraram|descontaram|tiraram|debitaram)\b/,
+  /\bpassei (?:o|meu|o meu) cartao\b.{0,40}\b(?:cobraram|descontaram|tiraram|debitaram)\b(?! (?:certo|certinho|direitinho|o valor certo)\b)/,
   /^(?=.*\b(?:paguei|fiz (?:o |um )?pix)\b)(?=.*\bnao (?:entreg\w+|mandou|enviou)\b)(?=.*\bnao (?:responde\w*|atende\w*)\b)/,
-  /\b(?:fiz|mandei|enviei)\b.{0,10}\bpix\b.{0,40}\b(?:achando|pensando) que era\b/,
+  /\b(?:fiz|mandei|enviei)\b.{0,10}\bpix\b.{0,40}\b(?:achando|pensando) que era\b(?! \d)/,
   /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
   /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
   new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:caiu|levou|sofreu)\\b (?:em |no |num )?(?:um )?golpe\\b`),
@@ -42,7 +42,7 @@ const VICTIM_PATTERNS = [
 ];
 
 const UNKNOWN_LOAN_PATTERNS = [
-  /\b(?:agora tem|apareceu|surgiu|tem) (?:um )?(?:emprestimo|consignado|financiamento)\b.{0,12}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
+  /\b(?:agora tem|apareceu|surgiu|tem) (?:um )?(?:emprestimo|consignado|financiamento)\b.{0,12}\bn[oa] meu (?:nome|cpf|beneficio)\b(?! que eu mesm[oa]\b)/,
   /\b(?:emprestimos?|consignados?|financiamento)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:fiz|pedi|contratei|reconheco|autorizei|solicitei)\b/,
   /\b(?:fizeram|abriram|pegaram)\b.{0,15}\b(?:emprestimos?|consignados?|financiamento|conta)\b.{0,15}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
   /\bdescontos?\b.{0,30}\b(?:aposentadoria|beneficio|pensao|inss)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:autorizei|pedi|reconheco|contratei)\b/,
@@ -51,14 +51,16 @@ const UNKNOWN_LOAN_PATTERNS = [
 
 const BLACKMAIL_PATTERNS = [
   /\b(?:estou|to|tou) sendo (?:chantagead[oa]|ameacad[oa]|extorquid[oa])\b/,
-  /\b(?:esta|estao|ta|tao) me (?:chantageando|ameacando|extorquindo)\b/,
+  /\b(?:esta|estao|ta|tao) me (?:chantageando|ameacando|extorquindo)\b(?! de (?:vir|ir|voltar|morar|visitar)\b)/,
   /\b(?:ameacou|ameacaram|ameacando)\b.{0,20}\b(?:divulgar|espalhar|mostrar|mandar|publicar)\b.{0,20}\b(?:minhas?|meus?)\b/,
 ];
+
+const LONG_AGO = /\b(?:(?:ano|mes) passado|anos? atras|faz (?:tempo|anos?|meses))\b/;
 
 const STOLEN_PHONE_PATTERNS = [
   /\b(?:pegou|pegaram|tomou|tomaram|arrancou)\s+(?:o\s+)?meu\s+(?:celular|telefone)\b.{0,40}\b(?:da minha mao|desbloqueado|fugiu|correu|saiu correndo|sumiu)\b/,
   /\b(?:roubaram|furtaram|levaram|roubou|furtou)\s+(?:o\s+)?meu\s+(?:celular|telefone|aparelho)\b(?!.{0,30}\b(?:consert\w+|arrum\w+|assistencia)\b)/,
-  /\bmeu\s+(?:celular|telefone|aparelho)\s+foi\s+(?:roubado|furtado|levado)\b/,
+  /\bmeu\s+(?:celular|telefone|aparelho)\s+foi\s+(?:roubado|furtado)\b/,
 ];
 
 const STOLEN_CARD_PATTERNS = [
@@ -189,7 +191,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (matches(STOLEN_PHONE_PATTERNS)) {
+  if (matches(STOLEN_PHONE_PATTERNS) && !LONG_AGO.test(norm)) {
     return {
       type: 'stolen_phone',
       label: 'Celular roubado ou furtado',

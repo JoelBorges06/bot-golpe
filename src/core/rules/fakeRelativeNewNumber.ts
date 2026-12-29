@@ -8,7 +8,7 @@ export const fakeRelativeNewNumber: HeuristicRule = {
   title: 'Possível golpe do "novo número" / falso parente',
   explanation: 'Golpistas se passam por filho, neto ou parente dizendo que trocaram de número e logo depois pedem dinheiro emprestado ou pagamento urgente.',
   patterns: [
-    /^\W*(?:(?:oi|ola|bom dia|boa tarde|boa noite)\W+)?(?:mae|mamae|pai|papai|vo|vovo|tia|tio)\b(?=.*\b(?:transfere|transfira|paga|pague|deposita|manda|faz um pix)\b)(?=.*\b(?:te (?:mando|pago|devolvo|passo)|(?:celular|telefone) d[eo] (?:um |uma )?(?:colega|amig[oa]|conhecid[oa])|(?:deu|sem|estourou o) limite)\b)/,
+    /^\W*(?:(?:oi|ola|bom dia|boa tarde|boa noite)\W+)?(?:mae|mamae|pai|papai|vo|vovo|tia|tio)\b(?=.*\b(?:transfere|transfira|paga|pague|deposita|manda|faz um pix)\b)(?=.*\b(?:te (?:pago|devolvo|(?:mando|passo) (?:de volta|depois|o dinheiro|amanha|mais tarde))|(?:celular|telefone) d[eo] (?:um |uma )?(?:colega|amig[oa]|conhecid[oa])|(?:deu|sem|estourou o) limite)\b)/,
     /^(?=.*\b(?:meu|esse|este|aqui)\b.{0,12}\b(?:zap|whats|whatsapp|numero|contato) (?:e )?(?:novo|outro)\b)(?=.*\b(?:precis\w+|ajuda|conta|boleto|pix|emprest\w+)\b)/,
     /\b(?:esse|este|aqui) (?:agora )?e (?:o )?(?:meu )?(?:novo numero|numero novo|contato novo)\b/,
     /\b(?:celular|telefone|pix|conta) d(?:e|o|a) (?:um |uma |meu |minha )?(?:amig[oa]|colega|vizinh[oa])\b.{0,60}\b(?:manda|mande|preciso|pix|depois (?:eu )?(?:te )?explico)\b/,

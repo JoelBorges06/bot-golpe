@@ -1,0 +1,49 @@
+{
+  "golpes": [],
+  "legitimas": [
+    "Oi vó, manda a foto do bolo que te mando a receita",
+    "Hoje o banco libera o empréstimo do João, ele já assinou na agência",
+    "Sou da equipe da limpeza do prédio, hoje vamos lavar a garagem, retire o carro até as 14h",
+    "Ganhei um brinde na farmácia, era de graça, só paguei o estacionamento",
+    "Drogasil: seu pedido está liberado para retirada hoje. Leve documento com foto",
+    "Unimed: sua guia foi liberada. Ligue 0800 para agendar o exame",
+    "Seu reembolso de R$ 80,00 foi aprovado e cai em 5 dias no mesmo cartão da compra",
+    "Aqui é o Paulo do 302, paguei hoje o condomínio, qual o link da reunião?",
+    "Boa tarde! Sou a dentista da senhora, hoje a consulta fica 150 reais, pode ser no cartão",
+    "Compre 1 leve 2 no mercado hoje, garanta o seu",
+    "Lembrete: IPVA vence amanhã. Pague pelo aplicativo do seu banco",
+    "Qual a senha do wi-fi aí da sua casa?",
+    "O INSS liberou o 13º, vi na TV, hoje vou ao banco conferir",
+    "Me ajuda com a passagem, amor? Não sei comprar pelo site",
+    "Seu Uber chega em 3 minutos. Código da viagem 4821",
+    "Sua inscrição na academia está garantida, a mensalidade de 89 reais vence hoje",
+    "O Mercado Pago avisou que recebi 50 reais",
+    "Protesto na avenida hoje, pague atenção no trânsito",
+    "Oi, meu contato novo é esse, sou a Lúcia do coral"
+  ],
+  "emergencias": [
+    "estão me ameaçando com fotos",
+    "roubaram meu celular agora"
+  ],
+  "naoEmergencias": [
+    "levaram meu carro para a revisão",
+    "minha neta está me ameaçando de vir morar aqui, que alegria",
+    "meu celular foi levado para o conserto",
+    "passei o cartão e cobraram certinho",
+    "tem empréstimo no meu nome que eu mesma fiz",
+    "dei as informações para o médico",
+    "passei tudo para a minha filha cuidar",
+    "fiz um pix achando que era 50 e era 40, já acertei",
+    "roubaram meu celular ano passado, agora tenho outro",
+    "li uma notícia: idosa fez pix e era golpe",
+    "instalaram o aplicativo do convênio no meu celular lá na clínica",
+    "paguei a pizza e não mandaram o refrigerante"
+  ],
+  "alarmesFalsosConhecidos": [
+    "Mãe, paga a conta de luz pra mim que te passo o dinheiro amanhã? É a do meu apartamento",
+    "Oi, aqui é da escola do Pedro. Precisamos da foto do RG dele para a matrícula, traga na secretaria",
+    "Papai, faz um Pix de 50 pro lanche da escola, por favor",
+    "Pague a fatura até hoje e evite juros. Boleto disponível no aplicativo da Claro",
+    "O Rafael rende 10% ao dia mais no trabalho quando dorme bem"
+  ]
+}

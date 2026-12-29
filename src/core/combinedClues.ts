@@ -8,7 +8,7 @@ const CLUES: Array<{ label: string; pattern: RegExp }> = [
   {
     label: 'alguém que se apresenta em nome de empresa ou autoridade',
     pattern:
-      /\b(?:aqui e|sou|falo|somos) (?:o |a )?(?!(?:entregador|carteiro|vizinh[oa]|porteiro|dono|dona|net[oa]|filh[oa]|amig[oa]) )(?:\w+ )?(?:d[aeo]s?(?! (?:oficina|padaria|farmacia|escola|igreja|clinica|salao|mercado|loja|acougue|portaria)\b)|assistente|gerente|advogad[oa]|medic[oa]|soldado|engenheir[oa])\b|\bnoss[oa] (?:especialista|atendente|gerente|equipe|central|tecnico)\b/,
+      /\b(?:aqui e|sou|falo|somos) (?:o |a )?(?!(?:entregador|carteiro|dentista|vizinh[oa]|porteiro|dono|dona|net[oa]|filh[oa]|amig[oa]) )(?:\w+ )?(?:d[aeo]s?(?! (?:\d+|oficina|padaria|farmacia|escola|igreja|clinica|salao|mercado|loja|acougue|portaria)\b)|assistente|gerente|advogad[oa]|medic[oa]|soldado|engenheir[oa])\b|\bnoss[oa] (?:especialista|atendente|gerente|equipe|central|tecnico)\b/,
   },
   {
     label: 'pagamento',
@@ -28,7 +28,7 @@ const CLUES: Array<{ label: string; pattern: RegExp }> = [
   {
     label: 'pressa ou ameaça',
     pattern:
-      /\b(?:agora|hoje|24 horas|ate as \d+h?|expirar?|cortar|evite|perde|cancelad[oa]|bloquead[oa]|violad[oa]|processo|urgente|multa|antes que|ultimo dia)\b/,
+      /\b(?:agora|(?:so|ainda|ate|e|desconto) hoje|hoje (?:mesmo|por)|24 horas|ate as \d+h?|expirar?|cortar|evite|perde|cancelad[oa]|bloquead[oa]|violad[oa]|processo|urgente|multa|antes que|ultimo dia)\b/,
   },
   {
     label: 'ordem para clicar, baixar ou chamar',
