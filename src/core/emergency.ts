@@ -65,6 +65,8 @@ const STOLEN_PHONE_PATTERNS = [
 ];
 
 const STOLEN_CARD_PATTERNS = [
+  /\b(?:deixei|emprestei|entreguei|dei)\b.{0,15}\bcartao\b.{0,60}\b(?:sacou|sacaram|gastou|gastaram|sumiu|tirou tudo)\b/,
+  /\btrocaram (?:o )?meu cartao\b/,
   /\bcompras?\b.{0,20}\bno meu cartao\b.{0,15}\b(?:nao (?:e|foi|sao) (?:minhas?|meu|eu)|(?:nao|nunca) (?:fiz|reconheco))\b/,
   /\bcompras? que (?:eu )?(?:nao|nunca) (?:fiz|reconheco|autorizei)\b/,
   /\b(?:pegou|levou|recolheu|buscou)\s+(?:o\s+)?meu\s+cartao\b/,
