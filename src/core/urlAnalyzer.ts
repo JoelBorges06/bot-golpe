@@ -45,14 +45,24 @@ const SUSPICIOUS_TLDS = new Set([
   'sbs',
   'lat',
   'lol',
+  'store',
+  'website',
+  'space',
+  'fun',
 ]);
+
+// Everyday words that also name an institution (recipe sites, water tanks, rescue groups)
+const AMBIGUOUS_TOKENS = new Set(['receita', 'caixa', 'zap', 'resgate', 'livelo', 'olx']);
+
+const LURE_WORDS =
+  /cpf|pix|bloque|regular|multa|taxa|resgat|atualiz|banco|senha|premio|prêmio|saque|cartao|cartão|pedagio|auxilio|beneficio|recadastr|seguranca|recurso|liberac|pagamento|oferta|promo|rastre|taxad|federal|consulta|pontos/;
 
 const BRAND_CHECKS: Array<{ brand: string; tokens: string[]; officialDomains: string[] }> = [
   { brand: 'Receita Federal / Gov.br', tokens: ['receita', 'govbr', 'gov-br', 'e-cac', 'ecac', 'cpf-', '-cpf', 'regulariza'], officialDomains: ['gov.br'] },
   { brand: 'INSS', tokens: ['inss', 'meuinss', 'meu-inss', 'provadevida'], officialDomains: ['gov.br'] },
   { brand: 'Caixa Econômica', tokens: ['caixa', 'fgts', 'bolsafamilia', 'caixatem'], officialDomains: ['caixa.gov.br', 'gov.br'] },
   { brand: 'Banco do Brasil', tokens: ['bancodobrasil', 'banco-do-brasil', 'ourocard', 'bb-'], officialDomains: ['bb.com.br'] },
-  { brand: 'Itaú', tokens: ['itau', 'itaú', 'personnalite'], officialDomains: ['itau.com.br'] },
+  { brand: 'Itaú', tokens: ['itau', 'itaú', 'personnalite'], officialDomains: ['itau.com.br', 'itaucard.com.br'] },
   { brand: 'Bradesco', tokens: ['bradesco'], officialDomains: ['bradesco.com.br'] },
   { brand: 'Santander', tokens: ['santander'], officialDomains: ['santander.com.br'] },
   { brand: 'Nubank', tokens: ['nubank', 'nuconta'], officialDomains: ['nubank.com.br', 'nu.com'] },
@@ -60,11 +70,19 @@ const BRAND_CHECKS: Array<{ brand: string; tokens: string[]; officialDomains: st
   { brand: 'Banco Central / Valores a Receber', tokens: ['bacen', 'bcb', 'valoresareceber', 'valores-a-receber', 'resgate'], officialDomains: ['bcb.gov.br'] },
   { brand: 'Serasa', tokens: ['serasa', 'limpanome'], officialDomains: ['serasa.com.br'] },
   { brand: 'Detran', tokens: ['detran', 'cnh-'], officialDomains: ['gov.br'] },
-  { brand: 'WhatsApp', tokens: ['whatsapp', 'zap'], officialDomains: ['whatsapp.com', 'wa.me'] },
+  { brand: 'WhatsApp', tokens: ['whatsapp', 'zap'], officialDomains: ['whatsapp.com', 'whatsapp.net', 'wa.me'] },
+  { brand: 'Netflix', tokens: ['netflix'], officialDomains: ['netflix.com'] },
+  { brand: 'Mercado Livre / Mercado Pago', tokens: ['mercadolivre', 'mercado-livre', 'mercadopago', 'mercado-pago'], officialDomains: ['mercadolivre.com.br', 'mercadolivre.com', 'mercadopago.com.br', 'mercadopago.com'] },
+  { brand: 'Shopee', tokens: ['shopee'], officialDomains: ['shopee.com.br', 'shopee.com'] },
+  { brand: 'Magazine Luiza', tokens: ['magalu', 'magazineluiza', 'magazine-luiza'], officialDomains: ['magazineluiza.com.br', 'magalu.com', 'magalu.com.br'] },
+  { brand: 'Livelo', tokens: ['livelo'], officialDomains: ['livelo.com.br'] },
+  { brand: 'OLX', tokens: ['olx'], officialDomains: ['olx.com.br', 'olx.com'] },
+  { brand: 'PicPay', tokens: ['picpay'], officialDomains: ['picpay.com', 'picpay.com.br'] },
+  { brand: 'PagBank / PagSeguro', tokens: ['pagbank', 'pagseguro'], officialDomains: ['pagbank.com.br', 'pagseguro.com.br', 'pagseguro.uol.com.br', 'pagseguro.com'] },
 ];
 
 const URL_REGEX =
-  /(?:https?:\/\/[^\s<>"{}|\\^`]+|www\.[^\s<>"{}|\\^`]+|\b[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:com\.br|gov\.br|org\.br|net\.br|com|net|org|xyz|top|click|site|online|buzz|icu|vip|shop|club|link|info|live|work|rest|support|tk|ml|ga|cf|gq|cfd|sbs|lat|lol|ly|co|gd|gy|at|cc|ai|me|io|br)(?:\/[^\s<>"{}|\\^`]*)?)/gi;
+  /(?:https?:\/\/[^\s<>"{}|\\^`]+|www\.[^\s<>"{}|\\^`]+|\b[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:com\.br|gov\.br|org\.br|net\.br|com|net|org|app|store|pro|dev|page|website|space|fun|tech|digital|cloud|xyz|top|click|site|online|buzz|icu|vip|shop|club|link|info|live|work|rest|support|tk|ml|ga|cf|gq|cfd|sbs|lat|lol|ly|co|gd|gy|at|cc|ai|me|io|br)(?![a-z0-9-]|\.[a-z0-9])(?:\/[^\s<>"{}|\\^`]*)?)/gi;
 
 const SAFE_COMMON_SUFFIXES = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'yahoo.com.br', 'uol.com.br', 'bol.com.br', 'icloud.com']);
 
@@ -77,6 +95,15 @@ function isIpHostname(hostname: string): boolean {
     return hostname.split('.').every((part) => Number(part) >= 0 && Number(part) <= 255);
   }
   return hostname.startsWith('[') && hostname.endsWith(']');
+}
+
+/** An ambiguous word only counts when the rest of the address also looks like bait. */
+function imitatesBrand(address: string, host: string, tokens: string[], suspiciousTld: boolean): boolean {
+  return tokens.some((token) => {
+    if (!address.includes(token)) return false;
+    if (!AMBIGUOUS_TOKENS.has(token)) return true;
+    return suspiciousTld || LURE_WORDS.test(host.replace(token, ' ')) || !/\.(?:br|com|org|net)$/.test(host);
+  });
 }
 
 function isDomainOfficial(hostname: string, officialDomains: string[]): boolean {
@@ -142,14 +169,14 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
     const fullCheck = `${hostWithoutWww}${pathname}`;
     for (const check of BRAND_CHECKS) {
       if (isDomainOfficial(hostWithoutWww, check.officialDomains)) continue;
-      if (check.tokens.some((token) => hostWithoutWww.includes(token))) {
+      if (imitatesBrand(hostWithoutWww, hostWithoutWww, check.tokens, Boolean(suspiciousTld))) {
         impersonatedBrand = check.brand;
         break;
       }
       // Check path-only impersonation combined with suspicious domain hints
       if (
         (suspiciousTld || isShortener || isIpAddress || isHttpOnly || hostWithoutWww.includes('-')) &&
-        check.tokens.some((token) => fullCheck.includes(token))
+        imitatesBrand(fullCheck, hostWithoutWww, check.tokens, Boolean(suspiciousTld))
       ) {
         impersonatedBrand = check.brand;
         break;
@@ -205,9 +232,15 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
     reasons.push('O link usa conexão antiga sem proteção (http em vez de https).');
   }
 
-  if (!isOfficial && !impersonatedBrand && hostWithoutWww.includes('-') && /cpf|pix|bloque|regular|multa|taxa|resgat|atualiz|banco|senha|premio|prêmio|saque|cartao|cartão/.test(hostWithoutWww)) {
+  if (
+    !isOfficial &&
+    !impersonatedBrand &&
+    LURE_WORDS.test(hostWithoutWww) &&
+    ((hostWithoutWww.includes('-') && /cpf|pix|bloque|regular|multa|taxa|resgat|atualiz|banco|senha|premio|prêmio|saque|cartao|cartão|pedagio|auxilio/.test(hostWithoutWww)) ||
+      !/\.(?:br|com|org|net)$/.test(hostWithoutWww))
+  ) {
     riskPoints += 35;
-    reasons.push('O endereço mistura palavras de cobrança, bloqueio ou prêmio com hífens.');
+    reasons.push('O endereço usa palavras de cobrança, bloqueio ou prêmio, mas não é de um órgão ou empresa conhecida.');
   }
 
   // Never penalize official domains unless somehow they use http-only with warning
