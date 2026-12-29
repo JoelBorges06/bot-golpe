@@ -3,6 +3,7 @@
   "short_name": "É Golpe?",
   "description": "Ajuda idosos e famílias a identificar mensagens, links, áudios, Pix e boletos suspeitos com calma e segurança.",
   "lang": "pt-BR",
+  "id": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3f6f4",
@@ -16,12 +17,19 @@
     }
   ],
   "share_target": {
-    "action": "/",
-    "method": "GET",
+    "action": "/compartilhar",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        {
+          "name": "arquivo",
+          "accept": ["image/png", "image/jpeg", "image/webp", "audio/*"]
+        }
+      ]
     }
   }
 }

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-  <title>É Golpe? — Simulador do Bot do WhatsApp</title>
+  <title>É Golpe? — Confira antes de clicar ou pagar</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -16,9 +16,10 @@
         <div class="brand-badge" aria-hidden="true">🛡️</div>
         <div>
           <h1>É Golpe?</h1>
-          <p class="subtitle">Simulador do bot do WhatsApp para testar mensagens, links e prints</p>
+          <p class="subtitle">Confira mensagens, e-mails, links e prints antes de clicar ou pagar</p>
         </div>
       </div>
+      <button type="button" class="share-btn hidden" id="installBtn">📲 Instalar no celular</button>
       <div class="status-pill" id="statusPill" role="status">
         <span class="dot" aria-hidden="true"></span>
         <span id="statusText">Carregando status...</span>
@@ -100,6 +101,7 @@
             <li><code>GET/POST /webhook/meta</code><span>Meta Cloud API</span></li>
             <li><code>POST /webhook/evolution</code><span>Evolution API v2</span></li>
             <li><code>POST /webhook/twilio</code><span>Twilio WhatsApp</span></li>
+            <li><code>POST /webhook/email</code><span>E-mail encaminhado</span></li>
             <li><code>POST /api/analyze</code><span>API direta</span></li>
           </ul>
           <p class="safety-note">

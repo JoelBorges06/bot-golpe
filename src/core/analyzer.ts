@@ -175,6 +175,8 @@ export async function analyzeMessage(
   );
   const localSignals = rawText ? runHeuristicAnalysis(rawText, urls) : [];
 
+  localSignals.push(...(input.extraSignals ?? []));
+
   for (const p of paymentFindings) {
     if (p.riskPoints > 0 && p.warnings.length > 0) {
       localSignals.push({
@@ -224,7 +226,9 @@ export async function analyzeMessage(
     }
   }
 
-  const incomplete = engine === 'ai_fallback';
+  // A caption alone says nothing about a photo or audio that nobody could read
+  const unreadMedia = (hasImage || hasAudio) && Boolean(rawText) && !aiResult;
+  const incomplete = engine === 'ai_fallback' || unreadMedia;
 
   // Step 4: If AI transcribed text from an image or audio, run local URL + heuristic checks on the transcript too!
   let combinedTextForMatching = privacy.sanitizedText;

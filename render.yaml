@@ -23,5 +23,7 @@ services:
         sync: false
       - key: META_APP_SECRET
         sync: false
+      - key: EMAIL_WEBHOOK_SECRET
+        generateValue: true
       - key: ADMIN_API_TOKEN
         generateValue: true

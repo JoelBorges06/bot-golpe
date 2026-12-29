@@ -69,6 +69,8 @@ export interface AnalysisInput {
   isForwarded?: boolean;
   /** Skip calling Gemini even if configured (useful for tests or offline mode) */
   skipAI?: boolean;
+  /** Signals the channel already found, such as a forged e-mail sender */
+  extraSignals?: RiskSignal[];
 }
 
 export interface PrivacyReport {
@@ -119,7 +121,7 @@ export interface AnalysisResult {
   audioTranscription?: string;
   usedAI: boolean;
   engine: 'hybrid' | 'local' | 'ai_fallback';
-  /** True when the AI was configured but failed, so subtle scams may have been missed */
+  /** True when the AI failed or a photo/audio was not read, so scams may have been missed */
   incomplete?: boolean;
   /** Plain, accessible WhatsApp message ready to send */
   formattedMessage: string;

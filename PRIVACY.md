@@ -17,6 +17,7 @@ O **É Golpe?** é um projeto pessoal, acadêmico e educacional criado para ajud
 - O conteúdo é processado apenas em memória durante a análise e descartado em seguida.
 - Para evitar envios duplicados e abuso técnico, são mantidos temporariamente em memória apenas IDs técnicos de mensagem e contadores de frequência.
 - Se você enviar **ALERTAS**, guardamos o identificador da sua conversa (que pode ser o seu número), o provedor e a data de inscrição para mandar os avisos. Envie **PARAR** para sair da lista.
+- E-mails encaminhados para o bot chegam a uma conta Gmail do projeto. Depois da resposta, vão para a lixeira, que o Gmail apaga em até 30 dias. O bot **não lê a sua caixa de entrada**, só o que você encaminha.
 
 ## 4. Serviços de terceiros
 - Quando você utiliza o bot pelo WhatsApp, a entrega das mensagens passa pela plataforma do provedor configurado (Meta WhatsApp Cloud API, Evolution API ou Twilio), sujeita às respectivas políticas de privacidade.

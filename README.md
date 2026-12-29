@@ -51,7 +51,8 @@ flowchart LR
   - Persistência opcional dos inscritos em arquivo JSON via `ALERT_SUBSCRIBERS_FILE` (guarda identificador técnico, provedor e data de inscrição — nunca mensagens ou fotos).
 - **PWA instalável + Compartilhamento rápido no celular (Android)**
   - Instalável na tela inicial (`manifest.webmanifest` + `sw.js`).
-  - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador ou outros apps para enviar um texto/link suspeito direto ao **É Golpe?** em 1 toque — sem violar privacidade nem ler o celular escondido.
+  - Suporta **Web Share Target**: permite usar o botão *Compartilhar* de SMS, navegador, galeria ou outros apps para enviar texto, link, **print** ou áudio direto ao **É Golpe?** — sem violar privacidade nem ler o celular escondido.
+- **Canal de e-mail**: a pessoa encaminha o e-mail suspeito para o endereço do bot e recebe a resposta. O bot confere o remetente, os links escondidos e os tipos de anexo. Veja [como ligar](./integrations/email/README.md).
 - **3 provedores de WhatsApp prontos**
   - **Meta WhatsApp Cloud API** *(recomendado)*: `GET` e `POST /webhook/meta`
   - **Evolution API v2**: `POST /webhook/evolution`

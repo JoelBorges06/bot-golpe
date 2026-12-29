@@ -334,17 +334,50 @@ async function loadWelcome() {
 }
 
 void loadStatus();
-void loadWelcome().then(() => {
-  // Suporte ao Web Share Target (Android/PWA): permite compartilhar texto/link direto de outro app
-  const params = new URLSearchParams(window.location.search);
-  const sharedParts = [params.get('title'), params.get('text'), params.get('url')]
-    .map((v) => (v ? v.trim() : ''))
-    .filter(Boolean);
-  if (sharedParts.length > 0) {
-    const combined = Array.from(new Set(sharedParts)).join('\n');
-    window.history.replaceState({}, '', '/');
-    void submitAnalysis(combined, null);
+// Lê e apaga o que o celular enviou pelo botão Compartilhar (ver sw.js)
+async function takeShared() {
+  const cache = await caches.open('compartilhado');
+  const text = await cache.match('/compartilhado/texto');
+  const saved = await cache.match('/compartilhado/arquivo');
+  const result = { text: text ? await text.text() : '', file: null };
+  if (saved) {
+    const blob = await saved.blob();
+    const name = decodeURIComponent(saved.headers.get('x-nome') || 'arquivo');
+    result.file = new File([blob], name, { type: saved.headers.get('content-type') || blob.type });
   }
+  await caches.delete('compartilhado');
+  return result;
+}
+
+void loadWelcome().then(async () => {
+  const shared = new URLSearchParams(window.location.search).get('compartilhar');
+  if (!shared) return;
+  window.history.replaceState({}, '', '/');
+  try {
+    const { text, file } = shared === '1' ? await takeShared() : { text: '', file: null };
+    if (text || file) {
+      await submitAnalysis(text, file);
+      return;
+    }
+  } catch {
+    // Mostra a orientação abaixo
+  }
+  appendBotMessage('Não consegui receber o que você compartilhou. Tente de novo ou cole a mensagem aqui.');
+});
+
+// Botão de instalação: aparece quando o celular permite instalar o aplicativo
+const installBtn = document.getElementById('installBtn');
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installBtn.classList.remove('hidden');
+});
+installBtn.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  await installPrompt.prompt();
+  installPrompt = null;
+  installBtn.classList.add('hidden');
 });
 
 if ('serviceWorker' in navigator) {

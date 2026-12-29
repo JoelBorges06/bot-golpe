@@ -8,6 +8,7 @@ import { AlertSubscriptionStore } from './bot/subscriptionStore.js';
 import { config, type AppConfig } from './config.js';
 import { formatAlertMessage, getTipOfDay, WEEKLY_SCAM_ALERTS } from './core/alerts.js';
 import { analyzeMessage } from './core/analyzer.js';
+import { analyzeEmail, emailSchema } from './core/email.js';
 import { detectEmergency, formatEmergencyMessage } from './core/emergency.js';
 import { formatWelcomeMessage } from './core/formatter.js';
 import { EvolutionWhatsAppAdapter } from './providers/evolution.js';
@@ -68,14 +69,15 @@ export function createApp(appConfig: AppConfig = config) {
   const rateLimiter = new SimpleRateLimiter(15, 60 * 1000);
   const subscriptionStore = new AlertSubscriptionStore(appConfig.ALERT_SUBSCRIBERS_FILE);
 
+  function matchesSecret(provided: string, secret: string): boolean {
+    const a = Buffer.from(provided.trim());
+    const b = Buffer.from(secret.trim());
+    return b.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+
   function isAdminAuthorized(authHeader: string | undefined): boolean {
-    const token = appConfig.ADMIN_API_TOKEN.trim();
-    if (!token || !authHeader?.startsWith('Bearer ')) return false;
-    const provided = authHeader.slice('Bearer '.length).trim();
-    const a = Buffer.from(provided);
-    const b = Buffer.from(token);
-    if (a.length !== b.length) return false;
-    return crypto.timingSafeEqual(a, b);
+    if (!authHeader?.startsWith('Bearer ')) return false;
+    return matchesSecret(authHeader.slice('Bearer '.length), appConfig.ADMIN_API_TOKEN);
   }
 
   const upload = multer({
@@ -122,7 +124,9 @@ export function createApp(appConfig: AppConfig = config) {
         meta: '/webhook/meta',
         evolution: '/webhook/evolution',
         twilio: '/webhook/twilio',
+        email: '/webhook/email',
       },
+      emailEnabled: Boolean(appConfig.EMAIL_WEBHOOK_SECRET.trim()),
     });
   });
 
@@ -433,6 +437,42 @@ export function createApp(appConfig: AppConfig = config) {
           )
         );
     }
+  });
+
+  // ------------------------------------------------------------------
+  // Webhook 4: e-mails forwarded to the bot (integrations/email)
+  // ------------------------------------------------------------------
+  app.post('/webhook/email', async (req: Request, res: Response) => {
+    if (!appConfig.EMAIL_WEBHOOK_SECRET.trim()) {
+      res.status(503).json({ error: 'EMAIL_WEBHOOK_SECRET não configurado no servidor.' });
+      return;
+    }
+    if (!matchesSecret(req.header('x-webhook-secret') ?? '', appConfig.EMAIL_WEBHOOK_SECRET)) {
+      res.status(401).json({ error: 'Segredo do webhook inválido.' });
+      return;
+    }
+    const email = emailSchema.safeParse(req.body);
+    if (!email.success) {
+      res.status(400).json({ error: 'E-mail em formato inválido.' });
+      return;
+    }
+    if (!rateLimiter.allow(`email:${email.data.from.toLowerCase()}`)) {
+      res.status(429).json({ error: 'Muitos e-mails em sequência.' });
+      return;
+    }
+    try {
+      const { analysis, ...reply } = await analyzeEmail(email.data, { geminiConfig });
+      trackAI(analysis);
+      res.json({ ...reply, riskLevel: analysis?.riskLevel });
+    } catch (err) {
+      console.error('[webhook/email] erro ao analisar:', err instanceof Error ? err.message : String(err));
+      res.status(500).json({ error: 'Não foi possível concluir a análise agora.' });
+    }
+  });
+
+  // Android "Compartilhar" is handled by the service worker. This only runs if it is not active yet.
+  app.post('/compartilhar', (_req: Request, res: Response) => {
+    res.redirect(303, '/?compartilhar=falhou');
   });
 
   // Multer / generic error handler

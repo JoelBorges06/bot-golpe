@@ -160,7 +160,8 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
     if (
       /\.(gov|com)\.br\./.test(hostWithoutWww) ||
       /^gov\.br\./.test(hostWithoutWww) ||
-      hostWithoutWww.split('.').length >= 4
+      // Newsletters and stores commonly use one or two subdomains
+      tldParts.length - (/\.(?:com|gov|org|net|edu|jus|leg)\.br$/.test(hostWithoutWww) ? 3 : 2) >= 3
     ) {
       suspiciousSubdomainTrick = true;
     }
