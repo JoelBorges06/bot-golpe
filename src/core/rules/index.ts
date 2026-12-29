@@ -30,6 +30,19 @@ import { accountConfirmationLink } from './accountConfirmationLink.js';
 import { socialPageLockout } from './socialPageLockout.js';
 import { cryptoPaymentRequest } from './cryptoPaymentRequest.js';
 import { videoBlackmail } from './videoBlackmail.js';
+import { personalMoneyRequest } from './personalMoneyRequest.js';
+import { familyEmergencyMoney } from './familyEmergencyMoney.js';
+import { kidnapThreat } from './kidnapThreat.js';
+import { romanceMoney } from './romanceMoney.js';
+import { identityPhotoRequest } from './identityPhotoRequest.js';
+import { loanReturn } from './loanReturn.js';
+import { guaranteedProfit } from './guaranteedProfit.js';
+import { fakeTechSupport } from './fakeTechSupport.js';
+import { utilityCutoff } from './utilityCutoff.js';
+import { advanceDeposit } from './advanceDeposit.js';
+import { giftCardRequest } from './giftCardRequest.js';
+import { cashMachineGuidance } from './cashMachineGuidance.js';
+import { riskyRequest } from './riskyRequest.js';
 
 export interface HeuristicRule {
   code: string;
@@ -73,4 +86,17 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   socialPageLockout,
   cryptoPaymentRequest,
   videoBlackmail,
+  personalMoneyRequest,
+  familyEmergencyMoney,
+  kidnapThreat,
+  romanceMoney,
+  identityPhotoRequest,
+  loanReturn,
+  guaranteedProfit,
+  fakeTechSupport,
+  utilityCutoff,
+  advanceDeposit,
+  giftCardRequest,
+  cashMachineGuidance,
+  riskyRequest,
 ];

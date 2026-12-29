@@ -34,6 +34,19 @@ const examples = [
   ["gov_cpf_inss_lure", "CPF irregular, regularize agora.", "O aplicativo Meu INSS está funcionando."],
   ["click_link_call_to_action", "Confira no link.", "Confira o extrato no banco."],
   ["secrecy_isolation", "Mantenha sigilo sobre a operação.", "Converse com a família."],
+  ["personal_money_request", "Você consegue me emprestar 300 reais?", "Emprestei 300 reais ao meu irmão ontem."],
+  ["family_emergency_money", "Seu neto está no hospital, faça um Pix para o remédio.", "Seu neto já saiu do hospital."],
+  ["kidnap_threat", "Estamos com seu filho, não chame a polícia.", "Estamos com seu filho no parque."],
+  ["romance_money", "Meu amor, preciso de dinheiro para o visto.", "Meu amor, já comprei a passagem."],
+  ["identity_photo_request", "Mande uma foto do RG para liberar.", "Nunca mande foto do RG."],
+  ["loan_return", "O empréstimo caiu por engano, devolva por este Pix.", "O empréstimo foi quitado."],
+  ["guaranteed_profit", "Aplique hoje com lucro garantido.", "Não existe lucro garantido."],
+  ["fake_tech_support", "Seu celular está com vírus, ligue para o suporte.", "O técnico tirou o vírus do celular."],
+  ["utility_cutoff", "Sua luz será cortada hoje, pague agora.", "A luz será desligada amanhã para manutenção."],
+  ["advance_deposit", "Alugo casa na praia, deposite 30% para reservar.", "Alugo casa na praia, venha visitar."],
+  ["gift_card_request", "Compre um gift card e me mande o código.", "Ganhei um gift card de aniversário."],
+  ["risky_request", "Garanta seu benefício neste link.", "Não clique no link recebido."],
+  ["cash_machine_guidance", "Vá ao caixa eletrônico e siga minhas instruções.", "O caixa eletrônico está quebrado."],
 ];
 
 it('has unique rule codes and a pair of examples for each rule', () => {

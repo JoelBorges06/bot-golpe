@@ -116,6 +116,19 @@ docker run -p 3000:3000 --env-file .env bot-golpe
 
 Execute `npm run test:corpus` para analisar os 207 trechos públicos em português, sem IA nem acesso aos links. Cada registro em `tests/corpus/` contém o texto e a URL da fonte. A base reúne 97 trechos suspeitos e 110 legítimos, com rótulos manuais. Há recortes, dados ocultos, relatos indiretos e variações de campanhas semelhantes. Os relatos não comprovam fraude.
 
+#### Mensagens fictícias para idosos
+
+`tests/cases/` reúne mensagens escritas para o projeto e três amostras fictícias geradas por IA. Cada amostra foi medida só com as regras locais antes de qualquer ajuste feito a partir dela.
+
+| Primeira medição | Amostra 1 (regras antigas) | Amostra 2 | Amostra 3 |
+| --- | ---: | ---: | ---: |
+| Golpes com alerta | 20/40 | 18/30 | 20/30 |
+| Mensagens legítimas sem alerta | 40/40 | 30/30 | 30/30 |
+| Pedidos de socorro reconhecidos | 3/20 | 10/20 | 15/20 |
+| Relatos comuns sem falso socorro | 20/20 | 17/20 | 19/20 |
+
+As regras sozinhas ainda deixam passar cerca de um terço dos golpes inéditos, por isso a IA é recomendada. Os casos não detectados ficam listados em `tests/cases/geradas.json`. São textos fictícios e não medem o desempenho com mensagens reais.
+
 #### Quarta rodada
 
 A [amostra registrada antes dos ajustes](https://github.com/JoelBorges06/bot-golpe/commit/7dfad8b) contém 16 trechos suspeitos e 16 legítimos. O primeiro teste usou o motor de `2a276d3`, com risco médio ou alto contando como alerta. A verificação de duplicatas comparou texto normalizado e domínio com caminho da página. Há variações de campanhas semelhantes em fontes diferentes.

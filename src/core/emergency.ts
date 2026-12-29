@@ -1,4 +1,4 @@
-export type EmergencyType = 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'general';
+export type EmergencyType = 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
 
 export interface EmergencyDetection {
   type: EmergencyType;
@@ -13,34 +13,100 @@ function normalize(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-const PAID_PATTERNS = [
-  /\b(ja|eu)\s+(fiz|mandei|enviei|paguei|transferi|depositei)\b.{0,30}\b(pix|dinheiro|valor|boleto|taxa|transferencia|pagamento|cartao)\b/,
-  /\b(cai\s+no\s+golpe|caí\s+no\s+golpe|fui\s+engana[do|da]|levei\s+um\s+golpe|me\s+roubaram|perdi\s+(o\s+)?dinheiro)\b/,
-  /\b(paguei\s+e\s+agora|fiz\s+o\s+pix\s+e\s+agora|mandei\s+dinheiro\s+e\s+agora)\b/,
+// The person says outright that a scam or theft already happened.
+const VICTIM_PATTERNS = [
+  /(?<!nao |nunca )\b(?:cai|caimos)\s+(?:em|no|num|nesse|neste)\s+(?:um\s+)?golpe\b/,
+  /\b(?:levei|sofri|tomei)\s+(?:um\s+)?golpe\b/,
+  /(?<!nao |nunca )\bfui\s+(?:enganad[oa]|roubad[oa]|furtad[oa]|lesad[oa]|vitima)\b/,
+  /\b(?:limparam|estouraram|esvaziaram)\b.{0,20}\b(?:minha|meu)\s+(?:conta|poupanca|cartao|limite)\b/,
+  /(?<!nao |nunca )\bcai\s+na\s+(?:conversa|labia)\b/,
+  /\bfizeram\s+(?:um\s+)?(?:emprestimos?|compras|pix|saques?)\b.{0,25}\b(?:minha|meu)\b/,
+  /\b(?:tiraram|levaram|roubaram)\s+(?:todo\s+)?(?:o\s+)?meu\s+dinheiro\b/,
+  /\bmeu\s+cartao\s+foi\s+(?:clonado|usado)\b/,
+  /\bminha\s+conta\s+(?:esta|ta|foi|ficou)\s+(?:zerada|esvaziada|limpa)\b/,
+  /\bbloquearam\s+(?:o\s+)?meu\s+acesso\b/,
+  /\b(?:pegou|levou|roubou)\s+(?:o\s+)?meu\s+(?:celular|cartao)\b/,
+  /\b(?:me\s+(?:roubaram|enganaram)|perdi\s+(?:(?:o|meu|todo)\s+)*dinheiro)\b/,
+  /\b(?:tiraram|sacaram|roubaram|levaram|sumiu|sumiram)\b.{0,30}\b(?:da|na)\s+minha\s+(?:conta|poupanca|aposentadoria)\b/,
 ];
 
+const HACKED_PATTERNS = [
+  /\b(?:clonaram|invadiram|hackearam|roubaram|tomaram|entraram)\s+(?:o\s+|a\s+|no\s+|na\s+)?(?:meu|minha)\s+(?:whatsapp|whats|zap|conta|instagram|facebook|e-?mail)\b/,
+  /\b(?:meu|minha)\s+(?:whatsapp|whats|zap|conta|instagram|facebook|e-?mail)\s+(?:foi|esta|ta)\s+(?:clonad[oa]|invadid[oa]|hackead[oa])\b/,
+];
+
+// "Ligaram dizendo que clonaram meu cartão" reports a claim, not a fact.
+const REPORTED_HACK =
+  /\b(?:dizendo|disse|disseram|falou|falaram|avisou|avisando) que (?:o |a )?(?:clonaram|invadiram|hackearam|roubaram|meu|minha)\b/;
+
+const PAID = '(?:fiz|acabei\\s+de\\s+(?:fazer|pagar|mandar|transferir)|acabei\\s+(?:fazendo|pagando|mandando|transferindo)|mandei|enviei|paguei|transferi|depositei)';
+const MONEY = '(?:pix|dinheiro|valor|boleto|taxa|transferencia|pagamento|cartao|reais)';
+const PAID_PATTERNS = [
+  new RegExp(`\\b(?:ja|eu)\\s+${PAID}\\b.{0,30}\\b${MONEY}\\b`),
+  /\b(?:paguei|fiz\s+o\s+pix|mandei\s+(?:o\s+)?dinheiro)\s+e\s+agora\b/,
+];
+const PAID_WITH_REGRET = new RegExp(`\\b${PAID}\\b.{0,45}\\b${MONEY}\\b`);
+
 const SHARED_SECRET_PATTERNS = [
-  /\b(ja|eu)\s+(passei|mandei|enviei|dei|informei|digitei)\b.{0,35}\b(senha|codigo|token|sms|cartao|cvv|dados|cpf|selfie|foto\s+do\s+documento)\b/,
-  /\b(entreguei\s+(o\s+|meu\s+)?cartao|dei\s+meu\s+cartao.{0,20}motoboy)\b/,
+  /\b(?:passei|mandei|enviei|dei|informei|digitei|falei|disse|coloquei|entreguei|confirmei|acabei\s+de\s+(?:passar|mandar|enviar|dar|informar|falar)|acabei\s+(?:passando(?:\s+tod[oa]s)?|mandando|enviando|dando|informando|falando|confirmando))\b.{0,35}\b(?:senhas?|codigos?|token|cvv|meus\s+(?:dados|documentos)|dados\s+(?:bancarios|pessoais|do\s+(?:meu\s+)?cartao)|cpf|selfie|foto\s+d[oa]\s+(?:meu\s+|minha\s+)?(?:documento|cartao|rg|identidade|rosto))\b/,
+  /\b(?:ja|eu)\s+(?:passei|mandei|enviei|dei|informei|digitei)\b.{0,35}\b(?:sms|cartao)\b(?!\s+de\s+(?:natal|aniversario|visita))/,
+  /\b(?:entreguei\s+(?:o\s+|meu\s+)?cartao|dei\s+meu\s+cartao.{0,20}motoboy)\b/,
 ];
 
 const INSTALLED_APP_PATTERNS = [
-  /\b(ja|eu)\s+(instalei|baixei|abri|compartilhei)\b.{0,35}\b(app|aplicativo|anydesk|teamviewer|apk|tela)\b/,
+  /\b(?:instalei|baixei|abri|compartilhei)\b.{0,35}\b(?:app|aplicativo|programa|anydesk|teamviewer|rustdesk|apk|tela)\b/,
+  /\bdeixei\b.{0,20}\b(?:mexer|mexerem|acessar|acessarem|entrar|entrarem|controlar)\b.{0,20}\b(?:celular|computador|telefone)\b/,
 ];
 
 const CLICKED_PATTERNS = [
-  /\b(ja|eu)\s+(cliquei|acessei|entrei|preenchi|cadastrei)\b.{0,35}\b(link|site|pagina|formulario|endereco)\b/,
-  /\b(cliquei\s+sem\s+querer|entrei\s+no\s+link\s+suspeito|o\s+que\s+faco\s+agora\s+que\s+cliquei)\b/,
+  /\b(?:cliquei|entrei|abri|acessei|toquei)\b.{0,35}\blink\b/,
+  /\b(?:ja|eu)\s+(?:cliquei|acessei|entrei|preenchi|cadastrei)\b.{0,35}\b(?:site|pagina|formulario|endereco)\b/,
+  /\bcliquei\s+sem\s+querer\b/,
 ];
 
 const GENERAL_HELP_PATTERNS = [
-  /\b(acho\s+que\s+cai|sera\s+que\s+cai|fui\s+vitima|me\s+ajuda\s+cai|socorro\s+golpe)\b/,
+  /\b(?:acho\s+que\s+cai|sera\s+que\s+cai|me\s+ajuda\s+cai|socorro\s+golpe)\b/,
 ];
+
+const REGRET =
+  /\b(?:golpes?|golpistas?|bandidos?|ladrao|virus|ladroes|fraude|mentira|fals[oa]s?|suspeit[oa]s?|estranh[oa]s?|desconhecid[oa]s?|sumiu|sumiram|me bloqueou|bloquearam|arrependid[oa]|socorro|me ajuda|me acode|saiu do ar|meu deus|desesperad[oa]|desconfi\w+|nao (?:chegou|existe|era))\b/;
+
+// Everyday payments, forms and downloads told in the first person.
+const ROUTINE =
+  /\b(?:escola|faculdade|condominio|aluguel|mensalidade|clube|academia|igreja|farmacia|mercado|padaria|consulta|conta de (?:luz|agua|gas|telefone|internet)|fatura|comprovante|tudo certo|deu certo|tranquil[oa]|obrigad[oa]|loj(?:a|inha) (?:oficial|de aplicativos)|play store|app store|reuniao|site oficial|portal|prefeitura|(?:app|aplicativo) do (?:meu |novo )?banco|receita|ontem|me[ui] (?:filh[oa]|net[oa]) me mandou)\b/;
+
+// A forwarded message talks to its reader. The scam analysis must handle it.
+const ADDRESSED_TO_READER = [
+  /\b(?:me|nos) (?:pass[ae]|mand[ae]|envi[ae]|fal[ae]|dig[ae]|devolv[ae]|confirm[ae])\b/,
+  /\b(?:devolv[ae]|devolver|clique|acesse|responda|(?:pra|para) (?:voce|vc|(?:o|a) senhora?)|te (?:mandei|enviei|passei)|(?:seu|teu) (?:celular|numero|whatsapp|e-?mail))\b/,
+];
+const RELATIVE_ASKING =
+  /^\W*(?:(?:oi|ola|bom dia|boa tarde|boa noite)\W+)?(?:mae|pai|vo|vovo|avo|tia|tio|filh[oa])\b.{0,200}\b(?:numero|preciso|precisando|manda|mande|pix|empresta|consegue|paga|pagar)\b/;
 
 export function detectEmergency(text: string): EmergencyDetection | null {
   const norm = normalize(text);
+  if (RELATIVE_ASKING.test(norm)) return null;
 
-  if (PAID_PATTERNS.some((r) => r.test(norm))) {
+  const matches = (patterns: RegExp[]) => patterns.some((r) => r.test(norm));
+  const isVictim = matches(VICTIM_PATTERNS);
+  const regrets = isVictim || REGRET.test(norm);
+  const mayBeOwnAction = isVictim || (!matches(ADDRESSED_TO_READER) && (regrets || !ROUTINE.test(norm)));
+
+  if (matches(HACKED_PATTERNS) && !REPORTED_HACK.test(norm)) {
+    return {
+      type: 'hacked_account',
+      label: 'Conta ou WhatsApp invadido',
+      steps: [
+        'Se foi o *WhatsApp*: abra o aplicativo, digite o seu número e confirme com o código que chegar por SMS. Isso desconecta o invasor. *Não passe esse código a ninguém*.',
+        'Se foi a *conta do banco*: ligue agora para o número atrás do cartão e peça o bloqueio da conta e do cartão.',
+        'Avise a família e os amigos *por ligação* para não enviarem dinheiro a quem pedir em seu nome.',
+        'Troque a senha do e-mail e registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado.',
+      ],
+    };
+  }
+
+  const paid = isVictim || (mayBeOwnAction && (matches(PAID_PATTERNS) || (regrets && PAID_WITH_REGRET.test(norm))));
+  if (paid) {
     return {
       type: 'paid',
       label: 'Possível pagamento ou Pix já realizado',
@@ -53,7 +119,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (SHARED_SECRET_PATTERNS.some((r) => r.test(norm))) {
+  if (mayBeOwnAction && matches(SHARED_SECRET_PATTERNS)) {
     return {
       type: 'shared_secret',
       label: 'Senha, código ou cartão já informado',
@@ -66,7 +132,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (INSTALLED_APP_PATTERNS.some((r) => r.test(norm))) {
+  if (mayBeOwnAction && matches(INSTALLED_APP_PATTERNS)) {
     return {
       type: 'installed_app',
       label: 'Aplicativo suspeito instalado ou tela compartilhada',
@@ -79,7 +145,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (CLICKED_PATTERNS.some((r) => r.test(norm))) {
+  if (mayBeOwnAction && matches(CLICKED_PATTERNS)) {
     return {
       type: 'clicked',
       label: 'Link suspeito clicado',
@@ -92,7 +158,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (GENERAL_HELP_PATTERNS.some((r) => r.test(norm))) {
+  if (matches(GENERAL_HELP_PATTERNS)) {
     return {
       type: 'general',
       label: 'Pedido de ajuda após possível golpe',

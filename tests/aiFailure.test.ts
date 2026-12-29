@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { analyzeMessage } from '../src/core/analyzer.js';
 
 const SUBTLE_SCAM =
-  'Oi dona Maria, sou o rapaz da igreja. A senhora consegue me emprestar 800 reais até amanhã?';
+  'Oi, dona Maria! Lembra de mim? Conheci seu marido no trabalho. Podemos conversar hoje à noite?';
 const overloaded = () => Object.assign(new Error('high demand'), { status: 503 });
 const aiAnswer = {
   riskLevel: 'high' as const,

@@ -1,0 +1,30 @@
+import { expect, it } from 'vitest';
+import { analyzeMessage } from '../src/core/analyzer.js';
+import { detectEmergency } from '../src/core/emergency.js';
+import own from './cases/idosos.json';
+import generated from './cases/geradas.json';
+
+// "naoDetectadas" lista, no mesmo arquivo, os casos que as regras locais ainda perdem.
+const cases = { ...own, geradas: generated.regressao };
+
+// Mensagens escritas para o projeto. Os dois grupos orientaram as regras e agora servem para regressão.
+for (const [name, group] of Object.entries(cases)) {
+  it(`protects older adults in the ${name} cases`, async () => {
+    const errors: string[] = [];
+    for (const kind of ['golpes', 'legitimas'] as const) {
+      for (const text of group[kind]) {
+        const { riskLevel, signals } = await analyzeMessage({ text, skipAI: true });
+        const alert = riskLevel === 'high' || riskLevel === 'medium';
+        if (alert !== (kind === 'golpes')) {
+          errors.push(`${kind} ${riskLevel} [${signals.map((s) => s.code).join(', ')}] ${text}`);
+        }
+      }
+    }
+    for (const kind of ['emergencias', 'naoEmergencias'] as const) {
+      for (const text of group[kind]) {
+        if (Boolean(detectEmergency(text)) !== (kind === 'emergencias')) errors.push(`${kind}: ${text}`);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}

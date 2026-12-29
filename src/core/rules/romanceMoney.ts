@@ -1,0 +1,13 @@
+import type { HeuristicRule } from './index.js';
+
+export const romanceMoney: HeuristicRule = {
+  code: 'romance_money',
+  category: 'social_engineering',
+  severity: 'high',
+  weight: 46,
+  title: 'Romance ou amizade à distância com pedido de dinheiro',
+  explanation: 'Desconfie de quem você nunca encontrou pessoalmente e pede dinheiro para viagem, visto ou presente. Converse com um familiar antes de enviar qualquer valor.',
+  patterns: [
+    /^(?=.*\b(?:meu amor|amor|querid[oa]|casar com voce|te conhecer|conhecer voce|militar)\b)(?=.*\b(?:visto|passagem|aeroporto|alfandega|encomenda|conta (?:esta |foi )?bloqueada|em missao)\b)(?=.*\b(?:pagar|pague|dinheiro|valor|reais|dolares|taxa)\b)/,
+  ],
+};
