@@ -69,6 +69,13 @@ export function createApp(appConfig: AppConfig = config) {
   const rateLimiter = new SimpleRateLimiter(15, 60 * 1000);
   const subscriptionStore = new AlertSubscriptionStore(appConfig.ALERT_SUBSCRIBERS_FILE);
 
+  // Behind Render every visitor shares the proxy address, so one person could use up
+  // everyone's limit. Cloudflare, in front of Render, sets this header; it only affects limits.
+  function clientAddress(req: Request): string {
+    const forwarded = process.env.RENDER ? req.header('cf-connecting-ip') : undefined;
+    return forwarded || req.ip || 'local';
+  }
+
   function matchesSecret(provided: string, secret: string): boolean {
     const a = Buffer.from(provided.trim());
     const b = Buffer.from(secret.trim());
@@ -138,7 +145,7 @@ export function createApp(appConfig: AppConfig = config) {
       { name: 'audio', maxCount: 1 },
     ]),
     async (req: Request, res: Response) => {
-      const clientKey = `api:${req.ip || 'local'}`;
+      const clientKey = `api:${clientAddress(req)}`;
       if (!rateLimiter.allow(clientKey)) {
         res.status(429).json({
           error: 'Muitas verificações em sequência. Aguarde um minutinho e tente novamente.',
