@@ -8,9 +8,10 @@ import round4 from './cases/rodada4.json';
 import round5 from './cases/rodada5.json';
 import round6 from './cases/rodada6.json';
 import round7 from './cases/rodada7.json';
+import round8 from './cases/rodada8.json';
 
 // "naoDetectadas" lista, no mesmo arquivo, os casos que as regras locais ainda perdem.
-const cases = { ...own, geradas: generated.regressao, rodada3: round3, rodada4: round4, rodada5: round5, rodada6: round6, rodada7: round7 };
+const cases = { ...own, geradas: generated.regressao, rodada3: round3, rodada4: round4, rodada5: round5, rodada6: round6, rodada7: round7, rodada8: round8 };
 
 // Mensagens escritas para o projeto. Os grupos orientaram as regras e agora servem para regressão.
 for (const [name, group] of Object.entries(cases)) {

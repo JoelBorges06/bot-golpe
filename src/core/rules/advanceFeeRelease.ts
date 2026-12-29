@@ -8,6 +8,7 @@ export const advanceFeeRelease: HeuristicRule = {
   title: 'Cobrança para liberar dinheiro ou concluir uma venda',
   explanation: 'Abra a plataforma por conta própria e confira o saldo. Não envie dinheiro para receber uma venda ou desbloquear um saque.',
   patterns: [
+    /\b(?:pague|deposite|transfira)\b.{0,15}\d[\d.,]*.{0,25}\b(?:cadastro|inscricao|matricula|documentacao|taxa)\b.{0,30}\b(?:garanta|garantir|receba|receber|libere|liberar)\b/,
     /\b(?:emprestimo|credito|financiamento)\b.{0,80}\b(?:basta|so|somente|apenas)\b.{0,10}\bpagar\b/,
     /\b(taxa|tarifa)\b.{0,45}\b(liberar|liberacao|creditar)\b.{0,26}\b(valores|saldo|saque|dinheiro|venda|pagamento)\b/,
     /\bprimeira venda\b.{0,85}\b(reembolsad[ao]|pago|paga|pagar|ressarci[rd]\w*)\b.{0,18}\btaxa\b/,

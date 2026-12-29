@@ -18,6 +18,7 @@ const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|ir
 const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
+  /^(?=.*\b(?:paguei|fiz (?:o |um )?pix)\b)(?=.*\bnao (?:entreg\w+|mandou|enviou)\b)(?=.*\bnao (?:responde\w*|atende\w*)\b)/,
   /\b(?:fiz|mandei|enviei)\b.{0,10}\bpix\b.{0,40}\b(?:achando|pensando) que era\b/,
   /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
   /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
@@ -65,6 +66,7 @@ const STOLEN_CARD_PATTERNS = [
 ];
 
 const HACKED_PATTERNS = [
+  /\b(?:usando|usaram|usam)\s+(?:o\s+)?(?:meu\s+nome|minha\s+foto)\b.{0,40}\b(?:pedir|pedindo|pediram|zap|whatsapp|dinheiro)\b/,
   /\b(?:whatsapp|whats|zap)\b.{0,20}\b(?:saiu|desconectou|deslogou) sozinho\b/,
   /\bnao consigo (?:mais )?entrar n[oa] (?:meu |minha )?(?:whatsapp|whats|zap)\b/,
   /\b(?:clonaram|invadiram|hackearam|roubaram|tomaram|entraram)\s+(?:o\s+|a\s+|no\s+|na\s+)?(?:meu|minha)\s+(?:whatsapp|whats|zap|conta|instagram|facebook|e-?mail)\b/,
@@ -94,6 +96,7 @@ const SHARED_SECRET_PATTERNS = [
 ];
 
 const INSTALLED_APP_PATTERNS = [
+  /\b(?:instalaram|colocaram|puseram)\b.{0,25}\b(?:no|em) meu (?:celular|computador|telefone)\b/,
   /\b(?:compartilhar|mostrar|dividir)\b.{0,12}\btela\b.{0,30}\be (?:eu )?(?:compartilhei|mostrei|dividi|fiz|deixei|aceitei)\b/,
   /\b(?:abri|baixei)\b.{0,15}\b(?:arquivo|anexo)\b.{0,70}\b(?:estranh[oa]|travou|travando|virus|lento|esquisito)\b/,
   /\b(?:mexendo|entrando|controlando)\b.{0,12}\b(?:no|o) meu (?:celular|computador|telefone)\b/,
@@ -108,9 +111,17 @@ const CLICKED_PATTERNS = [
   /\bcliquei\s+sem\s+querer\b/,
 ];
 
+// Whatever the person did, they tell it in the past and call it a scam.
+const OWN_STORY =
+  /(?<!nao |nunca |quase )\b(?:fui|fiz|dei|passei|mandei|preenchi|paguei|assinei|confirmei|aceitei|comprei|entreguei|acreditei|cadastrei|respondi|atendi)\b.{0,120}\b(?:era (?:um )?golpe|foi (?:um )?golpe|e golpe|(?<!sobre )golpistas?)\b/;
+
 const GENERAL_HELP_PATTERNS = [
+  OWN_STORY,
   /\b(?:acho\s+que\s+cai|sera\s+que\s+cai|me\s+ajuda\s+cai|socorro\s+golpe)\b/,
 ];
+
+// "Atendi uma ligação, isso é golpe?" still needs a check, not the emergency steps.
+const QUESTION_ONLY = /\b(?:isso|isto|esse|essa|sera que)\b.{0,15}\be golpe\b/;
 
 const REGRET =
   /\b(?:golpes?|golpistas?|bandidos?|ladrao|virus|ladroes|fraude|mentira|fals[oa]s?|suspeit[oa]s?|estranh[oa]s?|desconhecid[oa]s?|sumiu|sumiram|me bloqueou|bloquearam|arrependid[oa]|socorro|me ajuda|me acode|saiu do ar|meu deus|desesperad[oa]|desconfi\w+|com medo|(?:nao|nunca) (?:chegou|existe|existiu|era))\b/;
@@ -255,7 +266,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
     };
   }
 
-  if (matches(GENERAL_HELP_PATTERNS)) {
+  if (matches(GENERAL_HELP_PATTERNS) && !QUESTION_ONLY.test(norm)) {
     return {
       type: 'general',
       label: 'Pedido de ajuda após possível golpe',

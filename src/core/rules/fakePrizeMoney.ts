@@ -8,6 +8,7 @@ export const fakePrizeMoney: HeuristicRule = {
   title: 'Promessa de dinheiro fácil, prêmio ou saque liberado',
   explanation: 'Promessas de prêmios, indenizações, dinheiro esquecido ou lucro garantido costumam ser isca para roubar dados ou cobrar taxas falsas.',
   patterns: [
+    /\b(?:dinheiro|valor|quantia|indenizacao|credito)\b.{0,20}\b(?:em (?:seu|teu) nome|esperando (?:por )?voce)\b.{0,50}\b(?:me cham\w+|chame|ligue|entre em contato|clique|acesse|responda)\b/,
     /\b(?:gratis|gratuit[oa]|brinde|de graca|presente)\b.{0,70}\b(?:so|somente|apenas|basta) (?:pag\w+|cobr\w+|o frete|a taxa)\b/,
     /\b(?:respond\w+|participe|preench\w+|compartilh\w+)\b.{0,50}\b(?:ganhe|receba|concorra|garanta)\b.{0,30}\b(?:vale|premio|brinde|cupom|kit|presente|voucher)\b/,
     /\b(?:foi|sido) (?:sortead[oa]|premiad[oa])\b/,
