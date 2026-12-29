@@ -46,6 +46,30 @@ export const WEEKLY_SCAM_ALERTS: ScamAlert[] = [
     howToProtect:
       'Use apenas o aplicativo oficial *Meu INSS* ou ligue para *135*. Não passe senha nem foto de documento no WhatsApp.',
   },
+  {
+    id: 'emprestimo-taxa',
+    title: 'Empréstimo que cobra antes',
+    shortWarning: 'Prometem dinheiro fácil, até para quem está com o nome sujo, mas pedem um seguro ou uma taxa antes.',
+    howToProtect: 'Empréstimo de verdade *não cobra nada adiantado*. Na dúvida, vá à agência do seu banco com um familiar.',
+  },
+  {
+    id: 'emergencia-familia',
+    title: 'Falso acidente ou sequestro',
+    shortWarning: 'Ligam chorando ou dizendo que um parente foi preso, internado ou sequestrado e pedem dinheiro na hora.',
+    howToProtect: '*Desligue* e ligue para o seu parente ou para alguém da casa dele. Se a ameaça parecer real, ligue *190*.',
+  },
+  {
+    id: 'codigo-whatsapp',
+    title: 'Código que "chegou por engano"',
+    shortWarning: 'Alguém diz que mandou um código de 6 números para o seu celular sem querer e pede para você repassar.',
+    howToProtect: 'Esse código abre o *seu* WhatsApp ou a sua conta. *Não passe a ninguém* e ative a confirmação em duas etapas.',
+  },
+  {
+    id: 'combinar-palavra',
+    title: 'Combine uma palavra secreta',
+    shortWarning: 'Golpistas já conseguem imitar a voz e a foto de pessoas da família.',
+    howToProtect: 'Escolha com a família uma *palavra secreta*. Se alguém pedir dinheiro, pergunte a palavra antes.',
+  },
 ];
 
 export function formatAlertMessage(alert: ScamAlert): string {
