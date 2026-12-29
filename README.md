@@ -33,10 +33,12 @@ flowchart LR
   - **Falha da IA**: tenta até 3 vezes dentro de `GEMINI_TIMEOUT_MS`. Se não conseguir, avisa que a análise ficou incompleta e orienta a falar com um familiar antes de pagar.
   - **Piso de segurança**: mesmo com IA ativa, golpes claros detectados localmente não são rebaixados para risco baixo.
 - **Fluxo de emergência ("Já caí no golpe")**
-  - Detecta relatos de Pix/pagamento já feito, senha/código informado, app remoto instalado ou link clicado, e responde com passos calmos de contenção (MED do Pix, bloqueio do cartão, troca de senha, B.O. online, 190/181).
+  - Detecta relatos de Pix/pagamento já feito, senha/código informado, app remoto instalado, link clicado, cartão levado, celular roubado, WhatsApp invadido, empréstimo não autorizado ou chantagem, e responde com passos calmos de contenção (MED do Pix, bloqueio do cartão, troca de senha, B.O. online, 190).
+  - Também entende o pedido de socorro por **áudio** (com IA ligada) e tem botões prontos na página: "Já paguei, cliquei ou passei dados".
 - **Inspeção de Pix Copia e Cola e boleto**
   - Valida CRC16 do BR Code Pix, extrai recebedor, cidade, valor e tipo de chave, e avisa quando o nome do recebedor não bate com o órgão citado (ex.: "Receita Federal").
-  - Verifica linha digitável de boleto (dígitos, código de banco e guias de imposto iniciadas por `8`).
+  - Verifica linha digitável de boleto (dígitos verificadores, código de banco e guias de imposto iniciadas por `8`).
+  - Com a IA ligada, confere também o Pix e o boleto que aparecem dentro de uma foto.
 - **Acessibilidade e proteção de privacidade**
   - Botão **🔊 Ouvir** (`SpeechSynthesis` nativo em `pt-BR`, gratuito) no simulador para quem prefere ouvir a resposta.
   - Botão **Enviar para um familiar** e resumo pronto (`familyShareMessage`).
@@ -57,6 +59,12 @@ flowchart LR
   - **Meta WhatsApp Cloud API** *(recomendado)*: `GET` e `POST /webhook/meta`
   - **Evolution API v2**: `POST /webhook/evolution`
   - **Twilio WhatsApp**: `POST /webhook/twilio`
+
+## O que o bot não garante
+
+- **Sem a IA**, as regras locais reconhecem golpes conhecidos, mas deixam passar muitos golpes com texto novo. Nas rodadas de mensagens inéditas de 29/12/2026, escritas para o projeto, reconheceram de 3 a 6 golpes em cada 15.
+- Por isso, quando não acha sinais, o bot **nunca diz que a mensagem é segura**: ele avisa que fez só a verificação básica e sugere como confirmar.
+- As mensagens de teste ficam em [`tests/cases`](./tests/cases) e [`tests/corpus`](./tests/corpus). As que ainda passam ficam na lista `naoDetectadas`.
 
 ## Como rodar localmente
 
