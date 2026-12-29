@@ -90,6 +90,27 @@ const BASIC_LOW_ACTIONS = [
   'Confirme por ligação, no número que você já tinha, ou no aplicativo oficial.',
 ];
 
+/** Without the AI many new scams look harmless, so the advice follows what the message is about. */
+const BASIC_LOW_TOPICS: Array<[RegExp, string]> = [
+  [
+    /\b(?:pix|pag(?:ar|ue|a|o|amento)|boleto|deposit\w+|transfer\w+|transfira|dinheiro|taxa|reais)\b|r\$/i,
+    'Ela fala de *dinheiro*. Antes de pagar, *ligue para a pessoa ou empresa* no número que você já tinha, não no da mensagem.',
+  ],
+  [
+    /\b(?:senha|c[oó]digo|cpf|cart[aã]o|documento|rg|selfie|biometria|login|cadastro)\b/i,
+    'Ela fala de *dados pessoais ou cartão*. *Não passe* senha, código nem foto de documento por mensagem.',
+  ],
+  [
+    /\b(?:link|clique|clicar|acesse|baix(?:e|ar)|instal(?:e|ar)|aplicativo|https?|www)\b/i,
+    'Ela fala de *link ou aplicativo*. Não abra pela mensagem: entre você mesmo no site ou na loja oficial.',
+  ],
+];
+
+function basicLowActions(text: string): string[] {
+  const advice = BASIC_LOW_TOPICS.filter(([topic]) => topic.test(text)).map(([, action]) => action);
+  return advice.length > 0 ? advice.slice(0, 2) : BASIC_LOW_ACTIONS;
+}
+
 const INCOMPLETE_SUMMARY =
   'Não consegui terminar de verificar esta mensagem agora. Ela *pode ser golpe*, mesmo que pareça normal.';
 
@@ -394,7 +415,7 @@ export async function analyzeMessage(
   const recommendedActions = inconclusive
     ? INCOMPLETE_ACTIONS
     : basicLow
-    ? BASIC_LOW_ACTIONS
+    ? basicLowActions(combinedTextForMatching)
     : aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
       ? aiResult.recommendedActions
       : buildRecommendedActions(finalRiskLevel, hasSuspiciousUrl);
