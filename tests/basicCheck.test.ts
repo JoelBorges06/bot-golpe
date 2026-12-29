@@ -23,3 +23,9 @@ it('warns when someone asks for the three numbers behind the card', async () => 
   expect(await level('Estornamos a compra, só confirme os três números no verso')).toBe('medium');
   expect(await level('O telefone do banco fica no verso do cartão')).toBe('low');
 });
+
+it('warns about the threat of removing the power meter', async () => {
+  const level = async (text: string) => (await analyzeMessage({ text, skipAI: true })).riskLevel;
+  expect(await level('O medidor será removido. Negocie com o setor de cobrança neste WhatsApp')).not.toBe('low');
+  expect(await level('O medidor antigo foi retirado e o novo já está funcionando')).toBe('low');
+});
