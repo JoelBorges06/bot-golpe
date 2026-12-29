@@ -104,7 +104,8 @@ export async function handleIncomingMessage(
       };
     }
 
-    const emergency = detectEmergency(trimmedText);
+    // A forwarded text is someone else's story, often the scam itself ("fiz um Pix errado...")
+    const emergency = incoming.isForwarded ? null : detectEmergency(trimmedText);
     if (emergency) {
       return {
         kind: 'emergency',

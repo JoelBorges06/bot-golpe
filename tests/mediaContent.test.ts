@@ -48,3 +48,12 @@ it('gives the emergency steps when the person asks for help by voice', async () 
     .attach('audio', Buffer.from('x'), { filename: 'a.ogg', contentType: 'audio/ogg' });
   expect(body.kind).toBe('emergency');
 });
+
+it('checks a forwarded text instead of treating it as the person asking for help', async () => {
+  const text = 'Fiz um Pix para você por engano, era golpe de outra pessoa, me devolve nesta chave';
+  const forward = (isForwarded: boolean) =>
+    handleIncomingMessage({ provider: 'meta', messageId: '1', from: '1', rawType: 'text', text, isForwarded });
+  expect((await forward(true)).kind).toBe('analysis');
+  const own = { provider: 'meta', messageId: '2', from: '1', rawType: 'text', text: 'caí num golpe' } as const;
+  expect((await handleIncomingMessage(own)).kind).toBe('emergency');
+});
