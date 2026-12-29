@@ -508,7 +508,14 @@ export function createApp(appConfig: AppConfig = config) {
 
   // Multer / generic error handler
   app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) => {
-    res.status(400).json({ error: err.message || 'Erro na requisição.' });
+    const tooLarge = 'code' in err && err.code === 'LIMIT_FILE_SIZE';
+    res.status(400).json({
+      error: tooLarge
+        ? 'A foto ou o áudio é grande demais. Envie um print ou escreva o que a mensagem pede.'
+        : err instanceof multer.MulterError || err instanceof SyntaxError
+          ? 'Não consegui ler o que foi enviado. Tente de novo.'
+          : err.message || 'Erro na requisição.',
+    });
   });
 
   return app;

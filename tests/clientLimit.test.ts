@@ -22,3 +22,11 @@ it('ignores the header outside Render, where anyone could forge it', async () =>
   vi.stubEnv('RENDER', '');
   expect(await statuses()).toEqual([429, 429]);
 });
+
+it('explains in Portuguese when the photo is too large', async () => {
+  const { status, body } = await request(createApp(loadConfig({ NODE_ENV: 'test', MAX_IMAGE_SIZE_MB: '1' })))
+    .post('/api/analyze')
+    .attach('image', Buffer.alloc(1024 * 1024 + 1), { filename: 'a.png', contentType: 'image/png' });
+  expect(status).toBe(400);
+  expect(body.error).toContain('grande demais');
+});

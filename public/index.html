@@ -48,6 +48,18 @@
           <button type="button" id="removeMediaBtn" aria-label="Remover arquivo">✕</button>
         </div>
 
+        <details class="help-options" id="helpOptions">
+          <summary>🆘 Já paguei, cliquei ou passei dados</summary>
+          <div class="help-list">
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, já fiz o Pix para um golpista">Fiz um Pix ou paguei</button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, passei minha senha ou código para um golpista">Passei senha, código ou cartão</button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, cliquei no link do golpe">Cliquei em um link</button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, instalei um aplicativo que o golpista pediu">Instalei um aplicativo</button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, invadiram meu WhatsApp">Invadiram meu WhatsApp</button>
+            <button type="button" class="example-btn example-emergency" data-text="Socorro, fizeram um empréstimo no meu nome">Fizeram empréstimo no meu nome</button>
+          </div>
+        </details>
+
         <form class="chat-input-bar" id="chatForm">
           <label class="attach-btn" title="Enviar foto, print ou áudio" aria-label="Enviar foto, print ou áudio">
             📎
@@ -56,7 +68,7 @@
           <textarea
             id="messageInput"
             rows="2"
-            placeholder="Cole aqui a mensagem suspeita"
+            placeholder="Cole a mensagem aqui"
             aria-label="Mensagem suspeita"
           ></textarea>
           <button type="submit" class="send-btn" id="sendBtn">Verificar</button>
@@ -66,7 +78,7 @@
       <aside class="sidebar">
         <div class="panel">
           <h2>Veja exemplos</h2>
-          <p class="panel-hint">Clique em um exemplo para ver como o bot responde:</p>
+          <p class="panel-hint">Toque em um exemplo para ver como o bot responde:</p>
           <div class="examples-list" id="examplesList">
             <button type="button" class="example-btn" data-text="URGENTE! Receita Federal: seu CPF será bloqueado hoje em 24 horas. Regularize pagando a taxa via Pix em receita-regulariza-cpf.xyz/agora">
               🧾 CPF bloqueado + Pix

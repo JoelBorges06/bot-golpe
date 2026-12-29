@@ -506,3 +506,28 @@ body {
     height: 70vh;
   }
 }
+
+.help-options {
+  border-top: 1px solid var(--border, #d5ddd8);
+  background: #fff1f1;
+}
+
+.help-options summary {
+  padding: 14px 16px;
+  font-weight: 700;
+  color: #b42318;
+  cursor: pointer;
+}
+
+.help-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+@media (max-width: 860px) {
+  .msg-bot {
+    max-width: 97%;
+  }
+}

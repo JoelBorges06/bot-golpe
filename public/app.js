@@ -10,7 +10,7 @@ const removeMediaBtn = document.getElementById('removeMediaBtn');
 const sendBtn = document.getElementById('sendBtn');
 const clearBtn = document.getElementById('clearBtn');
 const statusText = document.getElementById('statusText');
-const examplesList = document.getElementById('examplesList');
+const helpOptions = document.getElementById('helpOptions');
 
 let selectedFile = null;
 let selectedPreviewUrl = null;
@@ -33,6 +33,13 @@ function formatWhatsAppText(raw) {
 
 function scrollToBottom() {
   chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// A resposta começa pelo alerta; mostrar o fim dela esconderia o mais importante
+function showStartOf(el) {
+  chatMessages.scrollTop += el.getBoundingClientRect().top - chatMessages.getBoundingClientRect().top - 12;
+  const top = el.getBoundingClientRect().top;
+  if (top < 0 || top > window.innerHeight * 0.6) el.scrollIntoView({ block: 'start' });
 }
 
 function appendUserMessage(text, file, previewUrl) {
@@ -75,7 +82,7 @@ function cleanTextForSpeech(raw) {
   return raw
     .replace(/\*/g, '')
     .replace(/[_`]/g, '')
-    .replace(/[•✅❌⚠️🚨🆘🛡️🔒🔎🏛️🎙️💸📄📞📲👨‍👩‍👧😊👌ℹ️]/g, '')
+    .replace(/[\p{Extended_Pictographic}\u200d\ufe0f•]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -185,7 +192,25 @@ function appendBotMessage(text, meta) {
   }
 
   chatMessages.appendChild(el);
-  scrollToBottom();
+  if (meta) showStartOf(el);
+  else scrollToBottom();
+}
+
+// Fotos de celular costumam passar do limite do servidor; 1800 px bastam para ler o texto
+async function shrinkPhoto(file) {
+  if (!file.type.startsWith('image/') || file.size < 1.5 * 1024 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return blob && blob.size < file.size ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : file;
+  } catch {
+    return file;
+  }
 }
 
 function clearSelectedMedia() {
@@ -232,16 +257,21 @@ async function submitAnalysis(text, file) {
   loadingEl.textContent = '🔎 Verificando os sinais com calma...';
   chatMessages.appendChild(loadingEl);
   scrollToBottom();
+  // O servidor gratuito dorme quando ninguém usa e leva até um minuto para acordar
+  const slowNotice = setTimeout(() => {
+    loadingEl.textContent = '🔎 Ainda estou verificando. Pode levar até um minuto. Enquanto isso, não pague e não clique.';
+  }, 6000);
 
   try {
     let response;
     if (file) {
       const formData = new FormData();
+      const upload = await shrinkPhoto(file);
       if (text) formData.append('text', text);
       if (file.type.startsWith('audio/')) {
-        formData.append('audio', file);
+        formData.append('audio', upload);
       } else {
-        formData.append('image', file);
+        formData.append('image', upload);
       }
       response = await fetch('/api/analyze', { method: 'POST', body: formData });
     } else {
@@ -271,6 +301,7 @@ async function submitAnalysis(text, file) {
     loadingEl.remove();
     appendBotMessage('Não consegui verificar agora. Confira sua internet e tente de novo. Enquanto isso, não pague e não clique.');
   } finally {
+    clearTimeout(slowNotice);
     sendBtn.disabled = false;
     sendBtn.textContent = 'Verificar';
   }
@@ -294,9 +325,10 @@ messageInput.addEventListener('keydown', (event) => {
   }
 });
 
-examplesList.addEventListener('click', (event) => {
-  const btn = event.target.closest('.example-btn');
-  if (!btn) return;
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-text]');
+  if (!btn || sendBtn.disabled) return;
+  helpOptions.open = false;
   const text = btn.getAttribute('data-text');
   if (text) {
     void submitAnalysis(text, null);
