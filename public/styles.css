@@ -531,3 +531,17 @@ body {
     max-width: 97%;
   }
 }
+
+/* Quem usa teclado ou leitor de tela precisa ver onde está */
+:focus-visible {
+  outline: 3px solid #0b5fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
