@@ -45,6 +45,7 @@ import { cashMachineGuidance } from './cashMachineGuidance.js';
 import { accountAccessThreat } from './accountAccessThreat.js';
 import { legalAttachment } from './legalAttachment.js';
 import { riskyRequest } from './riskyRequest.js';
+import { wrongNumberFriend } from './wrongNumberFriend.js';
 
 export interface HeuristicRule {
   code: string;
@@ -103,4 +104,5 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   accountAccessThreat,
   legalAttachment,
   riskyRequest,
+  wrongNumberFriend,
 ];

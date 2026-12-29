@@ -1,4 +1,4 @@
-export type EmergencyType = 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
+export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
 
 export interface EmergencyDetection {
   type: EmergencyType;
@@ -14,7 +14,13 @@ function normalize(text: string): string {
 }
 
 // The person says outright that a scam or theft already happened.
+const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|irma|irmao|filh[oa]|net[oa]|ti[oa]|sogr[oa]|vizinh[oa]|amig[oa])';
 const VICTIM_PATTERNS = [
+  /\bme passaram a perna\b/,
+  /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
+  /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
+  new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:caiu|levou|sofreu)\\b (?:em |no |num )?(?:um )?golpe\\b`),
+  new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:fez|pagou|mandou|transferiu|depositou|passou)\\b.{0,40}\\b(?:golpistas?|golpe|bandidos?)\\b`),
   /(?<!nao |nunca )\b(?:cai|caimos)\s+(?:em|no|num|nesse|neste)\s+(?:um\s+)?golpe\b/,
   /\b(?:levei|sofri|tomei)\s+(?:um\s+)?golpe\b/,
   /(?<!nao |nunca )\bfui\s+(?:enganad[oa]|roubad[oa]|furtad[oa]|lesad[oa]|vitima)\b/,
@@ -28,6 +34,17 @@ const VICTIM_PATTERNS = [
   /\b(?:pegou|levou|roubou)\s+(?:o\s+)?meu\s+(?:celular|cartao)\b/,
   /\b(?:me\s+(?:roubaram|enganaram)|perdi\s+(?:(?:o|meu|todo)\s+)*dinheiro)\b/,
   /\b(?:tiraram|sacaram|roubaram|levaram|sumiu|sumiram)\b.{0,30}\b(?:da|na)\s+minha\s+(?:conta|poupanca|aposentadoria)\b/,
+];
+
+const UNKNOWN_LOAN_PATTERNS = [
+  /\b(?:emprestimos?|consignados?|financiamento)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:fiz|pedi|contratei|reconheco|autorizei|solicitei)\b/,
+  /\b(?:fizeram|abriram|pegaram)\b.{0,15}\b(?:emprestimos?|consignados?|financiamento|conta)\b.{0,15}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
+  /\b(?:nao|nunca) (?:fiz|pedi|contratei|autorizei) (?:esse|este|nenhum) (?:emprestimo|consignado)\b/,
+];
+
+const STOLEN_CARD_PATTERNS = [
+  /\b(?:pegou|levou|recolheu|buscou)\s+(?:o\s+)?meu\s+cartao\b/,
+  /\b(?:entreguei|dei)\s+(?:o\s+|meu\s+|o\s+meu\s+)?cartao\b.{0,30}\b(?:motoboy|entregador|rapaz|moco|homem|portador)\b/,
 ];
 
 const HACKED_PATTERNS = [
@@ -54,6 +71,8 @@ const SHARED_SECRET_PATTERNS = [
 ];
 
 const INSTALLED_APP_PATTERNS = [
+  /\b(?:mexendo|entrando|controlando)\b.{0,12}\b(?:no|o) meu (?:celular|computador|telefone)\b/,
+  /\b(?:tela|celular|mouse)\b.{0,12}\b(?:mexe|mexendo|se mexe|anda) sozinh[oa]\b/,
   /\b(?:instalei|baixei|abri|compartilhei)\b.{0,35}\b(?:app|aplicativo|programa|anydesk|teamviewer|rustdesk|apk|tela)\b/,
   /\bdeixei\b.{0,20}\b(?:mexer|mexerem|acessar|acessarem|entrar|entrarem|controlar)\b.{0,20}\b(?:celular|computador|telefone)\b/,
 ];
@@ -101,6 +120,32 @@ export function detectEmergency(text: string): EmergencyDetection | null {
         'Se foi a *conta do banco*: ligue agora para o número atrás do cartão e peça o bloqueio da conta e do cartão.',
         'Avise a família e os amigos *por ligação* para não enviarem dinheiro a quem pedir em seu nome.',
         'Troque a senha do e-mail e registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado.',
+      ],
+    };
+  }
+
+  if (matches(UNKNOWN_LOAN_PATTERNS)) {
+    return {
+      type: 'unknown_loan',
+      label: 'Empréstimo ou conta que você não fez',
+      steps: [
+        'Ligue para o banco que fez o empréstimo, pelo número oficial, diga que *não contratou* e anote o número do protocolo.',
+        'Se está na aposentadoria, ligue para o *INSS no 135*. Peça também para *bloquear novos empréstimos* no aplicativo Meu INSS.',
+        '*Não devolva o dinheiro por Pix ou boleto* a quem ligar oferecendo cancelamento. Use só o que o banco confirmar no canal oficial.',
+        'Registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado e guarde os extratos.',
+      ],
+    };
+  }
+
+  if (matches(STOLEN_CARD_PATTERNS)) {
+    return {
+      type: 'stolen_card',
+      label: 'Cartão levado por outra pessoa',
+      steps: [
+        'Ligue *agora* para o banco pelo telefone oficial ou abra o aplicativo e *bloqueie o cartão*, mesmo que ele tenha sido cortado: o chip ainda funciona.',
+        'Se contou a senha, *troque a senha* pelo aplicativo ou na agência.',
+        'Veja as compras e saques recentes e conteste com o banco o que não foi você.',
+        'Registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado ou em uma delegacia, com um familiar.',
       ],
     };
   }

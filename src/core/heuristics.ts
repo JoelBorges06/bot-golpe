@@ -17,7 +17,9 @@ function withoutSafetyAdvice(text: string): string {
     .replace(/\b(?:nao|nunca|jamais) (?:forneca|envie|divulgue)(?: ou compartilhe)? (?:sua )?senha de acesso\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:envie|mande|informe|passe|repasse|compartilhe|forneca|digite|confirme|encaminhe) (?:(?:o|a|seu|sua|o seu|a sua) )?(?:senha(?: do cartao| de acesso| eletronica)?|codigo(?: de verificacao| do whatsapp| sms| de 6 digitos| que chegou)?|token|cvv|pin|tela)\b/g, ' ')
     .replace(/\b(?:nunca|nao|jamais) (?:instale|baixe|abra) (?:(?:o|um) )?(?:anydesk|teamviewer|rustdesk|app|aplicativo|apk)\b/g, ' ')
-    .replace(/\babra (?:o |seu )?(?:app|aplicativo) oficial\b/g, ' ');
+    .replace(/\babra (?:o |seu )?(?:app|aplicativo) oficial\b/g, ' ')
+    // A one-time code that arrives with its own warning is the real thing, not a request for it
+    .replace(/^(?:[\w .:<#>-]{0,25})?(?:seu )?codigo (?:de (?:verificacao|confirmacao|acesso|seguranca)|do whatsapp)(?: \w+)? ?(?:e|:)? ?[\d -]{4,9}\. ?(?:nao|nunca) (?:o )?(?:compartilhe|informe|passe)[\w ]{0,60}\.?$/, ' ');
 }
 
 // Scope exceptions to navigation steps and completed delivery updates. Never
@@ -31,6 +33,7 @@ function withoutRoutineSteps(text: string, urls: UrlFinding[]): string {
     .replace(/^abra o (?:app|aplicativo)(?: e (?:clique|toque) em|, selecione a opcao) ["“]?entrar(?: com gov\.br)?["”]?(?:(?:\. | e )(?:informe|insira) (?:o|seu) cpf e (?:a )?senha(?: cadastrados?)? (?:do|no|da conta) gov\.br)?[.!]?$/, ' ')
     .replace(/\bentre no meu inss[ *●:.-]{1,8}informe (?:seu |o )?cpf e senha(?=$|[ *●:.-]{1,8}(?:clique em|siga para|consulte|selecione)\b|[.!]$)/g, ' ')
     .replace(/\babra o (?:aplicativo|app) ["“]?meu inss["”]?[ .:*-]{1,8}informe (?:o |seu )?cpf e (?:va|clique) em ["“]?continuar["”]?,? (?:depois,? )?digite sua senha e (?:va|clique) em ["“]?entrar["”]?(?=$|[.!]$)/g, ' ')
+    .replace(/\bprova de vida (?:agora )?e (?:feita )?automatica(?:mente)?\b/g, ' ')
     .replace(/\babra o (?:aplicativo|app) ["“]?meu inss["”]?(?=$|[.:]| no celular\b| e entre\b)/g, ' ')
     .replace(/\b(pedido|encomenda|pacote) foi retid[oa] pela alfandega\b(?=.{0,95}\b(atualizacao positiva|reembolso (?:foi )?processado|estorno realizado)\b)/g, ' ')
     .replace(/\b(encomenda|pedido|pacote) ja passou pela analise da receita federal e foi liberad[oa]\b/g, ' ');

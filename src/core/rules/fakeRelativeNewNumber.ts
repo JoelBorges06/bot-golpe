@@ -8,6 +8,7 @@ export const fakeRelativeNewNumber: HeuristicRule = {
   title: 'Possível golpe do "novo número" / falso parente',
   explanation: 'Golpistas se passam por filho, neto ou parente dizendo que trocaram de número e logo depois pedem dinheiro emprestado ou pagamento urgente.',
   patterns: [
+    /\b(?:celular|telefone|pix|conta) d(?:e|o|a) (?:um |uma |meu |minha )?(?:amig[oa]|colega|vizinh[oa])\b.{0,60}\b(?:manda|mande|preciso|pix|depois (?:eu )?(?:te )?explico)\b/,
     /(?<!nao )\b(?:mudei|mudou|troquei|trocou) de (?:numero|telefone|zap)\b.{0,110}\b(?:salva|salve|favor|preciso|precisando|pix)\b/,
     /\b(?:numero|contato|telefone|celular) (?:provisorio|temporario|emprestado)\b/,
     /\b(?:anota|anote|salva|salve)\b.{0,20}\b(?:contato|numero) novo\b/,

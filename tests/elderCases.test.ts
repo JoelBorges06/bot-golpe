@@ -3,11 +3,12 @@ import { analyzeMessage } from '../src/core/analyzer.js';
 import { detectEmergency } from '../src/core/emergency.js';
 import own from './cases/idosos.json';
 import generated from './cases/geradas.json';
+import round3 from './cases/rodada3.json';
 
 // "naoDetectadas" lista, no mesmo arquivo, os casos que as regras locais ainda perdem.
-const cases = { ...own, geradas: generated.regressao };
+const cases = { ...own, geradas: generated.regressao, rodada3: round3 };
 
-// Mensagens escritas para o projeto. Os dois grupos orientaram as regras e agora servem para regressão.
+// Mensagens escritas para o projeto. Os grupos orientaram as regras e agora servem para regressão.
 for (const [name, group] of Object.entries(cases)) {
   it(`protects older adults in the ${name} cases`, async () => {
     const errors: string[] = [];

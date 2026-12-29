@@ -8,6 +8,8 @@ export const personalMoneyRequest: HeuristicRule = {
   title: 'Pedido de dinheiro por mensagem',
   explanation: 'Pode ser alguém fingindo ser um conhecido. Ligue para a pessoa no número que você já tinha antes de enviar dinheiro.',
   patterns: [
+    /(?<!nao |nunca )\bme (?:manda|mande|faz|faca|envia|envie|transfere|transfira|deposita|deposite)\b.{0,15}\b\d{2,}\b.{0,20}\b(?:pix|conta|chave)\b/,
+    /(?<!nao |nunca )\bme fa(?:z|zer|ca) um pix\b/,
     /\b(?:me )?(?:empreste|empresta|emprestar|arrumar|arranjar|adiantar|ajudar com|ajude com|ajuda com)\b.{0,25}(?:r\$ ?\d|\b\d[\d.,]* ?(?:reais|mil|conto)\b)/,
     /\b(?:consegue|pode|poderia|tem como|da pra|da para)\b.{0,20}\b(?:pagar|fazer|transferir|depositar)\b.{0,25}\b(?:pra|para) mim\b/,
     /\b(?:te|lhe) (?:pago|devolvo)\b.{0,25}\b(?:amanha|segunda|terca|quarta|quinta|sexta|semana|mes|sem falta)\b/,
