@@ -85,15 +85,15 @@ flowchart LR
 1. **Chave gratuita da IA:** gere `GEMINI_API_KEY` em [aistudio.google.com](https://aistudio.google.com/).
 2. **Deploy no Render** (plano Free, já configurado em [`render.yaml`](./render.yaml)):
    - Conecte `JoelBorges06/bot-golpe` no [render.com](https://render.com/) como **Blueprint** ou **Web Service**.
-   - Preencha `GEMINI_API_KEY` e copie a URL pública HTTPS (ex.: `https://bot-golpe.onrender.com`).
+   - Preencha `GEMINI_API_KEY` e copie a URL pública HTTPS (ex.: `https://bot-golpe-e6dt.onrender.com`).
    - `META_VERIFY_TOKEN` e `ADMIN_API_TOKEN` são gerados automaticamente.
 3. **Meta WhatsApp Cloud API (número de teste gratuito):**
    - No [Meta for Developers](https://developers.facebook.com/), crie um app **Business** e adicione o produto **WhatsApp**.
    - Em *Configuração → Webhook*:
-     - URL: `https://bot-golpe.onrender.com/webhook/meta`
+     - URL: `https://bot-golpe-e6dt.onrender.com/webhook/meta`
      - Verify Token: mesmo valor de `META_VERIFY_TOKEN` no Render.
      - Assine o campo `messages`.
-   - URL de Política de Privacidade: `https://bot-golpe.onrender.com/privacy.html`.
+   - URL de Política de Privacidade: `https://bot-golpe-e6dt.onrender.com/privacy.html`.
    - Preencha `META_ACCESS_TOKEN`, `META_PHONE_NUMBER_ID` e `META_APP_SECRET` no Render.
    - Adicione até 5 números de celular de teste para demonstrar funcionando direto no WhatsApp.
 
