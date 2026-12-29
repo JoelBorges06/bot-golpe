@@ -31,6 +31,13 @@ export function createApp(appConfig: AppConfig = config) {
       }
     : undefined;
 
+  // Shows whether the AI really answers, not just whether a key was typed in.
+  let aiStatus: 'disabled' | 'untested' | 'ok' | 'failing' = geminiConfig ? 'untested' : 'disabled';
+  function trackAI(analysis?: { engine: string }) {
+    if (analysis?.engine === 'hybrid') aiStatus = 'ok';
+    else if (analysis?.engine === 'ai_fallback') aiStatus = 'failing';
+  }
+
   const metaAdapter = new MetaWhatsAppAdapter({
     verifyToken: appConfig.META_VERIFY_TOKEN,
     accessToken: appConfig.META_ACCESS_TOKEN,
@@ -106,6 +113,7 @@ export function createApp(appConfig: AppConfig = config) {
       service: 'bot-golpe',
       activeProvider: appConfig.WHATSAPP_PROVIDER,
       aiEnabled: Boolean(geminiConfig),
+      aiStatus,
       aiModel: geminiConfig ? geminiConfig.model : null,
       alertStoreAvailable: subscriptionStore.isAvailable(),
       alertSubscribers: subscriptionStore.count(),
@@ -193,6 +201,7 @@ export function createApp(appConfig: AppConfig = config) {
           { geminiConfig }
         );
 
+        trackAI(result);
         res.json({ kind: 'analysis', ...result });
       } catch (error) {
         console.error('[api/analyze] erro:', error);
@@ -338,7 +347,10 @@ export function createApp(appConfig: AppConfig = config) {
       if (dedup.isDuplicate(`meta:${incoming.messageId}`)) continue;
       if (!rateLimiter.allow(`meta:${incoming.from}`)) continue;
       void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
-        .then((out) => metaAdapter.sendText(incoming.from, out.replyText))
+        .then((out) => {
+          trackAI(out.analysis);
+          return metaAdapter.sendText(incoming.from, out.replyText);
+        })
         .catch((err) => {
           console.error('[webhook/meta] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
         });
@@ -349,6 +361,10 @@ export function createApp(appConfig: AppConfig = config) {
   // Webhook 2: Evolution API v2
   // ------------------------------------------------------------------
   app.post('/webhook/evolution', (req: Request, res: Response) => {
+    if (appConfig.NODE_ENV === 'production' && !appConfig.EVOLUTION_WEBHOOK_SECRET.trim()) {
+      res.status(503).json({ error: 'EVOLUTION_WEBHOOK_SECRET não configurado no servidor.' });
+      return;
+    }
     const secret = req.header('x-webhook-secret') ?? req.header('apikey');
     if (!evolutionAdapter.verifyWebhookSecret(secret)) {
       res.status(401).json({ error: 'Segredo do webhook inválido.' });
@@ -362,7 +378,10 @@ export function createApp(appConfig: AppConfig = config) {
       if (dedup.isDuplicate(`evolution:${incoming.messageId}`)) continue;
       if (!rateLimiter.allow(`evolution:${incoming.from}`)) continue;
       void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
-        .then((out) => evolutionAdapter.sendText(incoming.from, out.replyText))
+        .then((out) => {
+          trackAI(out.analysis);
+          return evolutionAdapter.sendText(incoming.from, out.replyText);
+        })
         .catch((err) => {
           console.error('[webhook/evolution] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
         });
@@ -373,6 +392,10 @@ export function createApp(appConfig: AppConfig = config) {
   // Webhook 3: Twilio WhatsApp (responds inline with TwiML)
   // ------------------------------------------------------------------
   app.post('/webhook/twilio', async (req: Request, res: Response) => {
+    if (appConfig.NODE_ENV === 'production' && !(appConfig.TWILIO_VALIDATE_SIGNATURE && appConfig.TWILIO_AUTH_TOKEN.trim())) {
+      res.status(503).send('Twilio signature validation is not configured');
+      return;
+    }
     const params = (req.body ?? {}) as Record<string, string>;
     const signature = req.header('x-twilio-signature');
 
@@ -398,6 +421,7 @@ export function createApp(appConfig: AppConfig = config) {
 
     try {
       const out = await handleIncomingMessage(incoming, { geminiConfig, subscriptionStore });
+      trackAI(out.analysis);
       res.type('text/xml').send(buildTwimlReply(out.replyText));
     } catch (err) {
       console.error('[webhook/twilio] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
