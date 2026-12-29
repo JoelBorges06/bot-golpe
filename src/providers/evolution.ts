@@ -19,24 +19,32 @@ interface EvolutionWebhookPayload {
       remoteJid?: string;
     };
     pushName?: string;
-    message?: {
-      conversation?: string;
-      extendedTextMessage?: { text?: string; contextInfo?: { isForwarded?: boolean } };
-      imageMessage?: {
-        caption?: string;
-        mimetype?: string;
-        base64?: string;
-        contextInfo?: { isForwarded?: boolean };
-      };
-      audioMessage?: {
-        mimetype?: string;
-        base64?: string;
-        contextInfo?: { isForwarded?: boolean };
-      };
-      base64?: string;
-    };
+    message?: EvolutionMessage;
     base64?: string;
   };
+}
+
+interface EvolutionMessage {
+  conversation?: string;
+  extendedTextMessage?: { text?: string; contextInfo?: { isForwarded?: boolean } };
+  imageMessage?: {
+    caption?: string;
+    mimetype?: string;
+    base64?: string;
+    contextInfo?: { isForwarded?: boolean };
+  };
+  audioMessage?: {
+    mimetype?: string;
+    base64?: string;
+    contextInfo?: { isForwarded?: boolean };
+  };
+  base64?: string;
+  reactionMessage?: unknown;
+  protocolMessage?: unknown;
+  /** Chats with disappearing messages wrap the real content */
+  ephemeralMessage?: { message?: EvolutionMessage };
+  viewOnceMessage?: { message?: EvolutionMessage };
+  viewOnceMessageV2?: { message?: EvolutionMessage };
 }
 
 export class EvolutionWhatsAppAdapter implements WhatsAppProviderAdapter {
@@ -58,10 +66,15 @@ export class EvolutionWhatsAppAdapter implements WhatsAppProviderAdapter {
       return [];
     }
 
-    const { key, pushName, message } = body.data;
+    const { key, pushName } = body.data;
+    const wrapped = body.data.message;
+    const message =
+      (wrapped?.ephemeralMessage ?? wrapped?.viewOnceMessage ?? wrapped?.viewOnceMessageV2)?.message ?? wrapped;
     if (!key.id || !key.remoteJid || key.fromMe) return [];
     // Ignore group messages by default so bot stays private & helpful
-    if (key.remoteJid.endsWith('@g.us')) return [];
+    if (/@(?:g\.us|broadcast|newsletter)$/.test(key.remoteJid)) return [];
+    // Emoji reactions, edits and deletions are not messages waiting for an answer
+    if (message?.reactionMessage || message?.protocolMessage) return [];
 
     const text =
       message?.conversation ??

@@ -44,7 +44,9 @@ export function formatUnsupportedMessage(): string {
   return [
     'ℹ️ Por enquanto consigo analisar *mensagens de texto*, *links*, *Pix Copia e Cola*, *boletos*, *fotos/prints* e *áudios* (quando a IA estiver ativada).',
     '',
-    'Se você recebeu um vídeo ou figurinha suspeita, pode escrever aqui em poucas palavras o que disseram (ou mandar um print da conversa) que eu te ajudo a verificar!',
+    'Se recebeu um *arquivo* (como PDF ou APK) de quem não conhece, *não abra*.',
+    '',
+    'Se foi um vídeo, arquivo ou figurinha suspeita, pode escrever aqui em poucas palavras o que disseram (ou mandar um print da conversa) que eu te ajudo a verificar!',
     '',
     '🔒 Lembre-se: nunca envie sua senha, código SMS ou dados bancários.',
   ].join('\n');
@@ -58,6 +60,20 @@ export function formatMediaFailureMessage(): string {
     '',
     'Enquanto isso, *não pague, não clique e não passe nenhum dado*. Se tiver pressa, ligue para um familiar de confiança.',
   ].join('\n');
+}
+
+export function formatTechnicalFailureMessage(): string {
+  return [
+    '⚠️ Tive um problema e não consegui verificar a sua mensagem.',
+    '',
+    'Envie de novo daqui a alguns minutos. Até lá, *não pague, não clique e não passe nenhum dado*.',
+    '',
+    'Se já pagou ou passou algum dado, ligue agora para o número atrás do seu cartão.',
+  ].join('\n');
+}
+
+export function formatTooManyMessages(): string {
+  return 'Recebi muitas mensagens seguidas. Espere um minutinho e mande de novo só a mensagem que você quer verificar. Até lá, não pague e não clique.';
 }
 
 function formatBrl(value: number): string {

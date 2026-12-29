@@ -6,6 +6,23 @@ export interface WhatsAppProviderAdapter {
   sendText(to: string, text: string): Promise<void>;
 }
 
+/** Tries once more when the network or the provider fails; a refused request (4xx) is final. */
+export async function sendWithRetry(
+  adapter: Pick<WhatsAppProviderAdapter, 'sendText'>,
+  to: string,
+  text: string,
+  delayMs = 1500
+): Promise<void> {
+  try {
+    await adapter.sendText(to, text);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (/\(4\d\d\)|ausentes/.test(message)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    await adapter.sendText(to, text);
+  }
+}
+
 /**
  * Simple in-memory deduplication to prevent replying twice when a provider
  * retries the same webhook message ID.

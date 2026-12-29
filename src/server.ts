@@ -11,11 +11,17 @@ import { analyzeMessage } from './core/analyzer.js';
 import { analyzeEmail, emailSchema } from './core/email.js';
 import { isGoogleAccount } from './core/googleIdentity.js';
 import { detectEmergency, formatEmergencyMessage, type EmergencyDetection } from './core/emergency.js';
-import { formatWelcomeMessage } from './core/formatter.js';
+import { formatTechnicalFailureMessage, formatTooManyMessages, formatWelcomeMessage } from './core/formatter.js';
+import type { IncomingWhatsAppMessage } from './core/types.js';
 import { EvolutionWhatsAppAdapter } from './providers/evolution.js';
 import { MetaWhatsAppAdapter, verifyMetaSignature } from './providers/meta.js';
 import { buildTwimlReply, TwilioWhatsAppAdapter } from './providers/twilio.js';
-import { MessageDeduplicator, SimpleRateLimiter } from './providers/types.js';
+import {
+  MessageDeduplicator,
+  sendWithRetry,
+  SimpleRateLimiter,
+  type WhatsAppProviderAdapter,
+} from './providers/types.js';
 
 interface RawBodyRequest extends Request {
   rawBody?: Buffer;
@@ -68,6 +74,7 @@ export function createApp(appConfig: AppConfig = config) {
 
   const dedup = new MessageDeduplicator();
   const rateLimiter = new SimpleRateLimiter(15, 60 * 1000);
+  const noticeLimiter = new SimpleRateLimiter(1, 60 * 1000);
   const subscriptionStore = new AlertSubscriptionStore(appConfig.ALERT_SUBSCRIBERS_FILE);
 
   // Behind Render every visitor shares the proxy address, so one person could use up
@@ -89,6 +96,29 @@ export function createApp(appConfig: AppConfig = config) {
       familyShareMessage:
         'Oi! Acho que posso ter caído em um golpe e o assistente É Golpe? me deu um passo a passo de emergência. Pode me ajudar a conferir com o banco agora?',
     };
+  }
+
+  /** Every message gets some answer: silence could be read as "it is safe". */
+  async function answer(adapter: WhatsAppProviderAdapter, incoming: IncomingWhatsAppMessage): Promise<void> {
+    const sender = `${adapter.name}:${incoming.from}`;
+    try {
+      if (!rateLimiter.allow(sender)) {
+        if (noticeLimiter.allow(sender)) await sendWithRetry(adapter, incoming.from, formatTooManyMessages());
+        return;
+      }
+      let replyText: string;
+      try {
+        const out = await handleIncomingMessage(incoming, { geminiConfig, subscriptionStore });
+        trackAI(out.analysis);
+        replyText = out.replyText;
+      } catch (err) {
+        console.error(`[webhook/${adapter.name}] erro ao processar mensagem:`, err instanceof Error ? err.message : String(err));
+        replyText = formatTechnicalFailureMessage();
+      }
+      await sendWithRetry(adapter, incoming.from, replyText);
+    } catch (err) {
+      console.error(`[webhook/${adapter.name}] erro ao responder:`, err instanceof Error ? err.message : String(err));
+    }
   }
 
   function matchesSecret(provided: string, secret: string): boolean {
@@ -362,15 +392,7 @@ export function createApp(appConfig: AppConfig = config) {
 
     for (const incoming of incomingList) {
       if (dedup.isDuplicate(`meta:${incoming.messageId}`)) continue;
-      if (!rateLimiter.allow(`meta:${incoming.from}`)) continue;
-      void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
-        .then((out) => {
-          trackAI(out.analysis);
-          return metaAdapter.sendText(incoming.from, out.replyText);
-        })
-        .catch((err) => {
-          console.error('[webhook/meta] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
-        });
+      void answer(metaAdapter, incoming);
     }
   });
 
@@ -393,15 +415,7 @@ export function createApp(appConfig: AppConfig = config) {
 
     for (const incoming of incomingList) {
       if (dedup.isDuplicate(`evolution:${incoming.messageId}`)) continue;
-      if (!rateLimiter.allow(`evolution:${incoming.from}`)) continue;
-      void handleIncomingMessage(incoming, { geminiConfig, subscriptionStore })
-        .then((out) => {
-          trackAI(out.analysis);
-          return evolutionAdapter.sendText(incoming.from, out.replyText);
-        })
-        .catch((err) => {
-          console.error('[webhook/evolution] erro ao processar mensagem:', err instanceof Error ? err.message : String(err));
-        });
+      void answer(evolutionAdapter, incoming);
     }
   });
 

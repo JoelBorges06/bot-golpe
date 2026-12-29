@@ -24,6 +24,7 @@ interface MetaWebhookPayload {
           type?: string;
           text?: { body?: string };
           image?: { id?: string; mime_type?: string; caption?: string };
+          document?: { id?: string; mime_type?: string; caption?: string };
           audio?: { id?: string; mime_type?: string };
           button?: { text?: string };
           interactive?: {
@@ -89,6 +90,9 @@ export class MetaWhatsAppAdapter implements WhatsAppProviderAdapter {
         for (const msg of value.messages) {
           if (!msg.from || !msg.id) continue;
           const senderName = nameByWaId.get(msg.from);
+          // An emoji reaction or a number change is not a message waiting for an answer
+          if (msg.type === 'reaction' || msg.type === 'system') continue;
+          const image = msg.image ?? (msg.document?.mime_type?.startsWith('image/') ? msg.document : undefined);
           const isForwarded = Boolean(msg.context?.forwarded || msg.context?.frequently_forwarded);
 
           if (msg.type === 'text' && msg.text?.body) {
@@ -101,15 +105,15 @@ export class MetaWhatsAppAdapter implements WhatsAppProviderAdapter {
               isForwarded,
               rawType: 'text',
             });
-          } else if (msg.type === 'image' && msg.image?.id) {
-            const mediaId = msg.image.id;
-            const mimeType = msg.image.mime_type ?? 'image/jpeg';
+          } else if (image?.id) {
+            const mediaId = image.id;
+            const mimeType = image.mime_type ?? 'image/jpeg';
             messages.push({
               provider: 'meta',
               messageId: msg.id,
               from: msg.from,
               senderName,
-              text: msg.image.caption,
+              text: image.caption,
               isForwarded,
               rawType: 'image',
               downloadImage: () => this.downloadMedia(mediaId, mimeType),
