@@ -61,19 +61,27 @@ const BRANDS: Array<[RegExp, string]> = [
   [/\bserasa\b/, 'serasa'],
   [/\bdetran\b/, 'detran'],
 ];
+// Stores also write from partner domains, so only a personal or bait address counts.
+const STORES = /^(?:equipe |loja |suporte )?(?:mercado livre|mercado pago|amazon|netflix|shopee|magalu|magazine luiza|americanas|casas bahia|picpay|pagbank|whatsapp|shein)\b/;
 const FREE_MAIL = /^(?:gmail|googlemail|hotmail|outlook|live|yahoo|uol|bol|terra|ig|icloud|proton|protonmail)\.(?:com|com\.br|me)$/;
 
 const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function senderSignal(name: string, address: string): RiskSignal | undefined {
   const domain = address.split('@')[1];
+  if (domain && STORES.test(plain(name)) && isBaitSender(domain)) return mismatch(name, domain, true);
   const id = BRANDS.find(([pattern]) => pattern.test(plain(name)))?.[1];
   const brand = OFFICIAL_CHANNELS.find((channel) => channel.id === id);
   if (!domain || !brand) return undefined;
   if (brand.officialDomains.some((official) => domain === official || domain.endsWith(`.${official}`))) return undefined;
 
   // Real companies also use secondary domains, so only clear cases are high risk.
-  const clear = FREE_MAIL.test(domain) || analyzeUrl(domain).riskPoints >= 20;
+  return mismatch(name, domain, isBaitSender(domain));
+}
+
+const isBaitSender = (domain: string) => FREE_MAIL.test(domain) || analyzeUrl(domain).riskPoints >= 20;
+
+function mismatch(name: string, domain: string, clear: boolean): RiskSignal {
   return {
     code: 'email_sender_mismatch',
     category: 'impersonation',

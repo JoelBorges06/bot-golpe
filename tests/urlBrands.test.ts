@@ -38,3 +38,17 @@ it.each([
 it('does not cut a longer word into an address', () => {
   expect(analyzeUrlsInText('Cheguei.Depois te ligo, ok.appear')).toEqual([]);
 });
+
+it.each([
+  'nubnak.com.br', 'nubamk.com', 'amaz0n-br.com', 'amazon-entregas.com', 'c0rreios.com', '1tau.com.br', 'whatsap.com.br',
+  'http://santander.com.br@exemplo.ru/login',
+])('notices the disguised address %s', (url) => {
+  expect(analyzeUrl(url).riskPoints).toBeGreaterThanOrEqual(45);
+});
+
+it.each([
+  'https://www.amazon.com.br/dp/1', 'https://portalamazonia.com', 'https://www.correio24horas.com.br', 'https://correio.com.br',
+  'https://g1.globo.com/x', 'https://music.amazon.com.br', 'https://nubank.com.br', 'https://loja3.com.br', 'https://www.santanense.com.br',
+])('does not take %s for a disguise', (url) => {
+  expect(analyzeUrl(url).riskPoints).toBe(0);
+});

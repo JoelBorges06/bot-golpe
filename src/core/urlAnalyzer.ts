@@ -106,6 +106,41 @@ function imitatesBrand(address: string, host: string, tokens: string[], suspicio
   });
 }
 
+const AMAZON_SITE = /(?:^|\.)amazon\.(?:com|com\.br|es|pt|it|fr|de|co\.uk|com\.mx|ca)$/;
+/** Names long and unusual enough that one wrong letter is not another real word. */
+const TYPO_NAMES = ['nubank', 'bradesco', 'santander', 'netflix', 'mercadolivre', 'mercadopago', 'whatsapp', 'magazineluiza'];
+const DIGIT_NAMES = [...TYPO_NAMES, 'amazon', 'shopee', 'correios', 'itau', 'caixa', 'serasa', 'magalu', 'picpay'];
+const DIGIT_LETTERS: Record<string, string[]> = { '0': ['o'], '1': ['l', 'i'], '3': ['e'], '4': ['a'], '5': ['s'] };
+
+function oneLetterAway(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let start = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  const restA = a.slice(start);
+  const restB = b.slice(start);
+  return (
+    restA.slice(1) === restB.slice(1) ||
+    restA.slice(1) === restB ||
+    restA === restB.slice(1) ||
+    (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2))
+  );
+}
+
+/** Finds names such as "nubnak" and "amaz0n", which read like the real one at a glance. */
+function findLookalike(host: string): string | undefined {
+  for (const part of host.split('.').slice(0, -1).flatMap((label) => label.split('-'))) {
+    if (part === 'amazon' && !AMAZON_SITE.test(host)) return 'amazon';
+    const typo = TYPO_NAMES.find((name) => oneLetterAway(part, name));
+    if (typo) return typo;
+    if (!/[01345]/.test(part) || part.length > 20) continue;
+    let spellings = [''];
+    for (const char of part) spellings = spellings.flatMap((s) => (DIGIT_LETTERS[char] ?? [char]).map((c) => s + c)).slice(0, 64);
+    const disguised = DIGIT_NAMES.find((name) => spellings.includes(name));
+    if (disguised) return disguised;
+  }
+  return undefined;
+}
+
 function isDomainOfficial(hostname: string, officialDomains: string[]): boolean {
   const clean = hostname.toLowerCase().replace(/^www\./, '');
   return officialDomains.some((d) => clean === d || clean.endsWith(`.${d}`));
@@ -140,12 +175,14 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
   let hostname = '';
   let pathname = '';
   let protocol = 'https:';
+  let hidesHost = false;
 
   try {
     const parsed = new URL(normalized);
     hostname = parsed.hostname.toLowerCase();
     pathname = parsed.pathname.toLowerCase();
     protocol = parsed.protocol.toLowerCase();
+    hidesHost = parsed.username.includes('.');
   } catch {
     hostname = trimmed.toLowerCase().split('/')[0] ?? trimmed.toLowerCase();
   }
@@ -183,6 +220,8 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
       }
     }
 
+    impersonatedBrand ??= findLookalike(hostWithoutWww);
+
     // Detects tricks like "gov.br.golpe.com" or "bb.com.br.atualiza.xyz"
     if (
       /\.(gov|com)\.br\./.test(hostWithoutWww) ||
@@ -200,6 +239,11 @@ export function analyzeUrl(rawUrl: string): UrlFinding {
   if (isIpAddress) {
     riskPoints += 45;
     reasons.push('O link usa números (endereço IP) em vez do nome oficial de uma empresa ou órgão.');
+  }
+
+  if (hidesHost) {
+    riskPoints += 45;
+    reasons.push(`O link começa com um nome conhecido, mas na verdade abre ${hostWithoutWww}.`);
   }
 
   if (isPunycode) {
