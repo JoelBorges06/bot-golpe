@@ -519,6 +519,14 @@ export function createApp(appConfig: AppConfig = config) {
     res.redirect(303, '/?compartilhar=falhou');
   });
 
+  app.use((req: Request, res: Response) => {
+    if (req.method === 'GET' && req.accepts(['html', 'json']) === 'html') {
+      res.status(404).sendFile(path.join(publicDir, '404.html'));
+      return;
+    }
+    res.status(404).json({ error: 'Endereço não encontrado.' });
+  });
+
   // Multer / generic error handler
   app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) => {
     const tooLarge = 'code' in err && err.code === 'LIMIT_FILE_SIZE';
