@@ -18,6 +18,7 @@ const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|ir
 const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
+  /\bpaguei\b.{0,30}\b(?:taxa|seguro|tarifa|cadastro)\b.{0,60}\b(?:nunca|nao)\b.{0,15}\b(?:caiu|chegou|liberaram|recebi|veio)\b/,
   /\b(?:comprei|paguei|mandei|fiz)\b.{0,50}\bera tudo (?:mentira|fals[oa]|golpe|armacao)\b/,
   /\bpassei (?:o|meu|o meu) cartao\b.{0,40}\b(?:cobraram|descontaram|tiraram|debitaram)\b(?! (?:certo|certinho|direitinho|o valor certo)\b)/,
   /^(?=.*\b(?:paguei|fiz (?:o |um )?pix)\b)(?=.*\bnao (?:entreg\w+|mandou|enviou)\b)(?=.*\bnao (?:responde\w*|atende\w*)\b)/,
