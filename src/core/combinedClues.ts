@@ -13,27 +13,27 @@ const CLUES: Array<{ label: string; pattern: RegExp }> = [
   {
     label: 'pagamento',
     pattern:
-      /\b(?:pague|pagar|pagando|cobramos|adiantad\w*|antecipad\w*|deposite|transfira|pix|taxa)\b|\b\d[\d.]* ?(?:reais|mil)\b|r\$/,
+      /\b(?:pague|pagar|pagando|cobramos|adiantad\w*|antecipad\w*|deposite|transfira|transfere|pix|taxa|custas|honorarios|quitar|quite|cobrando)\b|\b\d[\d.]* ?(?:reais|mil)\b|r\$/,
   },
   {
     label: 'pedido de dados pessoais',
     pattern:
-      /(?<!nao |nunca )\b(?:informe|mande|envie|confirme|passe|preciso|tenha|digite|com seu)\b.{0,45}\b(?:cpf|senha|cartao|conta|dados|token|foto|documento)\b/,
+      /(?<!nao |nunca )\b(?:informe|mande|envie|confirme|passe|preciso|tenha|digite|fale|diga|assinar com|com seu)\b.{0,45}\b(?:cpf|biometria|selfie|senha|cartao|conta|dados|token|foto|documento)\b/,
   },
   {
     label: 'vantagem boa demais',
     pattern:
-      /\b(?:ganh(?:ou|e|ar muito)|premiad\w+|premio|indenizacao|garantid\w+|oferta relampago|ultimas (?:unidades|vagas)|concorra|liber(?:ei|ado|ada)|desbloqueie|de graca|gratis|cura|testamento|heranca|\d+% de desconto)\b/,
+      /\b(?:ganh(?:ou|e|ar muito)|premiad\w+|premio|indenizacao|garantid\w+|oferta relampago|ultimas (?:unidades|vagas)|concorra|liber(?:ei|ado|ada)|desbloqueie|de graca|gratis|cura|testamento|heranca|ganhador\w*|devolucao|reembolso|reducao|seguro de vida|em seu nome|e receba|\d+% de desconto)\b/,
   },
   {
     label: 'pressa ou ameaça',
     pattern:
-      /\b(?:agora|hoje|24 horas|ate as \d+h?|expirar?|cortar|evite|perde|cancelad[oa]|bloquead[oa]|violad[oa]|processo|urgente)\b/,
+      /\b(?:agora|hoje|24 horas|ate as \d+h?|expirar?|cortar|evite|perde|cancelad[oa]|bloquead[oa]|violad[oa]|processo|urgente|multa|antes que|ultimo dia)\b/,
   },
   {
     label: 'ordem para clicar, baixar ou chamar',
     pattern:
-      /\b(?:baixe|baixando|acesse|clique|clicar|me cham\w+|por aqui|esta chave|nesta conta|neste numero|motoboy|repassar|nao conta(?:r)? (?:para|pra))\b/,
+      /\b(?:baixe|baixando|acesse|clique|clicar|link|ligue|qr code|basta|me cham\w+|por aqui|esta chave|nesta conta|neste numero|motoboy|repassar|nao conta(?:r)? (?:para|pra))\b/,
   },
 ];
 

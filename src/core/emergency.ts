@@ -18,6 +18,8 @@ const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|ir
 const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
+  /\b(?:comprei|paguei|mandei|fiz)\b.{0,50}\bera tudo (?:mentira|fals[oa]|golpe|armacao)\b/,
+  /\bpassei (?:o|meu|o meu) cartao\b.{0,40}\b(?:cobraram|descontaram|tiraram|debitaram)\b/,
   /^(?=.*\b(?:paguei|fiz (?:o |um )?pix)\b)(?=.*\bnao (?:entreg\w+|mandou|enviou)\b)(?=.*\bnao (?:responde\w*|atende\w*)\b)/,
   /\b(?:fiz|mandei|enviei)\b.{0,10}\bpix\b.{0,40}\b(?:achando|pensando) que era\b/,
   /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
@@ -40,6 +42,7 @@ const VICTIM_PATTERNS = [
 ];
 
 const UNKNOWN_LOAN_PATTERNS = [
+  /\b(?:agora tem|apareceu|surgiu|tem) (?:um )?(?:emprestimo|consignado|financiamento)\b.{0,12}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
   /\b(?:emprestimos?|consignados?|financiamento)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:fiz|pedi|contratei|reconheco|autorizei|solicitei)\b/,
   /\b(?:fizeram|abriram|pegaram)\b.{0,15}\b(?:emprestimos?|consignados?|financiamento|conta)\b.{0,15}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
   /\bdescontos?\b.{0,30}\b(?:aposentadoria|beneficio|pensao|inss)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:autorizei|pedi|reconheco|contratei)\b/,
