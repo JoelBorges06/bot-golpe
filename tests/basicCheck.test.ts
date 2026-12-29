@@ -41,3 +41,9 @@ it('warns about the friend who multiplied the money', async () => {
   expect(await level('Investi mil e virou 12 mil em um dia, chama a Maria no Insta')).not.toBe('low');
   expect(await level('Investi mil reais na poupança no ano passado')).toBe('low');
 });
+
+it('warns about the full mailbox that asks for the password', async () => {
+  const level = async (text: string) => (await analyzeMessage({ text, skipAI: true })).riskLevel;
+  expect(await level('Seu e-mail ficará cheio e será apagado. Entre com sua senha aqui')).not.toBe('low');
+  expect(await level('Seu e-mail está cheio, apaga umas fotos antigas')).toBe('low');
+});

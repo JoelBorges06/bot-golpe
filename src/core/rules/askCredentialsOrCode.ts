@@ -8,6 +8,7 @@ export const askCredentialsOrCode: HeuristicRule = {
   title: 'Pedido de senha, código ou dados do cartão',
   explanation: 'Nenhuma empresa ou banco sério pede sua senha, código de 6 dígitos (SMS/WhatsApp), número completo do cartão ou CVV.',
   patterns: [
+    /\b(?:e-?mail|conta|caixa de entrada|nuvem)\b.{0,60}\b(?:apagad[oa]|chei[oa]|encerrad[oa]|excluid[oa])\b.{0,80}\b(?:entre|acesse|confirme|digite|coloque)\b.{0,20}\bsenha\b/,
     /(?<!nao |nunca |jamais )\b(?:confirm\w+|inform\w+|diga|fale|passe|digite|mande|envie)\b.{0,20}\b(?:tres|3) (?:numeros|digitos|algarismos)\b.{0,20}\b(?:verso|atras|de tras|cartao)\b/,
     /(?<!nao |nunca |jamais |nem )\b(?:fale|fala|diga|diz|passe|digite|confirme|informe)\b.{0,25}\bsenha\b(?! d[oea] (?:wi-?fi|internet|portao|predio))/,
     /(?<!nao |nunca |jamais )\b(?:mostre|mostra|aponte|filme)\b.{0,12}\b(?:cartao(?! (?:do|de|da) (?:convenio|plano|sus|vacina\w*|loja|embarque))|senha|documento)\b/,
