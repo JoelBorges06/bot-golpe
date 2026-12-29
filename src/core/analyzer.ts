@@ -120,7 +120,7 @@ function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
 function inspectPayments(text: string, readFromMedia = false): { summaries: PaymentSummaryItem[]; signals: RiskSignal[] } {
   const findings = (text ? analyzePaymentsInText(text) : []).filter(
     // The AI may misread one digit of a photo; that must not look like a tampered code
-    (p) => !readFromMedia || (p.kind === 'pix_copia_e_cola' ? p.crcValid : p.isValidLength)
+    (p) => !readFromMedia || (p.kind === 'pix_copia_e_cola' ? p.crcValid : p.isValidLength && !p.checkDigitsFail)
   );
   const summaries: PaymentSummaryItem[] = findings.map((p) =>
     p.kind === 'pix_copia_e_cola'

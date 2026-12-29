@@ -78,7 +78,7 @@ describe('Pix Copia e Cola and boleto analyzer', () => {
 
   it('identifies boleto bank code and flags non-tax boleto claiming to be Receita Federal', () => {
     // 47-digit commercial boleto starting with 237 (Bradesco)
-    const boletoLine = '23793.38128 60000.000003 00000.000400 1 84340000019900';
+    const boletoLine = '23793.38128 60000.000004 00000.000406 1 84340000019900';
     const boleto = analyzeBoleto(`Receita Federal multa: pague o boleto ${boletoLine}`);
     expect(boleto).not.toBeNull();
     expect(boleto!.bankName).toBe('Bradesco');

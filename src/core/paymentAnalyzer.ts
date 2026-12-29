@@ -14,6 +14,7 @@ export interface BoletoAnalysis {
   kind: 'boleto';
   digitsLength: number;
   isValidLength: boolean;
+  checkDigitsFail: boolean;
   bankCode?: string;
   bankName?: string;
   isTaxOrUtility: boolean;
@@ -209,6 +210,24 @@ export function analyzePixCopiaECola(text: string): PixAnalysis | null {
   };
 }
 
+/** Check digit used in each of the three blocks of a typed bank boleto. */
+function mod10(block: string): number {
+  let total = 0;
+  let factor = 2;
+  for (const digit of [...block].reverse()) {
+    const product = Number(digit) * factor;
+    total += product > 9 ? product - 9 : product;
+    factor = 3 - factor;
+  }
+  return (10 - (total % 10)) % 10;
+}
+
+function hasValidCheckDigits(line: string): boolean {
+  return [[0, 9], [10, 20], [21, 31]].every(
+    ([start, end]) => mod10(line.slice(start, end)) === Number(line[end as number])
+  );
+}
+
 export function analyzeBoleto(text: string): BoletoAnalysis | null {
   // Match formatted or raw 44-48 digit boleto / utility bill lines
   const candidateMatches = text.match(/(?:\d[\s.\-]?){44,48}/g);
@@ -245,6 +264,12 @@ export function analyzeBoleto(text: string): BoletoAnalysis | null {
       warnings.push('A linha digitável do boleto está com quantidade incomum de números — pode ter sido alterada.');
     }
 
+    const checkDigitsFail = digits.length === 47 && !isTaxOrUtility && !hasValidCheckDigits(digits);
+    if (checkDigitsFail) {
+      riskPoints += 25;
+      warnings.push('Os números de segurança deste boleto não conferem. Pode ser erro ao copiar ou boleto alterado. Não pague antes de confirmar com a empresa.');
+    }
+
     if (bankCode && !bankName) {
       riskPoints += 18;
       warnings.push(`O código de banco (${bankCode}) não é dos bancos tradicionais mais comuns. Confira com cuidado o nome do beneficiário antes de pagar.`);
@@ -264,6 +289,7 @@ export function analyzeBoleto(text: string): BoletoAnalysis | null {
       kind: 'boleto',
       digitsLength: digits.length,
       isValidLength,
+      checkDigitsFail,
       bankCode,
       bankName,
       isTaxOrUtility,
