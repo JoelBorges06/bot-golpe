@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
+  ["health_charge", "Sua cirurgia pelo SUS foi liberada, pague a taxa de 300 reais.", "Sua cirurgia pelo SUS foi marcada, leve os exames."],
   ["seller_release", "Segue o comprovante, pode liberar o produto.", "Segue o comprovante do condomínio."],
   ["loan_upfront_fee", "Empréstimo aprovado, pague a taxa de cadastro antes.", "Empréstimo sem taxa de cadastro."],
   ["wrong_number_friend", "Desculpe, foi engano. Você é de onde?", "Desculpe, foi engano. Tenha um bom dia."],
