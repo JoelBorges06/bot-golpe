@@ -27,7 +27,7 @@
     </header>
 
     <main class="layout">
-      <section class="chat-card" aria-label="Conversa simulada com o bot">
+      <section class="chat-card" aria-label="Conversa com o bot">
         <div class="chat-header">
           <div class="avatar" aria-hidden="true">🚨</div>
           <div class="chat-header-info">
@@ -56,7 +56,7 @@
           <textarea
             id="messageInput"
             rows="2"
-            placeholder="Cole mensagem, link, Pix Copia e Cola, boleto ou anexe print/áudio..."
+            placeholder="Cole aqui a mensagem suspeita"
             aria-label="Mensagem suspeita"
           ></textarea>
           <button type="submit" class="send-btn" id="sendBtn">Verificar</button>
@@ -65,7 +65,7 @@
 
       <aside class="sidebar">
         <div class="panel">
-          <h2>Testes rápidos</h2>
+          <h2>Veja exemplos</h2>
           <p class="panel-hint">Clique em um exemplo para ver como o bot responde:</p>
           <div class="examples-list" id="examplesList">
             <button type="button" class="example-btn" data-text="URGENTE! Receita Federal: seu CPF será bloqueado hoje em 24 horas. Regularize pagando a taxa via Pix em receita-regulariza-cpf.xyz/agora">
@@ -96,16 +96,13 @@
         </div>
 
         <div class="panel security-panel">
-          <h2>Webhooks ativos</h2>
+          <h2>Como usar no celular</h2>
           <ul class="webhook-list">
-            <li><code>GET/POST /webhook/meta</code><span>Meta Cloud API</span></li>
-            <li><code>POST /webhook/evolution</code><span>Evolution API v2</span></li>
-            <li><code>POST /webhook/twilio</code><span>Twilio WhatsApp</span></li>
-            <li><code>POST /webhook/email</code><span>E-mail encaminhado</span></li>
-            <li><code>POST /api/analyze</code><span>API direta</span></li>
+            <li><strong>Android</strong><span>Toque em Instalar no celular. Depois, em qualquer aplicativo, toque em Compartilhar e escolha É Golpe?</span></li>
+            <li><strong>iPhone</strong><span>Copie a mensagem e cole aqui, ou envie um print pelo clipe 📎</span></li>
           </ul>
           <p class="safety-note">
-            🔒 Este bot funciona mesmo sem chave do Gemini usando regras locais. Com <code>GEMINI_API_KEY</code> no <code>.env</code>, também lê fotos/prints, áudios e golpes sutis.
+            🔒 Nunca envie senhas, códigos ou fotos de documentos.
             <br />
             <a href="/privacy.html" style="color: var(--wa-green-dark); font-weight: 600;">Política de Privacidade</a>
             ·

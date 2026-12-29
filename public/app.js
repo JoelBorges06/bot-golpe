@@ -122,10 +122,10 @@ function appendBotMessage(text, meta) {
         : meta.kind === 'tip'
           ? 'Modo: Dica de proteção'
           : meta.engine === 'hybrid'
-            ? 'Motor: Híbrido (Regras + Gemini)'
+            ? 'Verificado com IA'
             : meta.engine === 'ai_fallback'
-              ? 'Motor: Regras locais (IA indisponível)'
-              : 'Motor: Regras locais + Links/Pix';
+              ? 'IA indisponível agora'
+              : 'Verificação básica';
     const b1 = document.createElement('span');
     b1.className = 'badge';
     b1.textContent = engineLabel;
@@ -269,7 +269,7 @@ async function submitAnalysis(text, file) {
     });
   } catch {
     loadingEl.remove();
-    appendBotMessage('Erro ao conectar com o servidor local. Verifique se o bot está rodando.');
+    appendBotMessage('Não consegui verificar agora. Confira sua internet e tente de novo. Enquanto isso, não pague e não clique.');
   } finally {
     sendBtn.disabled = false;
     sendBtn.textContent = 'Verificar';
@@ -314,12 +314,12 @@ async function loadStatus() {
     const res = await fetch('/health');
     const data = await res.json();
     if (data.aiEnabled) {
-      statusText.textContent = `Híbrido ativo (Regras + Gemini ${data.aiModel})`;
+      statusText.textContent = 'Verificação completa, com IA';
     } else {
-      statusText.textContent = 'Modo local ativo (Regras + Links + Pix)';
+      statusText.textContent = 'Verificação básica, sem IA';
     }
   } catch {
-    statusText.textContent = 'Servidor offline';
+    statusText.textContent = 'Sem conexão';
   }
 }
 
