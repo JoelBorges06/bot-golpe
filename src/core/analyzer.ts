@@ -81,6 +81,15 @@ function buildRecommendedActions(riskLevel: RiskLevel, hasSuspiciousUrl: boolean
   return ['Encaminhe a mensagem completa, o link ou uma foto legível para eu analisar.'];
 }
 
+// Without the AI the rules miss new scams, so a quiet result must not sound like approval
+const BASIC_LOW_SUMMARY =
+  'Fiz só a verificação básica e não vi sinais conhecidos de golpe. *Isso não garante que a mensagem é verdadeira.*';
+
+const BASIC_LOW_ACTIONS = [
+  'Se pedirem dinheiro, senha, código, documento ou para clicar em um link, *não faça* antes de confirmar.',
+  'Confirme por ligação, no número que você já tinha, ou no aplicativo oficial.',
+];
+
 const INCOMPLETE_SUMMARY =
   'Não consegui terminar de verificar esta mensagem agora. Ela *pode ser golpe*, mesmo que pareça normal.';
 
@@ -295,6 +304,7 @@ export async function analyzeMessage(
     finalRiskLevel = 'unknown';
   }
   const inconclusive = incomplete && finalRiskLevel === 'unknown';
+  const basicLow = engine === 'local' && finalRiskLevel === 'low';
 
   // Image or audio without AI configured -> honestly inform user
   if ((hasImage || hasAudio) && !rawText && !aiResult) {
@@ -360,12 +370,16 @@ export async function analyzeMessage(
   const hasSuspiciousUrl = mergedUrls.some((u) => !u.isOfficial && u.riskPoints > 0);
   const summary = inconclusive
     ? INCOMPLETE_SUMMARY
+    : basicLow
+    ? BASIC_LOW_SUMMARY
     : aiResult?.summary && RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel]
     ? aiResult.summary
     : defaultSummaryForRisk(finalRiskLevel, finalSignals);
 
   const recommendedActions = inconclusive
     ? INCOMPLETE_ACTIONS
+    : basicLow
+    ? BASIC_LOW_ACTIONS
     : aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
       ? aiResult.recommendedActions
       : buildRecommendedActions(finalRiskLevel, hasSuspiciousUrl);
