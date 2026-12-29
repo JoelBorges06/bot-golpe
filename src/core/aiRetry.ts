@@ -5,7 +5,8 @@ const MAX_ATTEMPTS = 3;
 const BASE_DELAY_MS = 800;
 /** Below this there is no realistic chance of getting an answer back. */
 const MIN_ATTEMPT_MS = 1000;
-const TEMPORARY_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+// 429 is left out: an exhausted quota does not recover in seconds and retries would burn it
+const TEMPORARY_STATUS = new Set([408, 500, 502, 503, 504]);
 
 function isTemporaryFailure(error: unknown): boolean {
   const status = (error as { status?: unknown } | null)?.status;

@@ -73,6 +73,14 @@ describe('AI failures', () => {
     }
   });
 
+  it('does not spend more quota when the limit is reached', async () => {
+    const ai = vi.fn().mockRejectedValue(Object.assign(new Error('quota'), { status: 429 }));
+    const result = await analyzeMessage({ text: SUBTLE_SCAM }, options(ai));
+
+    expect(ai).toHaveBeenCalledOnce();
+    expect(result.incomplete).toBe(true);
+  });
+
   it('does not repeat a permanent failure', async () => {
     const ai = vi.fn().mockRejectedValue(Object.assign(new Error('invalid key'), { status: 400 }));
     const result = await analyzeMessage({ text: SUBTLE_SCAM }, options(ai));
