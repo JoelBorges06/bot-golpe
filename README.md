@@ -62,9 +62,9 @@ flowchart LR
 
 ## O que o bot não garante
 
-- **Sem a IA**, as regras locais reconhecem golpes conhecidos, mas deixam passar muitos golpes com texto novo. Nas rodadas de mensagens inéditas de 29/12/2026, escritas para o projeto, reconheceram de 3 a 6 golpes em cada 15.
+- **Sem a IA**, as regras locais reconhecem golpes conhecidos, mas deixam passar muitos golpes com texto novo. Nas últimas rodadas de mensagens inéditas de 29/12/2026, escritas para o projeto, reconheceram de 3 a 6 golpes em cada 15.
 - Por isso, quando não acha sinais, o bot **nunca diz que a mensagem é segura**: ele avisa que fez só a verificação básica e sugere como confirmar.
-- As mensagens de teste ficam em [`tests/cases`](./tests/cases) e [`tests/corpus`](./tests/corpus). As que ainda passam ficam na lista `naoDetectadas`.
+- As mensagens de teste ficam em [`tests/cases`](./tests/cases) e [`tests/corpus`](./tests/corpus). As que ainda passam ficam na lista `naoDetectadas`, e os alarmes falsos conhecidos, em `alarmesFalsosConhecidos`.
 
 ## Como rodar localmente
 

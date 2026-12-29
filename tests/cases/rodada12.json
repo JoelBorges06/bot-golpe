@@ -1,0 +1,32 @@
+{
+  "golpes": [
+    "Achei os documentos da senhora! Para devolver preciso de 60 reais no Pix antes",
+    "Seu marido me deve 5 mil, se não pagar vou mandar os rapazes aí",
+    "UBS informa: para furar a fila do exame, faça um Pix de 90"
+  ],
+  "legitimas": [
+    "Achei seu presente lindo, custou quantos reais?",
+    "O posto de saúde não cobra nada, a vacina é de graça",
+    "Fui ao posto de saúde, depois vou pagar a consulta do dentista",
+    "Me pague quando puder, vou aí no sábado tomar café",
+    "Mãe, vou aí hoje, não paguei o táxi ainda",
+    "Trocaram o medidor de água aqui, mande a conta pelo WhatsApp quando chegar",
+    "Coloquei mil reais na poupança e recebi 5 de juros",
+    "Sua conta foi encerrada como pediu. Obrigado por usar nossos serviços",
+    "Lembra quem é o seu Zé? Ele precisa de carona",
+    "Sou médica e minha mala chegou presa na esteira, que susto"
+  ],
+  "emergencias": [
+    "entreguei o cartão pra moça do banco e depois sumiu dinheiro"
+  ],
+  "naoEmergencias": [
+    "dei o cartão pro meu filho e ele gastou só 20 reais como combinado",
+    "trocaram meu cartão por um novo no banco",
+    "deixei o cartão de visita e ele sumiu"
+  ],
+  "alarmesFalsosConhecidos": [
+    "Achei sua blusa, estava no armário. Primeiro lavei, depois te devolvo",
+    "Digite os três números da sua senha de atendimento no painel",
+    "paguei a taxa do passaporte e ainda não chegou"
+  ]
+}

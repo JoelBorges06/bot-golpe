@@ -18,7 +18,7 @@ const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|ir
 const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
-  /\bpaguei\b.{0,30}\b(?:taxa|seguro|tarifa|cadastro)\b.{0,60}\b(?:nunca|nao)\b.{0,15}\b(?:caiu|chegou|liberaram|recebi|veio)\b/,
+  /\bpaguei\b.{0,30}\b(?:taxa|seguro|tarifa|cadastro)\b.{0,60}\b(?:nunca|nao)\b.{0,15}\b(?:caiu|liberaram|(?:chegou|recebi|veio) o (?:dinheiro|emprestimo|valor))\b/,
   /\b(?:comprei|paguei|mandei|fiz)\b.{0,50}\bera tudo (?:mentira|fals[oa]|golpe|armacao)\b/,
   /\bpassei (?:o|meu|o meu) cartao\b.{0,40}\b(?:cobraram|descontaram|tiraram|debitaram)\b(?! (?:certo|certinho|direitinho|o valor certo)\b)/,
   /^(?=.*\b(?:paguei|fiz (?:o |um )?pix)\b)(?=.*\bnao (?:entreg\w+|mandou|enviou)\b)(?=.*\bnao (?:responde\w*|atende\w*)\b)/,
@@ -65,8 +65,8 @@ const STOLEN_PHONE_PATTERNS = [
 ];
 
 const STOLEN_CARD_PATTERNS = [
-  /\b(?:deixei|emprestei|entreguei|dei)\b.{0,15}\bcartao\b.{0,60}\b(?:sacou|sacaram|gastou|gastaram|sumiu|tirou tudo)\b/,
-  /\btrocaram (?:o )?meu cartao\b/,
+  /\b(?:deixei|emprestei|entreguei|dei)\b.{0,15}\bcartao\b(?! de visita).{0,60}\b(?:sacou|sacaram|gastou tudo|gastaram tudo|sumiu|tirou tudo)\b/,
+  /\btrocaram (?:o )?meu cartao\b(?! (?:por um|que|vencido|antigo)\b)/,
   /\bcompras?\b.{0,20}\bno meu cartao\b.{0,15}\b(?:nao (?:e|foi|sao) (?:minhas?|meu|eu)|(?:nao|nunca) (?:fiz|reconheco))\b/,
   /\bcompras? que (?:eu )?(?:nao|nunca) (?:fiz|reconheco|autorizei)\b/,
   /\b(?:pegou|levou|recolheu|buscou)\s+(?:o\s+)?meu\s+cartao\b/,

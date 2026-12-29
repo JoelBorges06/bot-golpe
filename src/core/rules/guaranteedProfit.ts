@@ -8,7 +8,7 @@ export const guaranteedProfit: HeuristicRule = {
   title: 'Promessa de lucro garantido ou dinheiro multiplicado',
   explanation: 'Nenhum investimento sério garante lucro rápido. Não envie dinheiro para participar.',
   patterns: [
-    /\b(?:investi|coloquei|apliquei|depositei|mandei)\b.{0,15}\b(?:\d[\d.,]*|mil|cem|duzentos|quinhentos)\b.{0,30}\b(?:virou|viraram|recebi|voltou|ja saquei)\b.{0,12}(?:\d|r\$)/,
+    /\b(?:investi|coloquei|apliquei|depositei|mandei)\b.{0,15}\b(?:\d[\d.,]*|mil|cem|duzentos|quinhentos)\b.{0,30}\b(?:(?:virou|viraram|voltou|ja saquei)\b.{0,12}(?:\d|r\$)|recebi (?:r\$ ?)?\d+ ?mil\b)/,
     /\b(?:acoes|sinais|moedas?|cripto\w*|investimentos?|carteira)\b.{0,30}\b(?:sobem|subir|valorizam|rendem|disparam)\b.{0,12}\d+ ?%/,
     /\b(?:rend\w+|lucr\w+|ganh\w+|retorno)\b.{0,15}\d+(?:[.,]\d+)? ?% (?:ao|por|a cada) (?:dia|semana)\b/,
     /\b(?:devolvo|retorno|volta|receb[ea]|ganh[ea])\b.{0,12}\bo (?:dobro|triplo)\b/,
