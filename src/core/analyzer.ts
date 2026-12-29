@@ -227,7 +227,7 @@ export async function analyzeMessage(
   }
 
   // A caption alone says nothing about a photo or audio that nobody could read
-  const unreadMedia = (hasImage || hasAudio) && Boolean(rawText) && !aiResult;
+  const unreadMedia = (hasImage || hasAudio || Boolean(input.mediaUnavailable)) && Boolean(rawText) && !aiResult;
   const incomplete = engine === 'ai_fallback' || unreadMedia;
 
   // Step 4: If AI transcribed text from an image or audio, run local URL + heuristic checks on the transcript too!

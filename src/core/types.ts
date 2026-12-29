@@ -69,6 +69,8 @@ export interface AnalysisInput {
   isForwarded?: boolean;
   /** Skip calling Gemini even if configured (useful for tests or offline mode) */
   skipAI?: boolean;
+  /** True when a photo or audio was sent but the provider did not deliver it */
+  mediaUnavailable?: boolean;
   /** Signals the channel already found, such as a forged e-mail sender */
   extraSignals?: RiskSignal[];
 }

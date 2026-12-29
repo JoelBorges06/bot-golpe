@@ -50,6 +50,16 @@ export function formatUnsupportedMessage(): string {
   ].join('\n');
 }
 
+export function formatMediaFailureMessage(): string {
+  return [
+    '⚠️ Não consegui abrir a foto ou o áudio que você mandou.',
+    '',
+    'Envie de novo ou escreva em poucas palavras o que a mensagem pede.',
+    '',
+    'Enquanto isso, *não pague, não clique e não passe nenhum dado*. Se tiver pressa, ligue para um familiar de confiança.',
+  ].join('\n');
+}
+
 function formatBrl(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }

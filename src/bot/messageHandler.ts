@@ -8,6 +8,7 @@ import {
 import { analyzeMessage } from '../core/analyzer.js';
 import { detectEmergency, formatEmergencyMessage } from '../core/emergency.js';
 import {
+  formatMediaFailureMessage,
   formatThankYouMessage,
   formatUnsupportedMessage,
   formatWelcomeMessage,
@@ -136,11 +137,18 @@ export async function handleIncomingMessage(
     }
   }
 
+  const mediaUnavailable =
+    (!image && Boolean(incoming.downloadImage)) || (!audio && Boolean(incoming.downloadAudio));
+  if (mediaUnavailable && !trimmedText) {
+    return { kind: 'unsupported', replyText: formatMediaFailureMessage() };
+  }
+
   const analysis = await analyzeMessage(
     {
       text: trimmedText || undefined,
       image,
       audio,
+      mediaUnavailable,
       isForwarded: incoming.isForwarded,
     },
     { geminiConfig: deps.geminiConfig }
