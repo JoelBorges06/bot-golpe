@@ -35,3 +35,9 @@ it('warns about the caller who asks "guess who this is" and then for money', asy
   expect(await level('Vovô, adivinha quem é! Tô precisando de 900 para o conserto')).not.toBe('low');
   expect(await level('Vovô, adivinha quem é que vai te visitar no domingo!')).toBe('low');
 });
+
+it('warns about the friend who multiplied the money', async () => {
+  const level = async (text: string) => (await analyzeMessage({ text, skipAI: true })).riskLevel;
+  expect(await level('Investi mil e virou 12 mil em um dia, chama a Maria no Insta')).not.toBe('low');
+  expect(await level('Investi mil reais na poupança no ano passado')).toBe('low');
+});
