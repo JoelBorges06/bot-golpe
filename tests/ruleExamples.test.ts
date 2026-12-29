@@ -3,6 +3,7 @@ import { runHeuristicAnalysis } from '../src/core/heuristics.js';
 import { HEURISTIC_RULES } from '../src/core/rules/index.js';
 
 const examples = [
+  ["seller_release", "Segue o comprovante, pode liberar o produto.", "Segue o comprovante do condomínio."],
   ["loan_upfront_fee", "Empréstimo aprovado, pague a taxa de cadastro antes.", "Empréstimo sem taxa de cadastro."],
   ["wrong_number_friend", "Desculpe, foi engano. Você é de onde?", "Desculpe, foi engano. Tenha um bom dia."],
   ["account_confirmation_link", "Valide sua identidade no link abaixo.", "Confirme sua conta pelo aplicativo oficial."],

@@ -1,4 +1,4 @@
-export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'stolen_phone' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
+export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'stolen_phone' | 'blackmail' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
 
 export interface EmergencyDetection {
   type: EmergencyType;
@@ -18,6 +18,7 @@ const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|ir
 const VICTIM_PATTERNS = [
   /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
+  /\b(?:fiz|mandei|enviei)\b.{0,10}\bpix\b.{0,40}\b(?:achando|pensando) que era\b/,
   /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
   /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
   new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:caiu|levou|sofreu)\\b (?:em |no |num )?(?:um )?golpe\\b`),
@@ -42,6 +43,12 @@ const UNKNOWN_LOAN_PATTERNS = [
   /\b(?:fizeram|abriram|pegaram)\b.{0,15}\b(?:emprestimos?|consignados?|financiamento|conta)\b.{0,15}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
   /\bdescontos?\b.{0,30}\b(?:aposentadoria|beneficio|pensao|inss)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:autorizei|pedi|reconheco|contratei)\b/,
   /\b(?:nao|nunca) (?:fiz|pedi|contratei|autorizei) (?:esse|este|nenhum) (?:emprestimo|consignado)\b/,
+];
+
+const BLACKMAIL_PATTERNS = [
+  /\b(?:estou|to|tou) sendo (?:chantagead[oa]|ameacad[oa]|extorquid[oa])\b/,
+  /\b(?:esta|estao|ta|tao) me (?:chantageando|ameacando|extorquindo)\b/,
+  /\b(?:ameacou|ameacaram|ameacando)\b.{0,20}\b(?:divulgar|espalhar|mostrar|mandar|publicar)\b.{0,20}\b(?:minhas?|meus?)\b/,
 ];
 
 const STOLEN_PHONE_PATTERNS = [
@@ -77,6 +84,8 @@ const PAID_PATTERNS = [
 const PAID_WITH_REGRET = new RegExp(`\\b${PAID}\\b.{0,45}\\b${MONEY}\\b`);
 
 const SHARED_SECRET_PATTERNS = [
+  /\b(?:passei|falei|contei|informei|dei) (?:tudo|todos os dados|as informacoes)\b.{0,15}\b(?:pra|para|pro|a) (?:el[ea]s?|o homem|a mulher|o rapaz|a moca)\b/,
+  new RegExp(`\\b${RELATIVE}\\b.{0,12}\\b(?:deu|passou|falou|informou|contou)\\b.{0,15}\\b(?:senhas?|codigos?|dados|cartao)\\b.{0,30}\\b(?:desconhecid[oa]|golpistas?|estranh[oa]|bandidos?)\\b`),
   /\b(?:tirei|mandei|enviei|fiz)\b.{0,12}\bselfie\b.{0,40}\b(?:documento|identidade|rg|cnh|inss|banco)\b/,
   /\b(?:dei|passei|falei|informei|digitei)\b.{0,12}\bnumeros? d[oe] (?:meu )?cartao\b/,
   /\b(?:passei|mandei|enviei|dei|informei|digitei|falei|disse|coloquei|botei|escrevi|entreguei|confirmei|acabei\s+de\s+(?:passar|mandar|enviar|dar|informar|falar)|acabei\s+(?:passando(?:\s+tod[oa]s)?|mandando|enviando|dando|informando|falando|confirmando))\b.{0,35}\b(?:senhas?|codigos?|token|cvv|meus\s+(?:dados|documentos)|dados\s+(?:bancarios|pessoais|do\s+(?:meu\s+)?cartao)|cpf|selfie|foto\s+d[oa]\s+(?:meu\s+|minha\s+)?(?:documento|cartao|rg|identidade|rosto))\b/,
@@ -149,6 +158,19 @@ export function detectEmergency(text: string): EmergencyDetection | null {
         'Se está na aposentadoria, ligue para o *INSS no 135*. Peça também para *bloquear novos empréstimos* no aplicativo Meu INSS.',
         '*Não devolva o dinheiro por Pix ou boleto* a quem ligar oferecendo cancelamento. Use só o que o banco confirmar no canal oficial.',
         'Registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado e guarde os extratos.',
+      ],
+    };
+  }
+
+  if (matches(BLACKMAIL_PATTERNS)) {
+    return {
+      type: 'blackmail',
+      label: 'Ameaça ou chantagem',
+      steps: [
+        '*Não pague.* Quem paga costuma receber novos pedidos de dinheiro.',
+        'Se existe perigo para você ou alguém da família agora, *ligue 190* (Polícia Militar).',
+        'Guarde *prints* das mensagens, do número e da chave Pix. Depois *pare de responder* e bloqueie a pessoa.',
+        'Conte a um familiar de confiança e registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado ou em uma delegacia.',
       ],
     };
   }

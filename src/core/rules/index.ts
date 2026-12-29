@@ -47,6 +47,7 @@ import { legalAttachment } from './legalAttachment.js';
 import { riskyRequest } from './riskyRequest.js';
 import { wrongNumberFriend } from './wrongNumberFriend.js';
 import { loanUpfrontFee } from './loanUpfrontFee.js';
+import { sellerRelease } from './sellerRelease.js';
 
 export interface HeuristicRule {
   code: string;
@@ -107,4 +108,5 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   riskyRequest,
   wrongNumberFriend,
   loanUpfrontFee,
+  sellerRelease,
 ];
