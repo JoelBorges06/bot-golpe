@@ -8,6 +8,7 @@ export const fakeBankCentral: HeuristicRule = {
   title: 'Possível golpe da falsa central de banco',
   explanation: 'Criminosos fingem ser funcionários de segurança do banco para assustar com compras falsas ou pedir que você entregue seu cartão a um motoboy.',
   patterns: [
+    /\b(?:compra|transacao|pix)\b.{0,80}\b(?:digite|aperte|tecle) \d\b/,
     /\b(?:mantenha-se|permaneca|continue|fique) na linha\b/,
     /\bsiga (?:os passos|as (?:orientacoes|instrucoes)) d[oea]s? (?:nosso |nossa )?(?:atendente|central|gerente|suporte)\b/,
     /^(?=.*\b(?:recolher|pegar|buscar|retirar) (?:o |seu |o seu )?cartao\b)(?=.*\b(?:senha|envelope|na sua casa|passar ai|nosso funcionario)\b)/,

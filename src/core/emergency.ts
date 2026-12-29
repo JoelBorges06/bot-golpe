@@ -16,6 +16,7 @@ function normalize(text: string): string {
 // The person says outright that a scam or theft already happened.
 const RELATIVE = '(?:minha|meu) (?:mae|pai|marido|esposa|esposo|mulher|avo|vo|irma|irmao|filh[oa]|net[oa]|ti[oa]|sogr[oa]|vizinh[oa]|amig[oa])';
 const VICTIM_PATTERNS = [
+  /\bcomprei\b.{0,40}\b(?:era (?:fals[oa]|golpe|mentira)|nunca chegou)\b/,
   /\bme passaram a perna\b/,
   /\bperdi\b.{0,30}\b(?:num|em um|no|com o|com um) golpe\b/,
   /\bpix (?:que )?(?:eu )?(?:mandei|fiz|paguei)\b.{0,25}\b(?:golpista|golpe|bandido)\b/,
@@ -39,15 +40,19 @@ const VICTIM_PATTERNS = [
 const UNKNOWN_LOAN_PATTERNS = [
   /\b(?:emprestimos?|consignados?|financiamento)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:fiz|pedi|contratei|reconheco|autorizei|solicitei)\b/,
   /\b(?:fizeram|abriram|pegaram)\b.{0,15}\b(?:emprestimos?|consignados?|financiamento|conta)\b.{0,15}\bn[oa] meu (?:nome|cpf|beneficio)\b/,
+  /\bdescontos?\b.{0,30}\b(?:aposentadoria|beneficio|pensao|inss)\b.{0,15}\bque (?:eu )?(?:nao|nunca) (?:autorizei|pedi|reconheco|contratei)\b/,
   /\b(?:nao|nunca) (?:fiz|pedi|contratei|autorizei) (?:esse|este|nenhum) (?:emprestimo|consignado)\b/,
 ];
 
 const STOLEN_CARD_PATTERNS = [
+  /\bcompras? que (?:eu )?(?:nao|nunca) (?:fiz|reconheco|autorizei)\b/,
   /\b(?:pegou|levou|recolheu|buscou)\s+(?:o\s+)?meu\s+cartao\b/,
   /\b(?:entreguei|dei)\s+(?:o\s+|meu\s+|o\s+meu\s+)?cartao\b.{0,30}\b(?:motoboy|entregador|rapaz|moco|homem|portador)\b/,
 ];
 
 const HACKED_PATTERNS = [
+  /\b(?:whatsapp|whats|zap)\b.{0,20}\b(?:saiu|desconectou|deslogou) sozinho\b/,
+  /\bnao consigo (?:mais )?entrar n[oa] (?:meu |minha )?(?:whatsapp|whats|zap)\b/,
   /\b(?:clonaram|invadiram|hackearam|roubaram|tomaram|entraram)\s+(?:o\s+|a\s+|no\s+|na\s+)?(?:meu|minha)\s+(?:whatsapp|whats|zap|conta|instagram|facebook|e-?mail)\b/,
   /\b(?:meu|minha)\s+(?:whatsapp|whats|zap|conta|instagram|facebook|e-?mail)\s+(?:foi|esta|ta)\s+(?:clonad[oa]|invadid[oa]|hackead[oa])\b/,
 ];
@@ -57,7 +62,7 @@ const REPORTED_HACK =
   /\b(?:dizendo|disse|disseram|falou|falaram|avisou|avisando) que (?:o |a )?(?:clonaram|invadiram|hackearam|roubaram|meu|minha)\b/;
 
 const PAID = '(?:fiz|acabei\\s+de\\s+(?:fazer|pagar|mandar|transferir)|acabei\\s+(?:fazendo|pagando|mandando|transferindo)|mandei|enviei|paguei|transferi|depositei)';
-const MONEY = '(?:pix|dinheiro|valor|boleto|taxa|transferencia|pagamento|cartao|reais)';
+const MONEY = '(?:sinal|caucao|pix|dinheiro|valor|boleto|taxa|transferencia|pagamento|cartao|reais)';
 const PAID_PATTERNS = [
   new RegExp(`\\b(?:ja|eu)\\s+${PAID}\\b.{0,30}\\b${MONEY}\\b`),
   /\b(?:paguei|fiz\s+o\s+pix|mandei\s+(?:o\s+)?dinheiro)\s+e\s+agora\b/,
@@ -65,12 +70,15 @@ const PAID_PATTERNS = [
 const PAID_WITH_REGRET = new RegExp(`\\b${PAID}\\b.{0,45}\\b${MONEY}\\b`);
 
 const SHARED_SECRET_PATTERNS = [
+  /\b(?:tirei|mandei|enviei|fiz)\b.{0,12}\bselfie\b.{0,40}\b(?:documento|identidade|rg|cnh|inss|banco)\b/,
+  /\b(?:dei|passei|falei|informei|digitei)\b.{0,12}\bnumeros? d[oe] (?:meu )?cartao\b/,
   /\b(?:passei|mandei|enviei|dei|informei|digitei|falei|disse|coloquei|entreguei|confirmei|acabei\s+de\s+(?:passar|mandar|enviar|dar|informar|falar)|acabei\s+(?:passando(?:\s+tod[oa]s)?|mandando|enviando|dando|informando|falando|confirmando))\b.{0,35}\b(?:senhas?|codigos?|token|cvv|meus\s+(?:dados|documentos)|dados\s+(?:bancarios|pessoais|do\s+(?:meu\s+)?cartao)|cpf|selfie|foto\s+d[oa]\s+(?:meu\s+|minha\s+)?(?:documento|cartao|rg|identidade|rosto))\b/,
   /\b(?:ja|eu)\s+(?:passei|mandei|enviei|dei|informei|digitei)\b.{0,35}\b(?:sms|cartao)\b(?!\s+de\s+(?:natal|aniversario|visita))/,
   /\b(?:entreguei\s+(?:o\s+|meu\s+)?cartao|dei\s+meu\s+cartao.{0,20}motoboy)\b/,
 ];
 
 const INSTALLED_APP_PATTERNS = [
+  /\b(?:abri|baixei)\b.{0,15}\b(?:arquivo|anexo)\b.{0,70}\b(?:estranh[oa]|travou|travando|virus|lento|esquisito)\b/,
   /\b(?:mexendo|entrando|controlando)\b.{0,12}\b(?:no|o) meu (?:celular|computador|telefone)\b/,
   /\b(?:tela|celular|mouse)\b.{0,12}\b(?:mexe|mexendo|se mexe|anda) sozinh[oa]\b/,
   /\b(?:instalei|baixei|abri|compartilhei)\b.{0,35}\b(?:app|aplicativo|programa|anydesk|teamviewer|rustdesk|apk|tela)\b/,
@@ -88,7 +96,7 @@ const GENERAL_HELP_PATTERNS = [
 ];
 
 const REGRET =
-  /\b(?:golpes?|golpistas?|bandidos?|ladrao|virus|ladroes|fraude|mentira|fals[oa]s?|suspeit[oa]s?|estranh[oa]s?|desconhecid[oa]s?|sumiu|sumiram|me bloqueou|bloquearam|arrependid[oa]|socorro|me ajuda|me acode|saiu do ar|meu deus|desesperad[oa]|desconfi\w+|nao (?:chegou|existe|era))\b/;
+  /\b(?:golpes?|golpistas?|bandidos?|ladrao|virus|ladroes|fraude|mentira|fals[oa]s?|suspeit[oa]s?|estranh[oa]s?|desconhecid[oa]s?|sumiu|sumiram|me bloqueou|bloquearam|arrependid[oa]|socorro|me ajuda|me acode|saiu do ar|meu deus|desesperad[oa]|desconfi\w+|com medo|(?:nao|nunca) (?:chegou|existe|existiu|era))\b/;
 
 // Everyday payments, forms and downloads told in the first person.
 const ROUTINE =
@@ -127,9 +135,9 @@ export function detectEmergency(text: string): EmergencyDetection | null {
   if (matches(UNKNOWN_LOAN_PATTERNS)) {
     return {
       type: 'unknown_loan',
-      label: 'Empréstimo ou conta que você não fez',
+      label: 'Empréstimo, conta ou desconto que você não autorizou',
       steps: [
-        'Ligue para o banco que fez o empréstimo, pelo número oficial, diga que *não contratou* e anote o número do protocolo.',
+        'Ligue para o banco ou a entidade que aparece na cobrança, pelo número oficial, diga que *não autorizou* e anote o protocolo.',
         'Se está na aposentadoria, ligue para o *INSS no 135*. Peça também para *bloquear novos empréstimos* no aplicativo Meu INSS.',
         '*Não devolva o dinheiro por Pix ou boleto* a quem ligar oferecendo cancelamento. Use só o que o banco confirmar no canal oficial.',
         'Registre um *Boletim de Ocorrência (B.O.)* na Delegacia Virtual do seu estado e guarde os extratos.',
@@ -140,7 +148,7 @@ export function detectEmergency(text: string): EmergencyDetection | null {
   if (matches(STOLEN_CARD_PATTERNS)) {
     return {
       type: 'stolen_card',
-      label: 'Cartão levado por outra pessoa',
+      label: 'Cartão levado ou usado por outra pessoa',
       steps: [
         'Ligue *agora* para o banco pelo telefone oficial ou abra o aplicativo e *bloqueie o cartão*, mesmo que ele tenha sido cortado: o chip ainda funciona.',
         'Se contou a senha, *troque a senha* pelo aplicativo ou na agência.',

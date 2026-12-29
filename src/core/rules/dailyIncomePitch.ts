@@ -8,6 +8,7 @@ export const dailyIncomePitch: HeuristicRule = {
   title: 'Promessa de dinheiro por dia com pouco trabalho',
   explanation: 'Confira a vaga no site da empresa. Não deposite dinheiro para começar a trabalhar ou receber comissões.',
   patterns: [
+    /\b\d[\d.,]* ?reais (?:por|ao) dia\b.{0,30}\b(?:curtir|avaliar|assistir|seguir|clicar)\b/,
     /\b(?:ganhar?|ganhe|receber|lucrar)\b.{0,20}\b\d[\d.,]* ?reais (?:por|ao|a cada) dia\b.{0,40}\b(?:em casa|celular|online|internet)\b/,
     /\b(tarefas?|meio periodo|horas vagas|poucos minutos|renda extra|curtir videos|avaliar produtos)\b.{0,95}\b(ganhar|ganhe|receber|lucrar|renda extra)\b.{0,55}(?:r\$|reais\b).{0,35}\b(por dia|diari[oa]s?|diariamente)\b/,
     /\b(ganhe|lucre|voce pode ganhar)\b (?:pelo menos |mais de |ate )?(?:r\$ *)?[\d.*]+(?:,\d\d)? reais (?:por dia|diarios)\b/,

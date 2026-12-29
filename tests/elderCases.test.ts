@@ -4,9 +4,10 @@ import { detectEmergency } from '../src/core/emergency.js';
 import own from './cases/idosos.json';
 import generated from './cases/geradas.json';
 import round3 from './cases/rodada3.json';
+import round4 from './cases/rodada4.json';
 
 // "naoDetectadas" lista, no mesmo arquivo, os casos que as regras locais ainda perdem.
-const cases = { ...own, geradas: generated.regressao, rodada3: round3 };
+const cases = { ...own, geradas: generated.regressao, rodada3: round3, rodada4: round4 };
 
 // Mensagens escritas para o projeto. Os grupos orientaram as regras e agora servem para regressão.
 for (const [name, group] of Object.entries(cases)) {

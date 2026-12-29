@@ -70,7 +70,7 @@ const BRAND_CHECKS: Array<{ brand: string; tokens: string[]; officialDomains: st
   { brand: 'Banco Central / Valores a Receber', tokens: ['bacen', 'bcb', 'valoresareceber', 'valores-a-receber', 'resgate'], officialDomains: ['bcb.gov.br'] },
   { brand: 'Serasa', tokens: ['serasa', 'limpanome'], officialDomains: ['serasa.com.br'] },
   { brand: 'Detran', tokens: ['detran', 'cnh-'], officialDomains: ['gov.br'] },
-  { brand: 'WhatsApp', tokens: ['whatsapp', 'zap'], officialDomains: ['whatsapp.com', 'whatsapp.net', 'wa.me'] },
+  { brand: 'WhatsApp', tokens: ['whatsapp', 'whats-', 'zap'], officialDomains: ['whatsapp.com', 'whatsapp.net', 'wa.me'] },
   { brand: 'Netflix', tokens: ['netflix'], officialDomains: ['netflix.com'] },
   { brand: 'Mercado Livre / Mercado Pago', tokens: ['mercadolivre', 'mercado-livre', 'mercadopago', 'mercado-pago'], officialDomains: ['mercadolivre.com.br', 'mercadolivre.com', 'mercadopago.com.br', 'mercadopago.com'] },
   { brand: 'Shopee', tokens: ['shopee'], officialDomains: ['shopee.com.br', 'shopee.com'] },
