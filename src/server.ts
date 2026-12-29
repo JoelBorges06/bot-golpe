@@ -319,6 +319,11 @@ export function createApp(appConfig: AppConfig = config) {
   });
 
   app.post('/webhook/meta', (req: RawBodyRequest, res: Response) => {
+    if (appConfig.NODE_ENV === 'production' && !appConfig.META_APP_SECRET.trim()) {
+      console.error('[webhook/meta] META_APP_SECRET ausente: mensagens recusadas.');
+      res.status(503).json({ error: 'META_APP_SECRET não configurado no servidor.' });
+      return;
+    }
     const signature = req.header('x-hub-signature-256');
     if (!verifyMetaSignature(req.rawBody, signature, appConfig.META_APP_SECRET || undefined)) {
       res.status(401).json({ error: 'Assinatura inválida.' });

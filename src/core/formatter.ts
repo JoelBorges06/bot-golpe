@@ -26,6 +26,7 @@ export function formatWelcomeMessage(): string {
     '📲 *Dicas de proteção:* responda *ALERTAS* para receber dicas contra golpes, *DICA* para ver a de hoje ou *FAMILIAR* para montar um aviso para sua família.',
     '',
     '🔒 *Sua segurança:* Eu *nunca* vou pedir sua senha, CPF, código SMS ou dados bancários.',
+    'Uma IA do Google pode ler o que você enviar. Não mande fotos de documentos.',
     'Pode mandar o que você recebeu que eu te explico com calma!',
   ].join('\n');
 }
