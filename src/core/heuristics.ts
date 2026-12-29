@@ -1,3 +1,4 @@
+import { findCombinedClues } from './combinedClues.js';
 import type { RiskSignal, SignalSeverity, UrlFinding } from './types.js';
 import { HEURISTIC_RULES } from './rules/index.js';
 
@@ -137,6 +138,12 @@ export function runHeuristicAnalysis(text: string, urlFindings: UrlFinding[]): R
         source: 'local',
       });
     }
+  }
+
+  // Only when nothing else reached the caution level, so known scams keep their score
+  if (signals.reduce((total, signal) => total + signal.weight, 0) < 20) {
+    const combined = findCombinedClues(requests);
+    if (combined) signals.push(combined);
   }
 
   return signals;

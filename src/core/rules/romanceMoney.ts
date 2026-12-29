@@ -8,6 +8,7 @@ export const romanceMoney: HeuristicRule = {
   title: 'Romance ou amizade à distância com pedido de dinheiro',
   explanation: 'Desconfie de quem você nunca encontrou pessoalmente e pede dinheiro para viagem, visto ou presente. Converse com um familiar antes de enviar qualquer valor.',
   patterns: [
+    /^(?=.*\b(?:meu amor|amor da minha vida|minha vida|querid[oa])\b)(?=.*\bme ajud[ae]\b)(?=.*\b(?:passagem|carteira|hospital|hotel|te pago|roubad[oa])\b)/,
     /\b(?:procuro|preciso de|busco)\b.{0,50}\b(?:heranca|fortuna)\b.{0,60}\b(?:\d+ ?%|parte|metade|recompensa)/,
     /^(?=.*\b(?:te conhecer|conhecer voce|casar com voce|amizade|querid[oa]|linda)\b)(?=.*\b(?:plataforma de petroleo|viuvo|viuva|missao de paz|cirurgiao|exterior)\b)(?=.*\b(?:mandar|enviar|presente|encomenda)\b)/,
     /\b(?:soldado|militar|general|siria|afeganistao|iraque|exercito americano|heranca)\b.{0,120}\b(?:(?:caixa|mala|pacote) com|ouro|fortuna|milhoes|guardar para mim)\b/,
