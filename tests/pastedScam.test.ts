@@ -18,6 +18,18 @@ const scams = [
 ];
 
 const victims = [
+  'Fiz um pix e fui enganado, perdi meu dinheiro. Como fazer para o banco devolver para mim?',
+  'Me roubaram pelo pix, você pode me ajudar com o pix?',
+  'Fui roubada, me ajuda com o pix que fiz',
+  'Roubaram meu dinheiro, preciso que devolvam 500 reais',
+  'Perdi meu dinheiro num golpe, preciso de 800 reais de volta',
+  'Clonaram meu whatsapp, pode mandar o passo a passo para mim?',
+  'Roubaram meu celular, tem como enviar um aviso ao banco para mim?',
+  'Meu cartão foi clonado, você pode fazer o bloqueio para mim?',
+  'Fui enganada e paguei 300 reais, consegue me ajudar com isso?',
+  'Me roubaram, sumiu da minha conta 2 mil reais, me ajuda com o banco',
+  'Invadiram minha conta, me ajuda com 1 orientação',
+  'Roubaram meu celular, como faz pix ser bloqueado?',
   'Roubaram meu celular faz 2 dias, o que eu faço?',
   'Roubaram meu celular e o ladrão pode fazer pix',
   'Clonaram meu whatsapp e estão pedindo dinheiro para minha família, falando manda um pix',

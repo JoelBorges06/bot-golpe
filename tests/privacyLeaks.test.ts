@@ -28,7 +28,7 @@ it.each([
   expect(sanitizeSensitiveData(text).sanitizedText).not.toContain(secret);
 });
 
-it.each(['A senha é pessoal, não passe a ninguém.', 'Esqueci a senha do cartão em 2020', 'Informe a senha e o código', 'Senha de 6 dígitos'])(
+it.each(['Atualize sua senha https://conta-acesso123.com/entrar', 'Troque a senha: www.banco24.com', 'Nova senha banco24-seguro.top/a', 'Digite a senha em conta123.com.br', 'A senha é pessoal, não passe a ninguém.', 'Esqueci a senha do cartão em 2020', 'Informe a senha e o código', 'Senha de 6 dígitos'])(
   'leaves "%s" as it is',
   (text) => {
     expect(sanitizeSensitiveData(text).sanitizedText).toBe(text);
