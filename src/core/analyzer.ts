@@ -120,6 +120,12 @@ const INCOMPLETE_ACTIONS = [
   'Envie a mensagem para mim de novo daqui a alguns minutos.',
 ];
 
+const ILLEGIBLE_ACTIONS = [
+  'Não pague, não clique e não passe nenhum dado por enquanto.',
+  'Mande de novo mais nítido, ou escreva em poucas palavras o que a mensagem pede.',
+  'Se tiver pressa, ligue para um familiar de confiança e mostre a mensagem.',
+];
+
 function deduplicateSignals(signals: RiskSignal[]): RiskSignal[] {
   const seen = new Set<string>();
   const sorted = [...signals].sort((a, b) => {
@@ -269,7 +275,9 @@ export async function analyzeMessage(
 
   // A caption alone says nothing about a photo or audio that nobody could read
   const unreadMedia = (hasImage || hasAudio || Boolean(input.mediaUnavailable)) && Boolean(rawText) && !aiResult;
-  const incomplete = engine === 'ai_fallback' || unreadMedia;
+  // The AI answered, but could not read the photo or hear the audio
+  const illegibleMedia = (hasImage || hasAudio) && aiResult?.riskLevel === 'unknown';
+  const incomplete = engine === 'ai_fallback' || unreadMedia || illegibleMedia;
 
   // Step 4: If AI transcribed text from an image or audio, run local URL + heuristic checks on the transcript too!
   let combinedTextForMatching = privacy.sanitizedText;
@@ -405,7 +413,9 @@ export async function analyzeMessage(
 
   const hasSuspiciousUrl = mergedUrls.some((u) => !u.isOfficial && u.riskPoints > 0);
   const summary = inconclusive
-    ? INCOMPLETE_SUMMARY
+    ? illegibleMedia
+      ? `Não consegui ${hasAudio ? 'entender o áudio' : 'ler a foto'} que você mandou. *Pode ser golpe*, mesmo que pareça normal.`
+      : INCOMPLETE_SUMMARY
     : basicLow
     ? BASIC_LOW_SUMMARY
     : aiResult?.summary && RISK_ORDER[aiResult.riskLevel] >= RISK_ORDER[finalRiskLevel]
@@ -413,7 +423,7 @@ export async function analyzeMessage(
     : defaultSummaryForRisk(finalRiskLevel, finalSignals);
 
   const recommendedActions = inconclusive
-    ? INCOMPLETE_ACTIONS
+    ? illegibleMedia ? ILLEGIBLE_ACTIONS : INCOMPLETE_ACTIONS
     : basicLow
     ? basicLowActions(combinedTextForMatching)
     : aiResult?.recommendedActions && aiResult.recommendedActions.length > 0 && aiResult.riskLevel === finalRiskLevel
