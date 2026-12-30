@@ -148,15 +148,14 @@ function isDomainOfficial(hostname: string, officialDomains: string[]): boolean 
 
 export function extractUrls(text: string): string[] {
   const found = new Set<string>();
-  const matches = text.match(URL_REGEX) ?? [];
 
-  for (const rawMatch of matches) {
+  for (const match of text.matchAll(URL_REGEX)) {
+    const rawMatch = match[0];
     const cleaned = cleanTrailingPunctuation(rawMatch);
     if (!cleaned) continue;
 
     // Ignore email addresses like nome@gmail.com
-    const idx = text.indexOf(rawMatch);
-    if (idx > 0 && text[idx - 1] === '@') continue;
+    if (text[match.index - 1] === '@') continue;
 
     const lower = cleaned.toLowerCase();
     if (SAFE_COMMON_SUFFIXES.has(lower)) continue;

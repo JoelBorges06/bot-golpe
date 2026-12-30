@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { analyzeUrl, analyzeUrlsInText } from '../src/core/urlAnalyzer.js';
+import { analyzeUrl, analyzeUrlsInText, extractUrls } from '../src/core/urlAnalyzer.js';
 
 it.each([
   'https://www.receitasnestle.com.br/bolo',
@@ -51,4 +51,9 @@ it.each([
   'https://g1.globo.com/x', 'https://music.amazon.com.br', 'https://nubank.com.br', 'https://loja3.com.br', 'https://www.santanense.com.br',
 ])('does not take %s for a disguise', (url) => {
   expect(analyzeUrl(url).riskPoints).toBe(0);
+});
+
+it('checks a link even when an e-mail with the same address comes first', () => {
+  expect(extractUrls('Fale com contato@premio-pix.com e acesse premio-pix.com hoje')).toEqual(['premio-pix.com']);
+  expect(extractUrls('Fale com contato@premio-pix.com')).toEqual([]);
 });
