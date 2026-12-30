@@ -21,6 +21,7 @@ it.each([
   ['a senha do meu cartão é 1234', '1234'],
   ['senha do banco: 998877', '998877'],
   ['senha: abc123', 'abc123'],
+  ['senha do cartão de crédito: 4321', '4321'],
   ['minha senha é gatinho', 'gatinho'],
   ['o cvv é 123', '123'],
   ['código de segurança do cartão 4321', '4321'],

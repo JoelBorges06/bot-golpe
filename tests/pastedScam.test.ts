@@ -7,6 +7,9 @@ import { createApp } from '../src/server.js';
 
 // Golpes inventados que contam um problema e pedem dinheiro a quem lê.
 const scams = [
+  'Sofri um golpe e bloquearam minha conta, me empresta 300 reais?',
+  'Caí num golpe e perdi tudo. Faz um pix pra mim?',
+  'Roubaram meu celular, a polícia pediu para eu esperar. Me empresta 400 reais?',
   'Roubaram meu celular, estou usando esse número emprestado. Preciso pagar uma conta hoje, faz um pix pra mim?',
   'Oi, é o Carlos do trabalho. Clonaram meu whatsapp, salva esse número novo. Preciso de 800 reais até amanhã',
   'Fui roubado e estou sem dinheiro para voltar para casa, me ajuda com um pix de 50 reais?',
@@ -18,6 +21,11 @@ const scams = [
 ];
 
 const victims = [
+  'Clonaram meu whatsapp e estão mandando mensagem para meus amigos fazer pix pra mim',
+  'Roubaram meu celular, o que eu faço? Tem como o banco transferir o dinheiro de volta para mim?',
+  'Roubaram meu celular e o ladrão está usando para fazer pix. Pode mandar o telefone do banco para mim?',
+  'Clonaram meu whatsapp e mandaram mensagem: me empresta 500 reais',
+  'Invadiram minha conta. Preciso de 1000 reais que estavam lá para o aluguel',
   'Fiz um pix e fui enganado, perdi meu dinheiro. Como fazer para o banco devolver para mim?',
   'Me roubaram pelo pix, você pode me ajudar com o pix?',
   'Fui roubada, me ajuda com o pix que fiz',
@@ -53,7 +61,7 @@ describe('pasted scam that tells a sad story', () => {
 
   it('answers the web page with a scam alert', async () => {
     const app = createApp(loadConfig({ NODE_ENV: 'test' }));
-    const res = await request(app).post('/api/analyze').send({ text: scams[0] });
+    const res = await request(app).post('/api/analyze').send({ text: 'Roubaram meu celular, estou usando esse número emprestado. Preciso pagar uma conta hoje, faz um pix pra mim?' });
     expect(res.body.kind).toBe('analysis');
     expect(res.body.riskLevel).toBe('high');
   });

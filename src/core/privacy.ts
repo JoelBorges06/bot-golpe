@@ -5,7 +5,7 @@ const CARD_REGEX = /\b(?:\d[ -]*?){13,19}\b/g;
 const PASSWORD_LINE_REGEX = /(minha\s+senha\s*(?:é|e|:)?\s*)([^\s,;]{3,})/gi;
 // Other ways of telling a password. A digit is required, so "a senha é pessoal" stays readable
 const PASSWORD_VALUE_REGEX =
-  /(\bsenha(?:\s+d[aeo]s?(?:\s+(?:meu|minha))?\s+[\p{L}-]+)?\s*(?:é|eh|e|:|=)?\s*)((?=[^\s,;]*\d)(?!https?:|www\.|[^\s,;]*[\p{L}\d]\.\p{L}{2,}(?:[/?#:.]|$|[\s,;]))[^\s,;]{3,})/giu;
+  /(\bsenha(?:\s+d[aeo]s?(?:\s+(?:meu|minha))?\s+[\p{L}-]+){0,3}\s*(?:é|eh|e|:|=)?\s*)((?=[^\s,;]*\d)(?!https?:|www\.|[^\s,;]*[\p{L}\d]\.\p{L}{2,}(?:[/?#:.]|$|[\s,;]))[^\s,;]{3,})/giu;
 const CVV_REGEX = /(\b(?:cvv|cvc|código de segurança|codigo de seguranca)\s*(?:do\s+cart[ãa]o\s*)?(?:é|eh|e|:|=)?\s*)(\d{3,4})(?!\d)/gi;
 const SMS_CODE_REGEX = /((?:código|codigo|token|otp)\s*(?:(?:de\s*verificação|do\s*whatsapp|sms)\s*)?(?:é|e|:)?\s*)(\d{4,8})\b/gi;
 
