@@ -29,3 +29,14 @@ it('compares the receiver with the institution in the message', async () => {
   expect(payments[0]?.warnings.join(' ')).toContain('JOAO DA SILVA');
   expect(riskLevel).toBe('high');
 });
+
+it.each(['latin1', 'utf8'] as const)('does not call an accented name a changed code (%s)', (encoding) => {
+  const code = buildValidPix('JOÃO CONCEIÇÃO', 'SÃO PAULO', '150.00', '***', encoding);
+  expect(analyzePixCopiaECola(code)).toMatchObject({
+    crcValid: true,
+    recipientName: 'JOÃO CONCEIÇÃO',
+    recipientCity: 'SÃO PAULO',
+    amount: 150,
+  });
+  expect(analyzePixCopiaECola(code.replace('150.00', '950.00'))?.crcValid).toBe(false);
+});

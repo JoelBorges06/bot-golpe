@@ -134,8 +134,24 @@ function normalize(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+/** One character per UTF-8 byte, so lengths and the check can be computed over bytes. */
+const asUtf8Bytes = (text: string) => Buffer.from(text, 'utf8').toString('latin1');
+const fromUtf8Bytes = (bytes: string) => Buffer.from(bytes, 'latin1').toString('utf8');
+
+/** Field sizes may count letters or bytes. The right reading ends exactly at the check field. */
+function parsePixFields(payload: string): Map<string, string> {
+  const byLetters = parseEmvTlv(payload);
+  if (byLetters.has('63')) return byLetters;
+  const byBytes = parseEmvTlv(asUtf8Bytes(payload));
+  if (!byBytes.has('63')) return byLetters;
+  return new Map([...byBytes].map(([id, value]) => [id, fromUtf8Bytes(value)]));
+}
+
 function hasValidCrc(payload: string): boolean {
-  return computeCrc16Ccitt(payload.slice(0, -4)) === payload.slice(-4).toUpperCase();
+  const body = payload.slice(0, -4);
+  const expected = payload.slice(-4).toUpperCase();
+  // Banks disagree on accents: some count each letter as one byte, others use UTF-8
+  return [body, asUtf8Bytes(body)].some((version) => computeCrc16Ccitt(version) === expected);
 }
 
 function extractPixPayload(text: string): string | undefined {
@@ -153,7 +169,7 @@ export function analyzePixCopiaECola(text: string): PixAnalysis | null {
 
   const crcValid = hasValidCrc(payload);
 
-  const fields = parseEmvTlv(payload);
+  const fields = parsePixFields(payload);
   const recipientName = fields.get('59')?.trim();
   const recipientCity = fields.get('60')?.trim();
   const rawAmount = fields.get('54');

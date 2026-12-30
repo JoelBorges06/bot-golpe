@@ -9,8 +9,8 @@ function crc16Ccitt(payload: string): string {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
-export function buildValidPix(merchantName: string, city: string, amount: string, txId = 'TAXA01'): string {
-  const tlv = (id: string, value: string) => `${id}${String(value.length).padStart(2, '0')}${value}`;
+export function buildValidPix(merchantName: string, city: string, amount: string, txId = 'TAXA01', encoding: 'latin1' | 'utf8' = 'latin1'): string {
+  const tlv = (id: string, value: string) => `${id}${String(Buffer.byteLength(value, encoding)).padStart(2, '0')}${value}`;
   const gui = tlv('00', 'BR.GOV.BCB.PIX');
   const key = tlv('01', '550e8400-e29b-41d4-a716-446655440000');
   const base =
@@ -24,5 +24,5 @@ export function buildValidPix(merchantName: string, city: string, amount: string
     tlv('60', city) +
     tlv('62', tlv('05', txId)) +
     '6304';
-  return base + crc16Ccitt(base);
+  return base + crc16Ccitt(Buffer.from(base, encoding).toString('latin1'));
 }
