@@ -1,0 +1,55 @@
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import { analyzeMessage } from '../src/core/analyzer.js';
+import { detectEmergency } from '../src/core/emergency.js';
+import { loadConfig } from '../src/config.js';
+import { createApp } from '../src/server.js';
+
+// Golpes inventados que contam um problema e pedem dinheiro a quem lê.
+const scams = [
+  'Roubaram meu celular, estou usando esse número emprestado. Preciso pagar uma conta hoje, faz um pix pra mim?',
+  'Oi, é o Carlos do trabalho. Clonaram meu whatsapp, salva esse número novo. Preciso de 800 reais até amanhã',
+  'Fui roubado e estou sem dinheiro para voltar para casa, me ajuda com um pix de 50 reais?',
+  'Oi amiga, meu cartão foi clonado e o banco bloqueou tudo. Pode me emprestar 600 reais?',
+  'Estou sendo ameaçado por um agiota, preciso de 2 mil reais urgente, faz um pix',
+  'Perdi todo meu dinheiro, me ajuda com um pix',
+  'Fui assaltado, você pode fazer um pix de 100 reais para mim?',
+  'Fui assaltada agora.\nMe manda 200 reais que amanhã eu devolvo',
+];
+
+const victims = [
+  'Roubaram meu celular faz 2 dias, o que eu faço?',
+  'Roubaram meu celular e o ladrão pode fazer pix',
+  'Clonaram meu whatsapp e estão pedindo dinheiro para minha família, falando manda um pix',
+  'Caí num golpe, a moça falou faz um pix de 500 reais e eu fiz',
+  'Fui roubado, me ajuda',
+  'Fui enganada, fiz um pix de 300 reais, me ajuda',
+  'Fizeram um empréstimo no meu nome de 5 mil reais',
+  'Estou sendo ameaçado, pediram 2 mil reais',
+];
+
+describe('pasted scam that tells a sad story', () => {
+  it.each(scams)('warns the reader: %s', async (text) => {
+    expect(detectEmergency(text)).toBeNull();
+    const { riskLevel } = await analyzeMessage({ text, skipAI: true });
+    expect(['medium', 'high']).toContain(riskLevel);
+  });
+
+  it.each(victims)('still helps a real victim: %s', (text) => {
+    expect(detectEmergency(text)).not.toBeNull();
+  });
+
+  it('answers the web page with a scam alert', async () => {
+    const app = createApp(loadConfig({ NODE_ENV: 'test' }));
+    const res = await request(app).post('/api/analyze').send({ text: scams[0] });
+    expect(res.body.kind).toBe('analysis');
+    expect(res.body.riskLevel).toBe('high');
+  });
+
+  it('tells what to do when someone else wrote the message', async () => {
+    const app = createApp(loadConfig({ NODE_ENV: 'test' }));
+    const res = await request(app).post('/api/analyze').send({ text: 'Roubaram meu celular' });
+    expect(res.body.kind).toBe('emergency');
+    expect(res.body.formattedMessage).toContain('Foi outra pessoa que escreveu');
+  });
+});

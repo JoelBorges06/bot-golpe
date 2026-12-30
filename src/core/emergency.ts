@@ -1,3 +1,5 @@
+import { asksReaderForMoney } from './moneyRequest.js';
+
 export type EmergencyType = 'unknown_loan' | 'stolen_card' | 'stolen_phone' | 'blackmail' | 'paid' | 'clicked' | 'shared_secret' | 'installed_app' | 'hacked_account' | 'general';
 
 export interface EmergencyDetection {
@@ -148,7 +150,7 @@ const RELATIVE_ASKING =
 
 export function detectEmergency(text: string): EmergencyDetection | null {
   const norm = normalize(text);
-  if (RELATIVE_ASKING.test(norm)) return null;
+  if (RELATIVE_ASKING.test(norm) || asksReaderForMoney(norm)) return null;
 
   const matches = (patterns: RegExp[]) => patterns.some((r) => r.test(norm));
   const isVictim = matches(VICTIM_PATTERNS);
@@ -304,6 +306,9 @@ export function formatEmergencyMessage(detection: EmergencyDetection): string {
     lines.push(`${idx + 1}. ${step}`);
   });
 
+  lines.push('');
+  // The person may have pasted a message that somebody else wrote
+  lines.push('⚠️ *Foi outra pessoa que escreveu essa mensagem para você?* Então pode ser golpe: não pague e ligue para ela no número que você já tinha.');
   lines.push('');
   lines.push('📞 *Em caso de dúvida ou emergência:*');
   lines.push('• Fale com um familiar ou amigo de confiança agora mesmo.');

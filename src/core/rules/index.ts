@@ -51,6 +51,7 @@ import { sellerRelease } from './sellerRelease.js';
 import { healthCharge } from './healthCharge.js';
 import { rewardReturnFee } from './rewardReturnFee.js';
 import { debtIntimidation } from './debtIntimidation.js';
+import { troubleMoneyRequest } from './troubleMoneyRequest.js';
 
 export interface HeuristicRule {
   code: string;
@@ -115,4 +116,5 @@ export const HEURISTIC_RULES: HeuristicRule[] = [
   healthCharge,
   rewardReturnFee,
   debtIntimidation,
+  troubleMoneyRequest,
 ];
