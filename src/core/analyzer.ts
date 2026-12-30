@@ -252,7 +252,7 @@ export async function analyzeMessage(
 
   if (!input.skipAI && geminiCfg?.apiKey?.trim()) {
     try {
-      const suspiciousUrls = urls.filter((u) => !u.isOfficial && u.riskPoints > 0).map((u) => u.raw);
+      const suspiciousUrls = urls.filter((u) => !u.isOfficial && u.riskPoints > 0).map((u) => sanitizeSensitiveData(u.raw).sanitizedText);
       aiResult = await runAIWithRetry(
         runAI,
         {

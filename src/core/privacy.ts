@@ -3,6 +3,10 @@ import type { PrivacyReport } from './types.js';
 const CPF_REGEX = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g;
 const CARD_REGEX = /\b(?:\d[ -]*?){13,19}\b/g;
 const PASSWORD_LINE_REGEX = /(minha\s+senha\s*(?:é|e|:)?\s*)([^\s,;]{3,})/gi;
+// Other ways of telling a password. A digit is required, so "a senha é pessoal" stays readable
+const PASSWORD_VALUE_REGEX =
+  /(\bsenha(?:\s+d[aeo]s?(?:\s+(?:meu|minha))?\s+[\p{L}-]+)?\s*(?:é|eh|e|:|=)?\s*)((?=[^\s,;]*\d)[^\s,;]{3,})/giu;
+const CVV_REGEX = /(\b(?:cvv|cvc|código de segurança|codigo de seguranca)\s*(?:do\s+cart[ãa]o\s*)?(?:é|eh|e|:|=)?\s*)(\d{3,4})(?!\d)/gi;
 const SMS_CODE_REGEX = /((?:código|codigo|token|otp)\s*(?:(?:de\s*verificação|do\s*whatsapp|sms)\s*)?(?:é|e|:)?\s*)(\d{4,8})\b/gi;
 
 function isValidCpfFormat(digits: string): boolean {
@@ -66,6 +70,16 @@ export function sanitizeSensitiveData(text: string): PrivacyReport {
   sanitized = sanitized.replace(PASSWORD_LINE_REGEX, (_match, prefix: string) => {
     redactedSet.add('senha');
     return `${prefix}[SENHA PROTEGIDA]`;
+  });
+
+  sanitized = sanitized.replace(PASSWORD_VALUE_REGEX, (_match, prefix: string) => {
+    redactedSet.add('senha');
+    return `${prefix}[SENHA PROTEGIDA]`;
+  });
+
+  sanitized = sanitized.replace(CVV_REGEX, (_match, prefix: string) => {
+    redactedSet.add('código de segurança do cartão');
+    return `${prefix}[CÓDIGO PROTEGIDO]`;
   });
 
   sanitized = sanitized.replace(SMS_CODE_REGEX, (match, prefix: string, code: string) => {
