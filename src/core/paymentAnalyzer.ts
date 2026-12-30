@@ -134,19 +134,24 @@ function normalize(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function hasValidCrc(payload: string): boolean {
+  return computeCrc16Ccitt(payload.slice(0, -4)) === payload.slice(-4).toUpperCase();
+}
+
 function extractPixPayload(text: string): string | undefined {
-  const match = text.match(/000201[0-9A-Za-zÀ-ÿ@._\-/:+ ]{30,}6304[0-9A-Fa-f]{4}/);
-  return match ? match[0].trim() : undefined;
+  // Any printable character is allowed: "***" (no identifier) and "&" in names are common
+  const candidate = text.match(/000201[\x20-\x7EÀ-ÿ]{30,}/)?.[0];
+  if (!candidate) return undefined;
+  // The first ending whose check matches is the real one; "6304" can also appear inside a field
+  const endings = [...candidate.matchAll(/6304[0-9A-Fa-f]{4}/g)].map((m) => candidate.slice(0, m.index + 8));
+  return endings.find(hasValidCrc) ?? endings[0];
 }
 
 export function analyzePixCopiaECola(text: string): PixAnalysis | null {
   const payload = extractPixPayload(text);
   if (!payload) return null;
 
-  const withoutCrcValue = payload.slice(0, -4);
-  const providedCrc = payload.slice(-4).toUpperCase();
-  const computedCrc = computeCrc16Ccitt(withoutCrcValue);
-  const crcValid = providedCrc === computedCrc;
+  const crcValid = hasValidCrc(payload);
 
   const fields = parseEmvTlv(payload);
   const recipientName = fields.get('59')?.trim();
